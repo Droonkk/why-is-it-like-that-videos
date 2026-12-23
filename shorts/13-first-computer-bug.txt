@@ -1,0 +1,17 @@
+TITLE
+The first computer bug was a real bug 🐛
+
+DESCRIPTION
+In 1947, the team working on Harvard's Mark II found a moth stuck in a relay and taped it into their logbook: "First actual case of bug being found." Engineers had called glitches "bugs" for decades, which is why it was funny. The page is now in the Smithsonian's collection.
+
+Source: (paste the link you used to check this, e.g. the Smithsonian National Museum of American History's page on the log book)
+
+#shorts #history #tech
+
+PINNED COMMENT
+Programmers: what's the worst bug you've ever had to hunt down?
+
+UPLOAD SETTINGS
+Audience: No, it's not made for kids
+Altered or synthetic content: No
+Playlist: It used to be
