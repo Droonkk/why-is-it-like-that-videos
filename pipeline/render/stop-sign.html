@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+// ---- script: [sentence, scene, options] ----
+const LINES=[
+ ["Stop signs used to be yellow.","sign",{c:'yellow'}],
+ ["In 1923, American highway officials gave road signs shapes based on danger.","shapes",{hi:-1}],
+ ["The more sides a sign had, the more dangerous the spot.","shapes",{hi:-1,count:true}],
+ ["The circle, with endless sides, went to railroad crossings.","shapes",{hi:0,count:true}],
+ ["The octagon, with eight, meant stop.","shapes",{hi:1,count:true}],
+ ["But they couldn't make them red.","sign",{c:'fade'}],
+ ["Red paint back then faded quickly in the sun,","sign",{c:'fade'}],
+ ["and a faded stop sign is a useless one.","sign",{c:'fade'}],
+ ["So for decades, stop signs were yellow with black letters.","sign",{c:'yellow',years:true}],
+ ["Only in 1954, once fade-resistant red finishes existed, did the stop sign turn red.","sign",{c:'turn'}],
+ ["Which is why, for more than thirty years, stop signs used to be yellow…","sign",{c:'yellow'}]
+];
+const KEYS=['yellow','1923','shapes','danger','sides','dangerous','circle','railroad','octagon','eight','red','faded','sun','useless','decades','1954','thirty'];
+
+const mix=(a,b,k)=>{const h=s=>[1,3,5].map(i=>parseInt(s.slice(i,i+2),16));const A=h(a),B=h(b);return `rgb(${A.map((v,i)=>Math.round(v+(B[i]-v)*k)).join(',')})`};
+function poly(cx,cy,r,n,rot){x.beginPath();for(let i=0;i<n;i++){const a=rot+i*2*Math.PI/n;x[i?'lineTo':'moveTo'](cx+r*Math.cos(a),cy+r*Math.sin(a))}x.closePath()}
+function street(T){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8ec9ee');g.addColorStop(.55,'#d8eef9');g.addColorStop(.62,'#b9c4b0');g.addColorStop(1,'#7f8c74');
+ x.fillStyle=g;x.fillRect(-W,-H,W*3,H*3);
+ // far hills and road
+ x.fillStyle='#9fb39a';x.beginPath();x.moveTo(-W,1190);x.bezierCurveTo(200,1100,600,1160,2*W,1120);x.lineTo(2*W,1300);x.lineTo(-W,1300);x.fill();
+ x.fillStyle='#4a4f55';x.beginPath();x.moveTo(-W,1260);x.lineTo(2*W,1210);x.lineTo(2*W,H*2);x.lineTo(-W,H*2);x.fill();
+ // sun
+ x.fillStyle='rgba(255,236,170,.9)';x.beginPath();x.arc(880,330,70,0,7);x.fill();
+}
+const SX=CX,SY=720,SR=290;
+function sign(face,letters,border){
+ x.fillStyle='#8a8f94';x.fillRect(SX-18,SY,36,640);
+ x.fillStyle='rgba(0,0,0,.18)';poly(SX+14,SY+18,SR,8,Math.PI/8);x.fill();
+ x.fillStyle='#f4f4f4';poly(SX,SY,SR,8,Math.PI/8);x.fill();
+ x.fillStyle=face;poly(SX,SY,SR-12,8,Math.PI/8);x.fill();
+ x.strokeStyle=border;x.lineWidth=12;poly(SX,SY,SR-34,8,Math.PI/8);x.stroke();
+ x.fillStyle=letters;x.font='200px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('STOP',SX,SY+10);
+}
+function sceneSign(T,p,o,dur,lt){
+ street(T);
+ let face='#f6c400',let_='#111',bd='#111',year='';
+ if(o.c==='fade'){const k=ease(lt/dur);face=mix('#c8102e','#e9b7b0',k);let_='#fff';bd='#fff';year='1920s';}
+ if(o.c==='turn'){const k=ease((lt-.9)/.8);face=mix('#f6c400','#c8102e',k);let_=mix('#111111','#ffffff',k);bd=let_;year='1954';}
+ if(o.years){year=String(1924+Math.floor(30*ease(lt/dur)));}
+ sign(face,let_,bd);
+ if(year)label(year,SX,300,'#fff',110);
+ if(o.c==='fade'&&lt/dur>.6)label('FADED',SX,SY+SR+80,RED,80);
+}
+function shape(i,cx,cy,s,fill,stroke){
+ x.fillStyle=fill;x.strokeStyle=stroke;x.lineWidth=12;
+ if(i===0){x.beginPath();x.arc(cx,cy,s,0,7)}
+ if(i===1)poly(cx,cy,s,8,Math.PI/8);
+ if(i===2)poly(cx,cy,s*1.1,4,0);
+ x.fill();x.stroke();
+}
+function sceneShapes(T,p,o,dur,lt){
+ bgDiagram(T);
+ const items=[['RAILROAD','ENDLESS'],['STOP','8 SIDES'],['CAUTION','4 SIDES']];
+ const k=ease(lt/.8);
+ items.forEach(([n,sides],i)=>{
+  const cx=210+i*330,cy=730;
+  const on=o.hi===-1||o.hi===i;
+  const big=o.hi===i?1.12:1;
+  x.globalAlpha=on?1:.35;
+  x.save();x.translate(cx,cy);x.scale(big*k,big*k);
+  shape(i,0,0,120,o.hi===i?Y:'rgba(255,255,255,.08)',o.hi===i?Y:'#fff');
+  x.restore();
+  label(n,cx,cy+200,o.hi===i?Y:'#fff',54);
+  if(o.count)label(sides,cx,cy-200,o.hi===i?Y:'#9fd3f5',50);
+  x.globalAlpha=1;
+ });
+ if(!o.count)label('1923',CX,360,'#fff',120);
+ else{
+  // arrow showing danger falls as sides fall
+  x.strokeStyle=RED;x.fillStyle=RED;x.lineWidth=12;
+  x.beginPath();x.moveTo(140,1100);x.lineTo(900,1100);x.stroke();
+  x.beginPath();x.moveTo(140,1100);x.lineTo(190,1072);x.lineTo(190,1128);x.fill();
+  label('MORE DANGER',300,1160,RED,46);
+ }
+}
+const DRAW={sign:sceneSign,shapes:sceneShapes};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

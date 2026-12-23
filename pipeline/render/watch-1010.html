@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Almost every watch ad shows the same time: ten past ten.","watch",{zoom:true}],
+ ["It's not a coincidence.","watch",{}],
+ ["There's a rumor it marks the moment someone famous died.","myth",{x:false}],
+ ["It doesn't.","myth",{x:true}],
+ ["The real reason is all about the logo.","watch",{logo:true}],
+ ["Brands usually put their name just under the twelve,","watch",{logo:true}],
+ ["and at ten past ten, the hands frame it instead of covering it.","watch",{sweep:true,logo:true}],
+ ["The hands also look balanced, like a smile,","compare",{n:1}],
+ ["while twenty past eight looks like a frown.","compare",{n:2}],
+ ["And the little date window at three o'clock stays in view.","watch",{date:true}],
+ ["So next time you see a watch ad, check the clock.","watch",{}],
+ ["Because almost every watch ad shows the same time: ten past ten…","watch",{zoom:true}]
+];
+const KEYS=['same','ten','coincidence','famous','doesn\'t','logo','name','twelve','frame','smile','frown','date','three','clock'];
+
+function studio(){
+ const g=x.createRadialGradient(CX,700,100,CX,700,1100);g.addColorStop(0,'#2a3442');g.addColorStop(1,'#0c1118');
+ x.fillStyle=g;x.fillRect(-W,-H,W*3,H*3);
+}
+// draws a watch at (cx,cy) radius r showing h:m
+function watch(cx,cy,r,h,m,opt={}){
+ // strap
+ x.fillStyle='#3a2a20';rr(cx-r*.55,cy-r*2.1,r*1.1,r*4.2,r*.2);x.fill();
+ x.fillStyle='rgba(255,255,255,.06)';rr(cx-r*.45,cy-r*2.1,r*.25,r*4.2,r*.1);x.fill();
+ // case
+ x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.arc(cx+r*.05,cy+r*.08,r*1.08,0,7);x.fill();
+ const cg=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);cg.addColorStop(0,'#e9edf1');cg.addColorStop(.5,'#9aa3ad');cg.addColorStop(1,'#d5dbe1');
+ x.fillStyle=cg;x.beginPath();x.arc(cx,cy,r*1.08,0,7);x.fill();
+ x.fillStyle='#c9ced4';x.fillRect(cx+r*1.02,cy-r*.12,r*.16,r*.24);
+ // dial
+ const dg=x.createRadialGradient(cx-r*.3,cy-r*.3,r*.1,cx,cy,r);dg.addColorStop(0,'#1d3a5f');dg.addColorStop(1,'#0d1c30');
+ x.fillStyle=dg;x.beginPath();x.arc(cx,cy,r*.95,0,7);x.fill();
+ for(let i=0;i<60;i++){const a=i/60*2*Math.PI,l=i%5?r*.05:r*.13;x.strokeStyle=i%5?'rgba(255,255,255,.5)':'#fff';x.lineWidth=i%5?r*.012:r*.035;
+  x.beginPath();x.moveTo(cx+Math.sin(a)*(r*.88),cy-Math.cos(a)*(r*.88));x.lineTo(cx+Math.sin(a)*(r*.88-l),cy-Math.cos(a)*(r*.88-l));x.stroke()}
+ // logo under 12
+ x.fillStyle='#fff';x.font=`${r*.16}px Anton`;x.textAlign='center';x.textBaseline='middle';x.fillText('AURELIO',cx,cy-r*.42);
+ x.font=`${r*.07}px Anton`;x.fillStyle='rgba(255,255,255,.7)';x.fillText('AUTOMATIC',cx,cy-r*.3);
+ if(opt.logo){x.strokeStyle=Y;x.lineWidth=r*.025;rr(cx-r*.33,cy-r*.54,r*.66,r*.3,r*.05);x.stroke()}
+ // date window at 3
+ x.fillStyle='#fff';rr(cx+r*.5,cy-r*.08,r*.2,r*.16,r*.02);x.fill();
+ x.fillStyle='#111';x.font=`${r*.12}px Anton`;x.fillText('14',cx+r*.6,cy+r*.005);
+ if(opt.date){x.strokeStyle=Y;x.lineWidth=r*.025;rr(cx+r*.46,cy-r*.12,r*.28,r*.24,r*.04);x.stroke()}
+ // hands
+ const ha=((h%12)+m/60)/12*2*Math.PI,ma=m/60*2*Math.PI;
+ const hand=(a,len,w,col)=>{x.save();x.translate(cx,cy);x.rotate(a);x.fillStyle=col;x.beginPath();x.moveTo(-w/2,r*.1);x.lineTo(-w/2*.7,-len);x.lineTo(0,-len-w*.8);x.lineTo(w/2*.7,-len);x.lineTo(w/2,r*.1);x.fill();x.restore()};
+ hand(ha,r*.5,r*.075,'#f2f2f2');hand(ma,r*.78,r*.055,'#f2f2f2');
+ x.fillStyle=Y;x.beginPath();x.arc(cx,cy,r*.05,0,7);x.fill();
+ // glass shine
+ x.fillStyle='rgba(255,255,255,.07)';x.beginPath();x.ellipse(cx-r*.3,cy-r*.45,r*.55,r*.25,-.5,0,7);x.fill();
+}
+function sceneWatch(T,p,o,dur,lt){
+ studio();
+ let z=1;if(o.zoom)z=1+.12*ease(lt/2.5);
+ x.save();x.translate(CX,720);x.scale(z,z);x.translate(-CX,-720);
+ let h=10,m=10;
+ // hands start at 12:00, covering the logo, then wind back to 10:10
+ if(o.sweep){const k=ease((lt-.3)/1.8);const cur=720-k*110;h=Math.floor(cur/60)%12;m=cur%60}
+ watch(CX,720,330,h,m,{logo:o.logo,date:o.date});
+ x.restore();
+ if(o.sweep&&lt<.9)label('COVERED',CX,1160,RED,70);
+ if(o.sweep&&lt>2.1)label('FRAMED',CX,1160,Y,70);
+ if(o.date)label('DATE STAYS VISIBLE',CX,1160,Y,64);
+}
+function sceneMyth(T,p,o,dur,lt){
+ bgDiagram(T);
+ label('A FAMOUS DEATH?',CX,330,'#fff',84);
+ // a calendar page with 10:10
+ x.fillStyle='#f4f1ea';rr(300,450,480,560,26);x.fill();x.fillStyle=RED;rr(300,450,480,130,[26,26,0,0]);x.fill();
+ label('TIME OF DEATH',CX,515,'#fff',50);
+ x.fillStyle='#111';x.font='170px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('10:10',CX,800);
+ if(o.x){const k=ease(lt/.45);x.strokeStyle=RED;x.lineWidth=46;x.lineCap='round';
+  x.beginPath();x.moveTo(260,420);x.lineTo(260+560*k,420+640*k);x.stroke();
+  const k2=ease((lt-.25)/.45);if(k2>0){x.beginPath();x.moveTo(820,420);x.lineTo(820-560*k2,420+640*k2);x.stroke()}
+  x.lineCap='butt';label('MYTH',CX,1150,RED,110)}
+}
+function sceneCompare(T,p,o,dur,lt){
+ studio();
+ watch(300,700,190,10,10,{});
+ x.globalAlpha=o.n>=2?1:.25;watch(780,700,190,8,20,{});x.globalAlpha=1;
+ // smile / frown marks
+ x.strokeStyle=Y;x.lineWidth=14;x.lineCap='round';
+ x.beginPath();x.arc(300,1000,90,.15*Math.PI,.85*Math.PI);x.stroke();
+ label('10:10',300,1130,Y,72);
+ if(o.n>=2){x.strokeStyle=RED;x.beginPath();x.arc(780,1090,90,1.15*Math.PI,1.85*Math.PI);x.stroke();label('8:20',780,1130,RED,72)}
+ x.lineCap='butt';
+}
+const DRAW={watch:sceneWatch,myth:sceneMyth,compare:sceneCompare};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

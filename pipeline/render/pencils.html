@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Most pencils are yellow, and it started as a marketing trick.","pencil",{zoom:true}],
+ ["First, there's no lead in your pencil. There never was.","core",{x:true}],
+ ["It's graphite, a form of carbon.","core",{carbon:true}],
+ ["In the 1500s, a huge deposit of it was found in England, and people thought it was a kind of lead.","mine",{}],
+ ["The name stuck, even though the lead didn't.","core",{x:true}],
+ ["For centuries, pencils were left unpainted, or painted dark colors.","plain",{}],
+ ["Then, in 1889, a company called Koh-i-Noor launched a luxury pencil at the World's Fair in Paris.","paris",{}],
+ ["They painted it bright yellow.","pencil",{shine:true}],
+ ["The story goes that the finest graphite came from Asia, near the border of China,","silk",{}],
+ ["and in China, yellow was a color of royalty and respect.","silk",{royal:true}],
+ ["So yellow told customers: this pencil is premium.","pencil",{premium:true}],
+ ["It worked so well that other pencil makers copied the color, so theirs would look just as good.","row",{}],
+ ["Today, most pencils sold in America are still yellow.","cup",{}],
+ ["So that ordinary pencil on your desk is yellow because of a marketing trick…","pencil",{zoom:true}]
+];
+const KEYS=['yellow','marketing','lead','graphite','carbon','1500s','england','stuck','unpainted','1889','paris','bright','asia','royalty','premium','copied','america','trick','koh-i-noor'];
+
+// a pencil lying diagonally; f = paint colour
+function pencil(cx,cy,len,ang,f,lab){
+ x.save();x.translate(cx,cy);x.rotate(ang);
+ const w=len*.1;
+ x.fillStyle='rgba(0,0,0,.18)';rr(-len/2+10,w*.6,len,w*.5,w*.2);x.fill();
+ // body (hexagonal facets)
+ x.fillStyle=f[0];x.fillRect(-len*.32,-w/2,len*.72,w);
+ x.fillStyle=f[1];x.fillRect(-len*.32,-w/2,len*.72,w*.3);
+ x.fillStyle=f[2];x.fillRect(-len*.32,w*.2,len*.72,w*.3);
+ // sharpened wood + graphite tip
+ x.fillStyle='#e9c8a0';x.beginPath();x.moveTo(len*.4,-w/2);x.lineTo(len*.52,-w*.08);x.lineTo(len*.52,w*.08);x.lineTo(len*.4,w/2);x.fill();
+ x.fillStyle='#333';x.beginPath();x.moveTo(len*.5,-w*.12);x.lineTo(len*.56,0);x.lineTo(len*.5,w*.12);x.fill();
+ // ferrule + eraser
+ x.fillStyle='#c9ced4';x.fillRect(-len*.4,-w/2,len*.08,w);x.fillStyle='#9aa0a8';for(let i=0;i<3;i++)x.fillRect(-len*.39+i*len*.025,-w/2,len*.006,w);
+ x.fillStyle='#f29a9a';rr(-len*.48,-w/2,len*.09,w,w*.25);x.fill();
+ if(lab){x.fillStyle='rgba(0,0,0,.65)';x.font=`${w*.42}px Anton`;x.textAlign='center';x.textBaseline='middle';x.fillText(lab,0,0)}
+ x.restore();
+}
+const YEL=['#f6c400','#ffe066','#d9a800'],WOOD=['#c99b6a','#e0b98a','#a87a4c'],DARK=['#2f3b2f','#4a5a4a','#1f281f'];
+function desk(){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f4efe6');g.addColorStop(1,'#ddd3c2');x.fillStyle=g;x.fillRect(-W,-H,W*3,H*3)}
+function scenePencil(T,p,o,dur,lt){
+ desk();
+ let z=1;if(o.zoom)z=1+.25*ease(lt/2.5);
+ x.save();x.translate(CX,740);x.scale(z,z);x.translate(-CX,-740);
+ pencil(CX,740,900,-.5,YEL,o.premium?'KOH-I-NOOR':'');
+ x.restore();
+ if(o.shine){const s=(lt*1.2)%1.6-.3;x.save();x.translate(CX,740);x.rotate(-.5);x.fillStyle='rgba(255,255,255,.5)';x.fillRect(-450+s*900,-45,40,90);x.restore()}
+ x.textAlign='center';x.textBaseline='middle';x.font='100px Anton';x.fillStyle=INK;
+ if(o.shine)x.fillText('BRIGHT YELLOW',CX,320);
+ else if(o.premium)x.fillText('= PREMIUM',CX,320);
+ else x.fillText('WHY YELLOW?',CX,320);
+}
+function sceneCore(T,p,o,dur,lt){
+ bgDiagram(T);
+ // cross-section of a pencil: hexagon of wood with the dark core
+ x.save();x.translate(CX,700);
+ x.fillStyle='#f6c400';x.beginPath();for(let i=0;i<6;i++){const a=i/6*2*Math.PI;x.lineTo(Math.cos(a)*300,Math.sin(a)*300)}x.closePath();x.fill();
+ x.fillStyle='#e0b98a';x.beginPath();for(let i=0;i<6;i++){const a=i/6*2*Math.PI;x.lineTo(Math.cos(a)*270,Math.sin(a)*270)}x.closePath();x.fill();
+ x.strokeStyle='rgba(150,100,60,.35)';x.lineWidth=4;for(let r=120;r<260;r+=34){x.beginPath();x.arc(0,0,r,0,7);x.stroke()}
+ x.fillStyle='#2b2b2b';x.beginPath();x.arc(0,0,95,0,7);x.fill();
+ x.fillStyle='rgba(255,255,255,.2)';x.beginPath();x.arc(-30,-30,30,0,7);x.fill();
+ x.restore();
+ x.textAlign='center';x.textBaseline='middle';
+ if(o.carbon){x.font='150px Anton';x.fillStyle='#fff';x.fillText('C',CX,712);label('GRAPHITE = CARBON',CX,1150,Y,76)}
+ if(o.x){x.font='110px Anton';x.fillStyle='#fff';x.fillText('LEAD?',CX,300);
+  const k=ease(lt/.45);x.strokeStyle=RED;x.lineWidth=40;x.lineCap='round';x.beginPath();x.moveTo(380,240);x.lineTo(380+320*k,240+120*k);x.stroke();x.lineCap='butt';
+  label('NO LEAD',CX,1150,RED,90)}
+}
+function sceneMine(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#b9cfdc');g.addColorStop(.5,'#e4ecef');x.fillStyle=g;x.fillRect(0,0,W,H);
+ [['#8aa57a',820],['#6f8c60',900],['#5a7a4c',990]].forEach(([c,yy],i)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,yy);x.bezierCurveTo(300,yy-220+i*40,700,yy-120,W,yy-200+i*50);x.lineTo(W,H);x.lineTo(0,H);x.fill()});
+ // a mine opening with a pile of graphite chunks
+ x.fillStyle='#2b2620';x.beginPath();x.ellipse(560,960,120,100,0,Math.PI,0);x.fill();x.fillRect(440,960,240,20);
+ for(let i=0;i<9;i++){x.fillStyle=i%2?'#3a3a3a':'#555';x.beginPath();x.moveTo(380+i*40,1080);x.lineTo(400+i*40,1030-(i%3)*14);x.lineTo(430+i*40,1080);x.fill()}
+ // sheep marks
+ [[180,1050],[860,1080]].forEach(([sx,sy])=>{x.fillStyle='#fff';x.beginPath();x.ellipse(sx,sy,60,40,0,0,7);x.fill();x.fillStyle='#333';x.beginPath();x.ellipse(sx+60,sy-14,20,16,0,0,7);x.fill();x.fillStyle='#2b2b2b';x.fillRect(sx-24,sy-16,30,20)});
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle=INK;x.font='110px Anton';x.fillText('ENGLAND, 1500s',CX,320);
+ x.font='54px Anton';x.fillStyle=RED;x.fillText('"BLACK LEAD"',CX,430);
+}
+function scenePlain(T,p,o,dur,lt){
+ desk();
+ pencil(CX,560,820,-.12,WOOD,'');pencil(CX,760,820,.05,DARK,'');pencil(CX,960,820,-.04,WOOD,'');
+ x.textAlign='center';x.textBaseline='middle';x.font='100px Anton';x.fillStyle=INK;x.fillText('NOT YELLOW YET',CX,320);
+}
+function eiffel(cx,by,h){
+ x.fillStyle='#5a4a3a';
+ x.beginPath();x.moveTo(cx-h*.28,by);x.quadraticCurveTo(cx-h*.08,by-h*.45,cx-h*.025,by-h);x.lineTo(cx+h*.025,by-h);x.quadraticCurveTo(cx+h*.08,by-h*.45,cx+h*.28,by);
+ x.lineTo(cx+h*.16,by);x.quadraticCurveTo(cx,by-h*.2,cx-h*.16,by);x.closePath();x.fill();
+ x.fillRect(cx-h*.13,by-h*.32,h*.26,h*.025);x.fillRect(cx-h*.07,by-h*.62,h*.14,h*.02);
+}
+function sceneParis(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f3d9b0');g.addColorStop(.6,'#f8ecd8');x.fillStyle=g;x.fillRect(0,0,W,H);
+ eiffel(780,1100,720);
+ x.fillStyle='#c9b79a';x.fillRect(0,1100,W,400);
+ // flags of the fair
+ for(let i=0;i<5;i++){const fx=80+i*120,w=Math.sin(T*3+i)*8;x.fillStyle='#5a4a3a';x.fillRect(fx,820,6,280);x.fillStyle=[RED,'#fff','#2a4a9a',Y,RED][i];x.beginPath();x.moveTo(fx+6,820);x.lineTo(fx+70+w,840);x.lineTo(fx+6,870);x.fill()}
+ x.textAlign='center';x.textBaseline='middle';x.font='120px Anton';x.fillStyle=INK;x.fillText('PARIS, 1889',CX,300);
+ x.font='54px Anton';x.fillStyle=RED;x.fillText("WORLD'S FAIR",CX,410);
+}
+function sceneSilk(T,p,o,dur,lt){
+ // flowing yellow silk bands
+ x.fillStyle='#7a1d12';x.fillRect(0,0,W,H);
+ for(let i=0;i<7;i++){x.fillStyle=i%2?'#f6c400':'#e0a800';x.beginPath();x.moveTo(-50,300+i*130);
+  for(let px=-50;px<=W+50;px+=40)x.lineTo(px,300+i*130+Math.sin(px/140+T*1.2+i)*30);
+  x.lineTo(W+50,400+i*130);x.lineTo(-50,400+i*130);x.fill()}
+ x.textAlign='center';x.textBaseline='middle';
+ if(o.royal){x.fillStyle='rgba(0,0,0,.55)';rr(140,520,800,330,30);x.fill();x.font='120px Anton';x.fillStyle=Y;x.fillText('ROYAL',CX,640);x.fillText('YELLOW',CX,760)}
+ else{x.fillStyle='rgba(0,0,0,.55)';rr(140,520,800,330,30);x.fill();x.font='90px Anton';x.fillStyle='#fff';x.fillText('FINEST GRAPHITE',CX,640);x.font='60px Anton';x.fillStyle=Y;x.fillText('FROM ASIA',CX,750)}
+ label('"THE STORY GOES"',CX,1150,'#fff',60);
+}
+function sceneRow(T,p,o,dur,lt){
+ desk();
+ for(let i=0;i<7;i++){const k=ease((lt-.4-i*.25)/.4);const f=k>.5?YEL:(i%2?WOOD:DARK);pencil(CX,380+i*115,820,0,f,'')}
+ x.textAlign='center';x.textBaseline='middle';x.font='100px Anton';x.fillStyle=INK;x.fillText('EVERYONE COPIED',CX,250);
+}
+function sceneCup(T,p,o,dur,lt){
+ desk();
+ // a cup full of yellow pencils
+ for(let i=0;i<9;i++){x.save();x.translate(CX+(i-4)*40,840);x.rotate((i-4)*.09-Math.PI/2);pencil(260,0,560,0,i===6?DARK:YEL,'');x.restore()}
+ x.fillStyle='#3a6ea5';rr(330,800,420,360,30);x.fill();x.fillStyle='rgba(255,255,255,.15)';rr(350,820,60,320,20);x.fill();
+ x.textAlign='center';x.textBaseline='middle';x.font='100px Anton';x.fillStyle=INK;x.fillText('STILL YELLOW',CX,260);
+}
+const DRAW={pencil:scenePencil,core:sceneCore,mine:sceneMine,plain:scenePlain,paris:sceneParis,silk:sceneSilk,row:sceneRow,cup:sceneCup};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

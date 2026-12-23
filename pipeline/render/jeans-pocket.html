@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["That tiny pocket in your jeans was made for a pocket watch.","jeans",{zoom:'in'}],
+ ["Levi's jeans have had it since 1873.","jeans",{year:true}],
+ ["Back then, cowboys, miners and railroad workers carried watches on a chain,","watch",{}],
+ ["and the little pocket kept the watch snug, safe and easy to reach.","jeans",{watch:true}],
+ ["Wristwatches took over in the twentieth century,","wrist",{}],
+ ["but the pocket never left.","jeans",{}],
+ ["Today people use it for coins, tickets, or guitar picks.","jeans",{items:true}],
+ ["It's been called the coin pocket, the ticket pocket, even the match pocket.","jeans",{names:true}],
+ ["But it started with a watch.","jeans",{watch:true}],
+ ["Because that tiny pocket in your jeans was made for a pocket watch…","jeans",{zoom:'in'}]
+];
+const KEYS=['tiny','watch','1873','chain','snug','wristwatches','never','coins','tickets','picks','coin','match','started','pocket'];
+
+// watch pocket opening sits at (PX,PY)
+const PX=600,PY=760;
+function denim(){
+ x.fillStyle='#2c4a78';x.fillRect(-W,-H,W*3,H*3);
+ x.strokeStyle='rgba(255,255,255,.05)';x.lineWidth=3;
+ for(let i=-H;i<W+H;i+=12){x.beginPath();x.moveTo(i,-H);x.lineTo(i+H*2,H*2);x.stroke()}
+ x.strokeStyle='rgba(0,0,0,.08)';for(let i=-H;i<W+H;i+=26){x.beginPath();x.moveTo(i,-H);x.lineTo(i+H*2,H*2);x.stroke()}
+}
+function stitch(path,col='#e3a447'){x.save();x.strokeStyle=col;x.lineWidth=6;x.setLineDash([18,10]);path();x.stroke();x.restore()}
+function jeans(o,T,lt){
+ denim();
+ // waistband
+ x.fillStyle='#24406b';x.fillRect(-W,180,W*3,170);
+ stitch(()=>{x.beginPath();x.moveTo(-W,200);x.lineTo(2*W,200)});stitch(()=>{x.beginPath();x.moveTo(-W,330);x.lineTo(2*W,330)});
+ // belt loop + button rivet
+ x.fillStyle='#24406b';x.fillRect(820,150,70,230);stitch(()=>{x.beginPath();x.rect(830,160,50,210)});
+ // front pocket curve
+ x.fillStyle='rgba(0,0,0,.18)';x.beginPath();x.moveTo(140,350);x.quadraticCurveTo(220,1000,1000,1120);x.lineTo(1100,1120);x.lineTo(1100,350);x.fill();
+ x.fillStyle='#31527f';x.beginPath();x.moveTo(160,350);x.quadraticCurveTo(240,980,1100,1100);x.lineTo(1100,350);x.closePath();x.fill();
+ stitch(()=>{x.beginPath();x.moveTo(190,350);x.quadraticCurveTo(268,960,1100,1072)});
+ stitch(()=>{x.beginPath();x.moveTo(215,350);x.quadraticCurveTo(292,940,1100,1046)});
+ // watch pocket
+ x.fillStyle='rgba(0,0,0,.25)';x.fillRect(PX-200,PY+10,400,300);
+ x.fillStyle='#2f4f7d';x.fillRect(PX-205,PY,410,300);
+ stitch(()=>{x.beginPath();x.moveTo(PX-185,PY+22);x.lineTo(PX+185,PY+22)});
+ stitch(()=>{x.beginPath();x.moveTo(PX-185,PY+22);x.lineTo(PX-185,PY+290);x.moveTo(PX+185,PY+22);x.lineTo(PX+185,PY+290)});
+ // rivets
+ [[PX-205,PY+6],[PX+205,PY+6]].forEach(([a,b])=>{x.fillStyle='#b87333';x.beginPath();x.arc(a,b,22,0,7);x.fill();x.fillStyle='#e0a070';x.beginPath();x.arc(a-6,b-6,8,0,7);x.fill()});
+ // things peeking out of the pocket
+ if(o.watch){const k=ease(lt/.8);x.save();x.beginPath();x.rect(PX-300,0,600,PY+40);x.clip();
+  x.translate(PX,PY+120-170*k);
+  x.strokeStyle='#d9b45a';x.lineWidth=10;x.beginPath();x.moveTo(0,-90);x.bezierCurveTo(60,-220,260,-260,330,-430);x.stroke();
+  x.fillStyle='#d9b45a';x.beginPath();x.arc(0,0,100,0,7);x.fill();x.fillStyle='#f6f1e3';x.beginPath();x.arc(0,0,80,0,7);x.fill();
+  x.fillStyle='#d9b45a';x.fillRect(-14,-120,28,26);
+  x.strokeStyle='#222';x.lineWidth=7;x.beginPath();x.moveTo(0,0);x.lineTo(0,-55);x.moveTo(0,0);x.lineTo(40,12);x.stroke();
+  x.restore()}
+ if(o.items){const list=[['coin',-110],['ticket',10],['pick',130]];
+  list.forEach(([n,dx],i)=>{const k=ease((lt-.3*i)/.6);if(k<=0)return;x.save();x.beginPath();x.rect(PX-300,0,600,PY+40);x.clip();x.translate(PX+dx,PY+80-150*k);x.rotate((i-1)*.2);
+   if(n==='coin'){x.fillStyle='#c9ccd1';x.beginPath();x.arc(0,0,58,0,7);x.fill();x.strokeStyle='#9aa0a8';x.lineWidth=6;x.beginPath();x.arc(0,0,48,0,7);x.stroke()}
+   if(n==='ticket'){x.fillStyle='#f3d98b';rr(-55,-80,110,160,8);x.fill();x.fillStyle=RED;x.fillRect(-55,-40,110,14)}
+   if(n==='pick'){x.fillStyle=RED;x.beginPath();x.moveTo(-55,-55);x.quadraticCurveTo(0,-80,55,-55);x.quadraticCurveTo(40,30,0,70);x.quadraticCurveTo(-40,30,-55,-55);x.fill()}
+   x.restore()})}
+}
+function sceneJeans(T,p,o,dur,lt){
+ let z=1;if(o.zoom==='in')z=1+.5*ease(lt/2.4);
+ x.save();x.translate(PX,PY+150);x.scale(z,z);x.translate(-PX,-PY-150);
+ jeans(o,T,lt);
+ x.restore();
+ if(o.year)label('SINCE 1873',PX,PY-140,Y,96);
+ if(o.names){const n=['COIN POCKET','TICKET POCKET','MATCH POCKET'];const i=Math.min(2,Math.floor(lt/dur*3));label(n[i],PX,PY-140,Y,90)}
+ if(!o.zoom&&!o.year&&!o.names&&!o.items&&!o.watch)label('STILL THERE',PX,PY-140,Y,90);
+}
+function sceneWatch(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#e9c58f');g.addColorStop(1,'#a86f3c');x.fillStyle=g;x.fillRect(0,0,W,H);
+ // sun and mesas
+ x.fillStyle='#fbe7b8';x.beginPath();x.arc(780,420,120,0,7);x.fill();
+ x.fillStyle='#b9764a';x.beginPath();x.moveTo(0,900);x.lineTo(140,900);x.lineTo(180,760);x.lineTo(420,760);x.lineTo(460,900);x.lineTo(W,900);x.lineTo(W,H);x.lineTo(0,H);x.fill();
+ x.fillStyle='#8f5433';x.fillRect(0,1000,W,H);
+ // swinging pocket watch on a chain
+ const a=Math.sin(T*1.8)*.35;x.save();x.translate(CX,260);x.rotate(a);
+ x.strokeStyle='#d9b45a';x.lineWidth=12;x.setLineDash([22,10]);x.beginPath();x.moveTo(0,0);x.lineTo(0,430);x.stroke();x.setLineDash([]);
+ x.translate(0,560);
+ x.fillStyle='#c79a3c';x.beginPath();x.arc(0,0,150,0,7);x.fill();
+ x.fillStyle='#f6f1e3';x.beginPath();x.arc(0,0,122,0,7);x.fill();
+ x.fillStyle='#c79a3c';x.fillRect(-20,-178,40,34);
+ for(let i=0;i<12;i++){const t=i/12*2*Math.PI;x.fillStyle='#333';x.beginPath();x.arc(Math.sin(t)*100,-Math.cos(t)*100,6,0,7);x.fill()}
+ x.strokeStyle='#222';x.lineWidth=9;x.beginPath();x.moveTo(0,0);x.lineTo(0,-80);x.moveTo(0,0);x.lineTo(55,22);x.stroke();
+ x.restore();
+ label('1870s',CX,1150,'#fff',90);
+}
+function sceneWrist(T,p,o,dur,lt){
+ bgDiagram(T);
+ // forearm with a wristwatch
+ x.fillStyle='#e3b08c';rr(-60,620,760,230,115);x.fill();
+ x.fillStyle='#d49a76';rr(-60,760,760,90,[0,0,115,115]);x.fill();
+ x.fillStyle='#2b2b2b';x.fillRect(470,590,120,290);
+ x.fillStyle='#c9ced4';x.beginPath();x.arc(530,735,110,0,7);x.fill();
+ x.fillStyle='#10233d';x.beginPath();x.arc(530,735,90,0,7);x.fill();
+ x.strokeStyle='#fff';x.lineWidth=8;x.beginPath();x.moveTo(530,735);x.lineTo(530,675);x.moveTo(530,735);x.lineTo(575,755);x.stroke();
+ label('1900s',CX,420,'#fff',90);
+ label('WRISTWATCHES WIN',CX,1110,Y,72);
+}
+const DRAW={jeans:sceneJeans,watch:sceneWatch,wrist:sceneWrist};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

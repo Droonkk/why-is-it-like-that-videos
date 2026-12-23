@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Rivers are fresh water. They pour into the ocean every second. So why is the ocean salty?","river",{q:true}],
+ ["It starts with rain. Rainwater is very slightly acidic, because it picks up carbon dioxide from the air.","rain",{}],
+ ["When it falls on land, it slowly wears away rocks, and dissolves tiny bits of minerals, including salt.","rain",{rock:true}],
+ ["Rivers carry those minerals downhill, all the way to the sea.","river",{flow:true}],
+ ["River water does have salt in it. Just too little for you to taste.","river",{taste:true}],
+ ["Out in the ocean, the sun heats the water, and it evaporates into the sky.","sea",{evap:true}],
+ ["But the salt can't evaporate. It gets left behind.","sea",{left:true}],
+ ["That water falls as rain again, washes more minerals into the sea, and the cycle repeats.","cycle",{}],
+ ["Over hundreds of millions of years, the salt built up.","sea",{build:true}],
+ ["Some also comes from underwater vents and volcanoes on the sea floor.","vent",{}],
+ ["Today, about three and a half percent of seawater is salt.","glass",{}],
+ ["If you could pull all of it out and spread it over the land, it would make a layer more than a hundred and fifty meters thick.","layer",{}],
+ ["So the ocean isn't salty by accident. It's salty because the whole planet keeps washing into it.","sea",{end:true}]
+];
+const KEYS=['fresh','salty','rain','acidic','carbon','rocks','salt','rivers','sea','taste','evaporates','left','cycle','millions','vents','volcanoes','three','percent','hundred','planet'];
+
+function land(T){sky(0,0,W,1100,T);x.fillStyle='#7a6a55';x.beginPath();x.moveTo(0,1100);x.lineTo(0,600);x.lineTo(260,420);x.lineTo(480,560);x.lineTo(700,380);x.lineTo(1080,700);x.lineTo(1080,1100);x.fill();x.fillStyle='#5f9e5a';x.fillRect(0,1000,W,100)}
+function sceneRiver(T,p,o,dur,lt){
+ land(T);x.fillStyle='#2b5d86';x.fillRect(0,1100,W,820);
+ x.strokeStyle='#5fa8de';x.lineWidth=46;x.lineCap='round';x.beginPath();x.moveTo(700,400);x.bezierCurveTo(560,620,820,760,600,1000);x.lineTo(560,1120);x.stroke();x.lineCap='butt';
+ if(o.flow)for(let i=0;i<8;i++){const k=((T*.3+i/8)%1);const px=700-140*k+Math.sin(k*9)*60,py=400+700*k;x.fillStyle='#f3f3f3';x.beginPath();x.arc(px,py,9,0,7);x.fill()}
+ if(o.q){label('FRESH RIVERS',CX,230,'#fff',100);label('SALTY SEA?',CX,350,Y,120)}
+ if(o.flow){label('MINERALS',CX,240,'#fff',110);label('CARRIED TO THE SEA',CX,360,Y,80)}
+ if(o.taste){label('A LITTLE SALT',CX,240,'#fff',110);label('TOO LITTLE TO TASTE',CX,360,Y,80)}
+}
+function sceneRain(T,p,o,dur,lt){
+ sky(0,0,W,1100,T);x.fillStyle='#6a6f78';x.fillRect(0,0,W,300);
+ for(let i=0;i<60;i++){const rx=(i*97)%W,ry=(i*53+T*700)%900+250;x.strokeStyle='rgba(120,180,230,.8)';x.lineWidth=4;x.beginPath();x.moveTo(rx,ry);x.lineTo(rx-6,ry+30);x.stroke()}
+ x.fillStyle='#8a7a66';x.beginPath();x.moveTo(140,1100);x.lineTo(260,820);x.lineTo(520,760);x.lineTo(760,840);x.lineTo(940,1100);x.fill();x.fillStyle='#5f9e5a';x.fillRect(0,1100,W,820);
+ if(o.rock){for(let i=0;i<14;i++){const a=(T*.5+i*.13)%1;x.fillStyle='#f3f3f3';x.beginPath();x.arc(300+i*40,900+a*200,7,0,7);x.fill()}label('RAIN WEARS AWAY ROCK',CX,250,'#fff',90);label('+ SALT',CX,1180,Y,110)}
+ else{label('RAIN IS SLIGHTLY',CX,220,'#fff',90);label('ACIDIC',CX,340,Y,130)}
+}
+function sea(T){sky(0,0,W,700,T);const g=x.createLinearGradient(0,700,0,1300);g.addColorStop(0,'#2b6d9e');g.addColorStop(1,'#123a5a');x.fillStyle=g;x.fillRect(0,700,W,1220)}
+function sceneSea(T,p,o,dur,lt){
+ sea(T);x.fillStyle='#fff1a0';x.beginPath();x.arc(860,220,80,0,7);x.fill();
+ if(o.evap)for(let i=0;i<12;i++){const a=(T*.4+i/12)%1;x.fillStyle=`rgba(200,230,255,${1-a})`;x.beginPath();x.arc(120+i*75,700-a*380,10+a*14,0,7);x.fill()}
+ const nSalt=o.build?Math.floor(20+lt/dur*140):o.left?40:o.end?150:0;for(let i=0;i<nSalt;i++){x.fillStyle='#fff';x.fillRect((i*131)%1040+20,760+(i*71)%400,10,10)}
+ if(o.evap){label('WATER',CX,240,'#fff',110);label('EVAPORATES',CX,360,Y,110)}
+ if(o.left){label('SALT',CX,240,Y,130);label('STAYS BEHIND',CX,370,'#fff',100)}
+ if(o.build){label('MILLIONS OF YEARS',CX,240,'#fff',100);label('SALT BUILDS UP',CX,360,Y,100)}
+ if(o.end){label('THE PLANET',CX,230,'#fff',100);label('WASHES INTO IT',CX,350,Y,110)}
+}
+function sceneCycle(T,p,o,dur,lt){
+ bgDiagram(T);const cx=CX,cy=740,r=300;x.strokeStyle=Y;x.lineWidth=14;x.beginPath();x.arc(cx,cy,r,0,5.6);x.stroke();
+ const a=5.6;x.fillStyle=Y;x.beginPath();x.moveTo(cx+Math.cos(a)*(r+40),cy+Math.sin(a)*(r+40));x.lineTo(cx+Math.cos(a)*(r-40),cy+Math.sin(a)*(r-40));x.lineTo(cx+Math.cos(a+.3)*r,cy+Math.sin(a+.3)*r);x.fill();
+ [['RAIN',-1.57],['ROCKS',0],['RIVERS',1.57],['SEA',3.14]].forEach(([t,an])=>label(t,cx+Math.cos(an)*r,cy+Math.sin(an)*r,'#fff',70));
+ const d=T*1.2;x.fillStyle='#6fb6e6';x.beginPath();x.arc(cx+Math.cos(d)*r,cy+Math.sin(d)*r,22,0,7);x.fill();
+ label('OVER AND OVER',CX,250,'#fff',110);
+}
+function sceneVent(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,1300);g.addColorStop(0,'#0b2a44');g.addColorStop(1,'#03101c');x.fillStyle=g;x.fillRect(0,0,W,1920);
+ x.fillStyle='#2a2420';x.fillRect(0,1100,W,820);x.fillStyle='#3a322c';x.beginPath();x.moveTo(380,1100);x.lineTo(480,760);x.lineTo(600,760);x.lineTo(700,1100);x.fill();
+ for(let i=0;i<14;i++){const a=(T*.5+i/14)%1;x.fillStyle=`rgba(60,60,60,${.8-a*.7})`;x.beginPath();x.arc(540+Math.sin(i+T)*40*a,760-a*420,30+a*60,0,7);x.fill()}
+ label('UNDERWATER VENTS',CX,250,'#fff',100);label('+ VOLCANOES',CX,370,Y,96);
+}
+function sceneGlass(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='rgba(255,255,255,.15)';x.beginPath();x.moveTo(360,440);x.lineTo(720,440);x.lineTo(680,1060);x.lineTo(400,1060);x.fill();
+ x.fillStyle='#2b6d9e';x.beginPath();x.moveTo(372,540);x.lineTo(708,540);x.lineTo(680,1060);x.lineTo(400,1060);x.fill();
+ x.fillStyle='#fff';x.fillRect(400,1030,280,30);
+ label('~3.5% SALT',CX,250,Y,130);label('ABOUT 35 GRAMS PER LITER',CX,1170,'#fff',70);
+}
+function sceneLayer(T,p,o,dur,lt){
+ sky(0,0,W,1200,T);const k=Math.min(1,lt/2.5);
+ x.fillStyle='#5f9e5a';x.fillRect(0,1050,W,870);
+ x.fillStyle='#f3f3f3';x.fillRect(0,1050-420*k,W,420*k);
+ x.fillStyle='#5a6370';x.fillRect(700,1050-180,90,180);x.fillRect(820,1050-300,90,300);
+ x.strokeStyle=Y;x.lineWidth=6;x.beginPath();x.moveTo(140,1050);x.lineTo(140,630);x.stroke();
+ label('150+ M',300,840,Y,90);label('A SALT BLANKET',CX,250,'#fff',110);label('OVER ALL THE LAND',CX,370,Y,80);
+}
+const DRAW={river:sceneRiver,rain:sceneRain,sea:sceneSea,cycle:sceneCycle,vent:sceneVent,glass:sceneGlass,layer:sceneLayer};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

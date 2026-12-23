@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Oxford University is older than the Aztec Empire.","versus",{}],
+ ["Teaching at Oxford was already happening by 1096.","oxford",{}],
+ ["The Aztec capital, Tenochtitlan, wasn't founded until 1325, and the empire came even later, in 1428.","aztec",{}],
+ ["So students were studying at Oxford more than two hundred years before the Aztec capital even existed.","line",{set:'oxford'}],
+ ["History overlaps in a lot of weird ways.","line",{set:'blank'}],
+ ["Cleopatra lived closer in time to the Moon landing than to the building of the Great Pyramid.","pyramid",{moon:true}],
+ ["The Great Pyramid was built around 2560 BC. Cleopatra died in 30 BC, about 2,500 years later.","line",{set:'cleo1'}],
+ ["The Moon landing came only about 2,000 years after her.","line",{set:'cleo2'}],
+ ["And while the pyramids were being built, woolly mammoths were still alive.","mammoth",{}],
+ ["A small group survived on a remote Arctic island until about four thousand years ago.","mammoth",{island:true}],
+ ["Even Nintendo is older than you'd think.","cards",{}],
+ ["It was founded in 1889, making playing cards, the same year the Eiffel Tower opened.","cards",{eiffel:true}],
+ ["Our timelines feel neat and separate, but the past is much more tangled.","line",{set:'all'}],
+ ["Which is why, strange as it sounds, Oxford University is older than the Aztec Empire…","versus",{}]
+];
+const KEYS=['oxford','aztec','1096','1325','1428','two','weird','cleopatra','moon','pyramid','2,500','2,000','mammoths','island','nintendo','1889','eiffel','tangled'];
+
+function sky(a,b){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,a);g.addColorStop(.6,b);x.fillStyle=g;x.fillRect(0,0,W,H)}
+function oxford(cx,by,s){
+ x.fillStyle='#d8c39a';x.fillRect(cx-s,by-s*.9,s*2,s*.9);
+ for(let i=-2;i<=2;i++){const tx=cx+i*s*.42;x.fillStyle='#cdb68a';x.fillRect(tx-s*.07,by-s*1.4,s*.14,s*.55);x.beginPath();x.moveTo(tx-s*.09,by-s*1.4);x.lineTo(tx,by-s*1.75);x.lineTo(tx+s*.09,by-s*1.4);x.fill()}
+ x.fillStyle='#cdb68a';x.fillRect(cx-s*.2,by-s*1.6,s*.4,s*.7);x.beginPath();x.moveTo(cx-s*.24,by-s*1.6);x.lineTo(cx,by-s*2.3);x.lineTo(cx+s*.24,by-s*1.6);x.fill();
+ x.fillStyle='#5a4a3a';for(let i=0;i<6;i++){x.beginPath();x.moveTo(cx-s*.85+i*s*.33,by-s*.15);x.lineTo(cx-s*.85+i*s*.33,by-s*.55);x.arc(cx-s*.85+i*s*.33+s*.07,by-s*.55,s*.07,Math.PI,0);x.lineTo(cx-s*.85+i*s*.33+s*.14,by-s*.15);x.fill()}
+}
+function temple(cx,by,s){
+ const tiers=5;for(let i=0;i<tiers;i++){const w=s*2*(1-i*.15),h=s*.28;x.fillStyle=i%2?'#b07a4a':'#c48a56';x.fillRect(cx-w/2,by-(i+1)*h,w,h)}
+ x.fillStyle='#8a5a34';x.fillRect(cx-s*.12,by-s*1.4,s*.24,s*1.4);
+ x.fillStyle='#e9dfc9';x.fillRect(cx-s*.45,by-s*1.75,s*.35,s*.3);x.fillRect(cx+s*.1,by-s*1.75,s*.35,s*.3);
+ x.fillStyle=RED;x.fillRect(cx-s*.45,by-s*1.85,s*.35,s*.1);x.fillStyle='#2a6a9a';x.fillRect(cx+s*.1,by-s*1.85,s*.35,s*.1);
+}
+function sceneVersus(T,p,o,dur,lt){
+ x.fillStyle='#e9e1cf';x.fillRect(0,0,W/2,H);x.fillStyle='#f3d7a8';x.fillRect(W/2,0,W/2,H);
+ oxford(270,1080,190);temple(810,1080,190);
+ x.fillStyle='#8a8f96';x.fillRect(0,1080,W,400);
+ x.fillStyle=INK;x.beginPath();x.arc(CX,700,80,0,7);x.fill();x.fillStyle=Y;x.font='80px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('VS',CX,705);
+ 
+ x.font='76px Anton';x.fillStyle=INK;x.fillText('OXFORD',270,330);x.fillText('AZTECS',810,330);
+ x.font='54px Anton';x.fillStyle=RED;x.fillText('OLDER',270,420);
+}
+function sceneOxford(T,p,o,dur,lt){
+ sky('#9fc4dc','#eef3f6');x.fillStyle='#6b9158';x.fillRect(0,1080,W,400);
+ oxford(CX,1080,300);
+ x.textAlign='center';x.textBaseline='middle';x.font='150px Anton';x.fillStyle=INK;x.fillText('1096',CX,300);
+}
+function sceneAztec(T,p,o,dur,lt){
+ sky('#f0b56a','#f8e2bd');x.fillStyle='#4a8ab0';x.fillRect(0,1040,W,400);
+ temple(CX,1060,300);
+ x.textAlign='center';x.textBaseline='middle';x.font='110px Anton';x.fillStyle=INK;x.fillText('1325',CX,290);
+ x.font='54px Anton';x.fillStyle=RED;x.fillText('TENOCHTITLAN FOUNDED',CX,390);
+ if(lt/dur>.55){x.font='54px Anton';x.fillStyle=INK;x.fillText('EMPIRE: 1428',CX,1160)}
+}
+// one timeline used for several comparisons
+const SETS={
+ oxford:{from:1000,to:1500,ev:[[1096,'OXFORD',Y],[1325,'TENOCHTITLAN','#f08a24'],[1428,'AZTEC EMPIRE','#f08a24']],span:[1096,1325,'229 YEARS']},
+ cleo1:{from:-2700,to:2100,ev:[[-2560,'PYRAMID',Y],[-30,'CLEOPATRA','#e78ad8']],span:[-2560,-30,'≈2,500 YEARS']},
+ cleo2:{from:-2700,to:2100,ev:[[-2560,'PYRAMID',Y],[-30,'CLEOPATRA','#e78ad8'],[1969,'MOON','#9fd3f5']],span:[-30,1969,'≈2,000 YEARS']},
+ all:{from:-2700,to:2100,ev:[[-2560,'PYRAMID',Y],[-2000,'LAST MAMMOTHS','#c9a27a'],[-30,'CLEOPATRA','#e78ad8'],[1096,'OXFORD',Y],[1889,'NINTENDO',RED],[1969,'MOON','#9fd3f5']]},
+ blank:{from:-2700,to:2100,ev:[]}
+};
+function sceneLine(T,p,o,dur,lt){
+ bgDiagram(T);
+ const S=SETS[o.set],L=110,R=930,yy=720;
+ const X=v=>L+(v-S.from)/(S.to-S.from)*(R-L);
+ x.strokeStyle='#fff';x.lineWidth=8;x.beginPath();x.moveTo(L,yy);x.lineTo(R,yy);x.stroke();
+ const k=ease(lt/1.2);
+ S.ev.forEach(([v,n,c],i)=>{
+  const a=Math.min(1,Math.max(0,k*S.ev.length-i));if(a<=0)return;x.globalAlpha=a;
+  const up=i%2===0,px=X(v);
+  x.fillStyle=c;x.beginPath();x.arc(px,yy,18,0,7);x.fill();
+  x.strokeStyle=c;x.lineWidth=5;x.beginPath();x.moveTo(px,yy);x.lineTo(px,up?yy-130:yy+130);x.stroke();
+  x.save();x.translate(px,up?yy-160:yy+160);x.textAlign='center';x.textBaseline='middle';x.font='40px Anton';x.fillStyle=c;x.fillText(n,0,0,240);
+  x.font='34px Anton';x.fillStyle='#fff';x.fillText(v<0?(-v)+' BC':String(v),0,up?-46:46);x.restore();
+  x.globalAlpha=1;
+ });
+ if(S.span&&k>.9){const [a,b,t]=S.span;x.strokeStyle=RED;x.lineWidth=10;x.beginPath();x.moveTo(X(a),yy+240);x.lineTo(X(b),yy+240);x.stroke();
+  x.beginPath();x.moveTo(X(a),yy+215);x.lineTo(X(a),yy+265);x.moveTo(X(b),yy+215);x.lineTo(X(b),yy+265);x.stroke();
+  label(t,(X(a)+X(b))/2,yy+300,RED,56)}
+ if(o.set==='blank'){x.textAlign='center';x.textBaseline='middle';x.font='110px Anton';x.fillStyle=Y;x.fillText('WEIRD OVERLAPS',CX,520)}
+ if(o.set==='all'){x.textAlign='center';x.textBaseline='middle';x.font='100px Anton';x.fillStyle='#fff';x.fillText('ALL TANGLED UP',CX,360)}
+}
+function scenePyramid(T,p,o,dur,lt){
+ sky('#f6c97a','#fbe8c6');x.fillStyle='#e0b878';x.fillRect(0,1040,W,400);
+ x.fillStyle='#d4a45c';x.beginPath();x.moveTo(140,1040);x.lineTo(470,640);x.lineTo(800,1040);x.fill();
+ x.fillStyle='#b9863f';x.beginPath();x.moveTo(470,640);x.lineTo(800,1040);x.lineTo(600,1040);x.fill();
+ // a crescent moon and a tiny lander in the sky
+ x.fillStyle='#fff8e1';x.beginPath();x.arc(860,420,90,0,7);x.fill();x.fillStyle='#f6c97a';x.beginPath();x.arc(900,400,80,0,7);x.fill();
+ x.textAlign='center';x.textBaseline='middle';x.font='76px Anton';x.fillStyle=INK;x.fillText('CLEOPATRA WAS CLOSER',CX,270,1000);x.font='76px Anton';x.fillStyle=RED;x.fillText('TO THE MOON LANDING',CX,360,1000);
+}
+function sceneMammoth(T,p,o,dur,lt){
+ sky(o.island?'#cfe3ef':'#f6c97a',o.island?'#f4f8fb':'#fbe8c6');
+ x.fillStyle=o.island?'#eef3f6':'#e0b878';x.fillRect(0,1040,W,400);
+ if(!o.island){x.fillStyle='#d4a45c';x.beginPath();x.moveTo(620,1040);x.lineTo(830,780);x.lineTo(1040,1040);x.fill()}
+ else{x.fillStyle='#3a6e9a';x.fillRect(0,1100,W,300);x.fillStyle='#eef3f6';x.beginPath();x.ellipse(CX,1100,480,60,0,0,7);x.fill()}
+ // woolly mammoth, side view
+ const b=Math.sin(T*2)*4,mx=o.island?CX-80:360,my=980+b;
+ x.fillStyle='#6b4a2e';
+ x.beginPath();x.ellipse(mx,my-120,230,150,0,0,7);x.fill();
+ x.beginPath();x.ellipse(mx+200,my-200,110,100,0,0,7);x.fill();
+ [[-150],[-60],[70],[150]].forEach(([dx])=>{x.fillRect(mx+dx-28,my-40,56,120)});
+ x.strokeStyle='#6b4a2e';x.lineWidth=40;x.lineCap='round';x.beginPath();x.moveTo(mx+280,my-170);x.quadraticCurveTo(mx+330,my-40,mx+290,my+30);x.stroke();
+ x.strokeStyle='#f3ead6';x.lineWidth=20;x.beginPath();x.moveTo(mx+260,my-120);x.quadraticCurveTo(mx+380,my-60,mx+360,my-180);x.stroke();x.lineCap='butt';
+ x.fillStyle='#4a321e';for(let i=0;i<18;i++){x.fillRect(mx-200+i*22,my-20+((i*7)%20),8,40)}
+ x.fillStyle='#111';x.beginPath();x.arc(mx+230,my-220,8,0,7);x.fill();
+ x.textAlign='center';x.textBaseline='middle';x.font='100px Anton';x.fillStyle=INK;
+ x.fillText(o.island?'4,000 YEARS AGO':'MAMMOTHS + PYRAMIDS',CX,290,1000);
+ if(o.island){x.font='54px Anton';x.fillStyle=RED;x.fillText('A REMOTE ARCTIC ISLAND',CX,390)}
+}
+function eiffel(cx,by,h){
+ x.fillStyle='#5a4a3a';
+ x.beginPath();x.moveTo(cx-h*.28,by);x.quadraticCurveTo(cx-h*.08,by-h*.45,cx-h*.025,by-h);x.lineTo(cx+h*.025,by-h);x.quadraticCurveTo(cx+h*.08,by-h*.45,cx+h*.28,by);
+ x.lineTo(cx+h*.16,by);x.quadraticCurveTo(cx,by-h*.2,cx-h*.16,by);x.closePath();x.fill();
+ x.fillRect(cx-h*.13,by-h*.32,h*.26,h*.025);x.fillRect(cx-h*.07,by-h*.62,h*.14,h*.02);
+}
+function sceneCards(T,p,o,dur,lt){
+ bgDiagram(T);
+ // a fan of small playing cards
+ for(let i=0;i<5;i++){x.save();x.translate(o.eiffel?330:CX,980);x.rotate((i-2)*.22+Math.sin(T)*.02);
+  x.fillStyle='#fbf6ea';rr(-90,-420,180,280,16);x.fill();x.strokeStyle=RED;x.lineWidth=6;rr(-78,-408,156,256,10);x.stroke();
+  x.fillStyle=[RED,'#2a6a3a','#2a4a9a',RED,'#c48a1a'][i];x.beginPath();x.arc(0,-280,40,0,7);x.fill();x.restore()}
+ if(o.eiffel){x.save();eiffel(800,1080,640);x.fillStyle='#c9b79a';x.restore()}
+ x.textAlign='center';x.textBaseline='middle';x.font='120px Anton';x.fillStyle='#fff';x.fillText('1889',CX,300);
+ x.font='54px Anton';x.fillStyle=Y;x.fillText(o.eiffel?'PLAYING CARDS + EIFFEL TOWER':'NINTENDO',CX,410,1000);
+}
+const DRAW={versus:sceneVersus,oxford:sceneOxford,aztec:sceneAztec,line:sceneLine,pyramid:scenePyramid,mammoth:sceneMammoth,cards:sceneCards};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

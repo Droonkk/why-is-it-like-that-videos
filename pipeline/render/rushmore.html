@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Hidden behind the faces on Mount Rushmore, there's a secret room most people have never heard of.","mountain",{q:true}],
+ ["The sculptor, Gutzon Borglum, didn't just want four giant faces.","mountain",{label:'GUTZON BORGLUM'}],
+ ["He wanted a Hall of Records: a huge room carved into the mountain to store America's most important documents.","plan",{}],
+ ["He imagined a grand stairway climbing about eight hundred feet up the mountain to its entrance.","stairs",{}],
+ ["In 1938, workers started blasting a tunnel into a canyon behind Lincoln's head.","tunnel",{}],
+ ["They got about seventy feet into the rock.","tunnel",{depth:true}],
+ ["But money was running out, and Congress wanted the faces finished first.","stop",{}],
+ ["Borglum died in 1941, and work on the mountain stopped later that year.","stop",{y:true}],
+ ["For more than fifty years, the tunnel sat empty, just a rough, unfinished hole in the rock.","tunnel",{empty:true}],
+ ["Then in 1998, the Park Service finally put something inside.","vault",{}],
+ ["A teakwood box holding sixteen porcelain panels, sealed in a vault in the floor.","vault",{box:true}],
+ ["The panels hold the Declaration of Independence, the Constitution, and the story of the presidents and the carving.","panels",{}],
+ ["It's sealed under a granite slab that weighs about twelve hundred pounds, and it's not open to visitors.","vault",{box:true,cap:true}],
+ ["So Mount Rushmore really does have a secret room. You're just not allowed inside.","mountain",{end:true}]
+];
+const KEYS=['secret','borglum','faces','records','documents','stairway','1938','tunnel','seventy','money','1941','empty','1998','sixteen','porcelain','declaration','constitution','granite','allowed'];
+
+const ROCK='#a8a29a',ROCK2='#8c867e',ROCKD='#6e6961';
+function face(cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle='#bdb7ae';
+ x.beginPath();x.ellipse(0,0,70,95,0,0,7);x.fill();x.fillStyle=ROCKD;
+ x.beginPath();x.ellipse(-25,-15,14,8,0,0,7);x.ellipse(25,-15,14,8,0,0,7);x.fill();
+ x.fillRect(-4,-5,8,35);x.fillRect(-22,45,44,6);x.restore()}
+function mountain(T,door){sky(0,0,W,1300,T);
+ x.fillStyle='#4e6b3e';x.fillRect(0,1050,W,870);
+ x.fillStyle=ROCK2;x.beginPath();x.moveTo(-40,1100);x.lineTo(120,560);x.lineTo(300,420);x.lineTo(520,380);x.lineTo(760,430);x.lineTo(960,560);x.lineTo(1120,1100);x.fill();
+ x.fillStyle=ROCK;x.beginPath();x.moveTo(140,1050);x.lineTo(230,560);x.lineTo(820,540);x.lineTo(920,1050);x.fill();
+ face(300,700,1.05);face(470,680,1.1);face(620,720,1);face(780,710,1.05);
+ x.fillStyle='#d7d0c3';x.beginPath();x.moveTo(140,1050);x.lineTo(230,950);x.lineTo(380,990);x.lineTo(560,940);x.lineTo(760,990);x.lineTo(920,1050);x.fill();
+ if(door){const a=.5+.5*Math.sin(T*4);x.fillStyle='#1d1d1f';rr(890,600,60,90,8);x.fill();x.strokeStyle=`rgba(255,210,31,${.4+.6*a})`;x.lineWidth=8;x.beginPath();x.arc(920,645,85,0,7);x.stroke()}}
+function sceneMountain(T,p,o,dur,lt){
+ mountain(T,o.q||o.end);
+ if(o.q){label('A SECRET ROOM?',CX,250,'#fff',120)}
+ if(o.label){label('SCULPTOR',CX,230,'#fff',80);label(o.label,CX,340,Y,110)}
+ if(o.end){label('SECRET ROOM:',CX,230,'#fff',90);label('NO ENTRY',CX,350,RED,120)}
+}
+function scenePlan(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e9dfc6';rr(150,380,780,760,16);x.fill();
+ x.strokeStyle='#5a4a35';x.lineWidth=6;x.strokeRect(260,560,560,380);
+ x.beginPath();x.moveTo(260,560);x.lineTo(540,470);x.lineTo(820,560);x.stroke();
+ for(let i=0;i<5;i++){x.fillStyle='#8a6d47';rr(300+i*100,740,60,160,6);x.fill()}
+ x.fillStyle='#5a4a35';x.font='60px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('HALL OF RECORDS',CX,1040);
+ label("BORGLUM'S PLAN",CX,250,'#fff',110);
+}
+function sceneStairs(T,p,o,dur,lt){
+ mountain(T,false);const s=Math.min(1,lt/(dur*.7));const N=Math.floor(22*s);
+ x.fillStyle='#efe7d6';for(let i=0;i<N;i++){x.fillRect(200+i*32,1050-i*18,60,10)}
+ label('A GRAND STAIRWAY',CX,240,'#fff',100);label('~800 FEET',CX,370,Y,120);
+}
+function sceneTunnel(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle=ROCK2;x.beginPath();x.moveTo(0,1150);x.lineTo(0,600);x.lineTo(260,420);x.lineTo(1080,380);x.lineTo(1080,1150);x.fill();
+ x.fillStyle=ROCKD;for(let i=0;i<30;i++){x.beginPath();x.arc((i*137)%1000+40,450+(i*91)%650,8+(i%3)*4,0,7);x.fill()}
+ const len=o.depth||o.empty?560:Math.min(560,lt/dur*560);x.fillStyle='#1d1d1f';rr(200,760,len,150,14);x.fill();
+ if(!o.empty&&!o.depth){const fx=200+len;for(let i=0;i<6;i++){x.fillStyle=`rgba(255,${150+i*15},40,${.7-i*.1})`;x.beginPath();x.arc(fx+Math.sin(T*9+i)*20,835+Math.cos(T*7+i)*30,20+i*8,0,7);x.fill()}}
+ if(o.depth){x.strokeStyle=Y;x.lineWidth=6;x.beginPath();x.moveTo(200,970);x.lineTo(760,970);x.moveTo(200,945);x.lineTo(200,995);x.moveTo(760,945);x.lineTo(760,995);x.stroke();label('~70 FEET',480,1050,Y,90)}
+ if(o.empty)label('EMPTY',480,835,'#888',90);
+ label(o.empty?'50+ YEARS':o.depth?'THEY GOT THIS FAR':'1938: BLASTING',CX,250,o.empty?Y:'#fff',110);
+}
+function sceneStop(T,p,o,dur,lt){
+ bgDiagram(T);
+ if(!o.y){x.fillStyle='#5f9e5a';rr(240,420,600,300,20);x.fill();label('$',CX,570,'#fff',200);
+  x.strokeStyle=RED;x.lineWidth=22;x.beginPath();x.moveTo(260,440);x.lineTo(820,700);x.stroke();
+  label('FACES FIRST',CX,900,Y,110);label('MONEY RUNNING OUT',CX,250,'#fff',96)}
+ else{label('1941',CX,560,Y,240);label('WORK STOPS',CX,800,'#fff',120);
+  const s=Math.min(1,Math.max(0,(lt-1)/.4));if(s>0){x.save();x.translate(CX,1020);x.rotate(-.08);x.scale(s,s);x.fillStyle=RED;rr(-260,-70,520,140,16);x.fill();x.fillStyle='#fff';x.font='90px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('UNFINISHED',0,6);x.restore()}}
+}
+function sceneVault(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle=ROCK2;x.fillRect(0,860,W,320);x.fillStyle=ROCKD;x.fillRect(0,860,W,20);
+ x.fillStyle='#1d1d1f';x.fillRect(300,880,480,260);
+ if(o.box){x.fillStyle='#9a6a3c';rr(340,930,400,180,10);x.fill();x.fillStyle='#7a4f2a';x.fillRect(340,990,400,10);
+  for(let i=0;i<6;i++){x.fillStyle='#f3efe6';x.fillRect(370+i*60,950,40,30)}}
+ if(o.cap){const s=Math.min(1,lt/1.2);const y=560+300*(1-(1-s)*(1-s))-0;x.fillStyle='#c9c3b8';rr(260,y-90+20,560,90,10);x.fill();x.fillStyle='#a9a398';x.fillRect(260,y+10,560,10);
+  label('~1,200 LB GRANITE',CX,270,'#fff',100);label('NOT OPEN TO VISITORS',CX,400,Y,80)}
+ else label('1998',CX,280,Y,150);
+ if(o.box&&!o.cap){label('16 PORCELAIN PANELS',CX,460,'#fff',86);label('IN A TEAKWOOD BOX',CX,580,Y,80)}
+ if(!o.box)label('SOMETHING INSIDE',CX,450,'#fff',100);
+}
+function scenePanels(T,p,o,dur,lt){
+ bgDiagram(T);const t=['DECLARATION','CONSTITUTION','BILL OF RIGHTS','4 PRESIDENTS','THE CARVING'];
+ t.forEach((s,i)=>{const a=Math.min(1,(lt-i*.6)/.4);if(a<=0)return;x.globalAlpha=a;const y=380+i*160;x.fillStyle='#f3efe6';rr(190,y,700,130,14);x.fill();x.fillStyle='#2d3b55';rr(210,y+20,90,90,8);x.fill();
+  x.fillStyle='#1d1d1f';x.font='64px Anton';x.textAlign='left';x.textBaseline='middle';x.fillText(s,330,y+68);x.globalAlpha=1});
+ label('ON THE PANELS',CX,250,'#fff',110);
+}
+const DRAW={mountain:sceneMountain,plan:scenePlan,stairs:sceneStairs,tunnel:sceneTunnel,stop:sceneStop,vault:sceneVault,panels:scenePanels};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

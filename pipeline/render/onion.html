@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Cutting an onion can make you cry, even if you're having a great day. That's because the onion is defending itself.","onion",{q:true}],
+ ["An onion is made of layers of tiny cells, each one like a little sealed bag.","cells",{}],
+ ["Some of those cells hold sulfur compounds. Others hold special enzymes. And they're kept apart.","cells",{split:true}],
+ ["When you slice through an onion, you break those cells open, and the chemicals mix.","cells",{cut:true}],
+ ["That reaction makes a gas, with a long name: syn-propanethial-S-oxide.","gas",{name:true}],
+ ["It floats up from the cutting board, straight toward your face.","gas",{}],
+ ["When it reaches your eyes, it irritates nerves on their surface.","eye",{}],
+ ["Your body responds the only way it knows: it floods your eyes with tears, to wash the irritant away.","eye",{tears:true}],
+ ["In nature, this trick helps protect the onion from animals that want to eat it.","defend",{}],
+ ["So how do you stop it? Chill the onion first. Cold slows the gas down.","tips",{n:1}],
+ ["Use a really sharp knife. It crushes fewer cells.","tips",{n:2}],
+ ["And cut the root end last, since that part has the most of those chemicals.","tips",{n:3}],
+ ["So those aren't sad tears. You just lost a tiny chemical battle with a vegetable.","onion",{end:true}]
+];
+const KEYS=['cry','defending','cells','sulfur','enzymes','apart','slice','mix','gas','face','eyes','nerves','tears','protect','chill','sharp','root','battle'];
+window.PRON={"syn-propanethial-S-oxide":"sin pro-pan-eth-ee-al ess oxide"};
+
+function onion(cx,cy,s,cut){x.save();x.translate(cx,cy);x.scale(s,s);
+ if(cut){x.fillStyle='#f3e6f0';x.beginPath();x.arc(0,0,220,0,7);x.fill();x.strokeStyle='#c98ab4';x.lineWidth=8;for(let r=40;r<=220;r+=36){x.beginPath();x.arc(0,0,r,0,7);x.stroke()}}
+ else{x.fillStyle='#9a4a7a';x.beginPath();x.moveTo(0,-300);x.bezierCurveTo(60,-200,260,-120,220,60);x.bezierCurveTo(190,220,-190,220,-220,60);x.bezierCurveTo(-260,-120,-60,-200,0,-300);x.fill();
+  x.strokeStyle='rgba(255,255,255,.2)';x.lineWidth=6;for(let i=-2;i<=2;i++){x.beginPath();x.moveTo(0,-290);x.quadraticCurveTo(i*120,-20,i*40,200);x.stroke()}
+  x.strokeStyle='#d9c9a0';x.lineWidth=5;for(let i=0;i<7;i++){x.beginPath();x.moveTo(-40+i*12,200);x.lineTo(-60+i*20,250);x.stroke()}}
+ x.restore()}
+function face(cx,cy,s,cry,T){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle='#f2c79a';x.beginPath();x.arc(0,0,160,0,7);x.fill();
+ x.fillStyle='#fff';x.beginPath();x.ellipse(-55,-20,34,22,0,0,7);x.ellipse(55,-20,34,22,0,0,7);x.fill();x.fillStyle='#3a2a1a';x.beginPath();x.arc(-55,-20,12,0,7);x.arc(55,-20,12,0,7);x.fill();
+ x.strokeStyle='#3a2a1a';x.lineWidth=8;x.beginPath();x.arc(0,70,40,cry?3.6:.3,cry?5.8:2.8);x.stroke();
+ if(cry)for(const sx of[-55,55]){const d=(T*120)%120;x.fillStyle='#6fb6e6';x.beginPath();x.ellipse(sx,10+d,12,18,0,0,7);x.fill()}
+ x.restore()}
+function sceneOnion(T,p,o,dur,lt){
+ bgDiagram(T);onion(CX,760,1.1,false);
+ if(o.q){label('WHY DO ONIONS',CX,230,'#fff',100);label('MAKE YOU CRY?',CX,350,Y,110)}
+ if(o.end){label('YOU LOST',CX,230,'#fff',100);label('TO A VEGETABLE',CX,350,Y,110)}
+}
+function sceneCells(T,p,o,dur,lt){
+ bgDiagram(T);for(let r=0;r<5;r++)for(let c=0;c<4;c++){const bx=170+c*190,by=420+r*150;const kind=(r+c)%2;const broken=o.cut&&lt>.8&&c<3&&r>0&&r<4;
+  x.fillStyle=o.split?(kind?'#f0d36a':'#9fd0f0'):'#f3e6f0';x.strokeStyle='#c98ab4';x.lineWidth=6;
+  if(broken){x.globalAlpha=.4;rr(bx,by,160,120,20);x.fill();x.globalAlpha=1;x.setLineDash([12,10]);rr(bx,by,160,120,20);x.stroke();x.setLineDash([])}else{rr(bx,by,160,120,20);x.fill();x.stroke()}}
+ if(o.cut){x.fillStyle='#c9ced6';const kx=Math.min(1,lt/.8);x.beginPath();x.moveTo(80,700);x.lineTo(80+760*kx,700);x.lineTo(80+760*kx,740);x.lineTo(80,760);x.fill();label('CELLS BREAK',CX,250,RED,120)}
+ else if(o.split){label('SULFUR',330,1170,'#f0d36a',70);label('ENZYMES',760,1170,'#9fd0f0',70);label('KEPT APART',CX,250,'#fff',110)}
+ else label('TINY CELLS',CX,250,'#fff',120);
+}
+function sceneGas(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#b5875a';rr(140,1000,800,60,10);x.fill();onion(CX,960,.4,true);
+ for(let i=0;i<16;i++){const a=(T*.3+i/16)%1;x.fillStyle=`rgba(200,240,150,${.6-a*.5})`;x.beginPath();x.arc(CX+Math.sin(i*2+T)*80*(1+a),900-a*520,20+a*40,0,7);x.fill()}
+ if(o.name){label('A GAS FORMS',CX,240,Y,120);label('SYN-PROPANETHIAL-S-OXIDE',CX,360,'#fff',60)}
+ else label('RIGHT AT YOUR FACE',CX,250,'#fff',100);
+}
+function sceneEye(T,p,o,dur,lt){
+ bgDiagram(T);face(CX,720,1.4,o.tears,T);
+ if(!o.tears)for(let i=0;i<10;i++){const a=(T*.4+i/10)%1;x.fillStyle=`rgba(200,240,150,${.6-a*.5})`;x.beginPath();x.arc(CX-300+a*200+i*20,1100-a*300,20,0,7);x.fill()}
+ label(o.tears?'TEARS = A WASH':'IRRITATED NERVES',CX,250,o.tears?Y:'#fff',110);
+}
+function sceneDefend(T,p,o,dur,lt){
+ sky(0,0,W,1100,T);x.fillStyle='#6a4a2a';x.fillRect(0,1000,W,920);onion(CX,860,.6,false);
+ x.save();x.translate(270,880);x.fillStyle='#8a8a8a';x.beginPath();x.ellipse(0,0,90,55,0,0,7);x.fill();x.beginPath();x.arc(80,-30,40,0,7);x.fill();x.fillStyle='#222';x.beginPath();x.arc(95,-38,6,0,7);x.fill();x.restore();
+ x.fillStyle=RED;x.font='120px Anton';x.textAlign='center';x.fillText('✗',420,760);
+ label('A DEFENSE SYSTEM',CX,250,Y,110);
+}
+function sceneTips(T,p,o,dur,lt){
+ bgDiagram(T);const tips=[['CHILL IT FIRST','#6fb6e6'],['SHARP KNIFE','#c9ced6'],['ROOT END LAST','#f0d36a']];
+ tips.forEach(([t,c],i)=>{const on=i<o.n;x.globalAlpha=on?1:.25;const y=460+i*240;x.fillStyle='#232c3b';rr(150,y,780,190,24);x.fill();x.fillStyle=c;x.beginPath();x.arc(250,y+95,56,0,7);x.fill();
+  x.fillStyle='#1d1d1f';x.font='60px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),250,y+98);label(t,600,y+95,'#fff',80);x.globalAlpha=1});
+ label('NO MORE TEARS',CX,250,Y,120);
+}
+const DRAW={onion:sceneOnion,cells:sceneCells,gas:sceneGas,eye:sceneEye,defend:sceneDefend,tips:sceneTips};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

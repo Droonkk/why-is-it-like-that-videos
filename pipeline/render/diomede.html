@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+// ---- script: [sentence, scene, options] ----
+const LINES=[
+ ["These two islands are only about two and a half miles apart,","map",{dist:true}],
+ ["but they're almost a whole day apart in time.","map",{dist:true}],
+ ["Big Diomede belongs to Russia.","map",{big:true}],
+ ["Little Diomede belongs to the United States.","map",{big:true,little:true}],
+ ["And right between them runs the International Date Line.","map",{big:true,little:true,line:true}],
+ ["So when it's Monday afternoon on Little Diomede,","clocks",{both:false}],
+ ["it's already Tuesday lunchtime on Big Diomede.","clocks",{both:true}],
+ ["That's why they're nicknamed Yesterday Island and Tomorrow Island.","map",{line:true,nick:true}],
+ ["In winter, the sea between them can freeze over.","map",{line:true,nick:true,ice:true}],
+ ["You could almost walk from today into tomorrow, but crossing the border isn't allowed.","map",{line:true,nick:true,ice:true,walk:true}],
+ ["Because these two islands are only about two and a half miles apart…","map",{dist:true}]
+];
+const KEYS=['two','day','russia','united','date','monday','tuesday','yesterday','tomorrow','freeze','walk','border','miles'];
+
+function sea(T,ice){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0e4a6e');g.addColorStop(1,'#08263b');
+ x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(255,255,255,.08)';x.lineWidth=4;
+ for(let j=0;j<14;j++){const yy=260+j*70,o=(T*30+j*53)%160;x.beginPath();for(let i=-1;i<9;i++){const xx=i*160-o;x.moveTo(xx,yy);x.quadraticCurveTo(xx+40,yy-14,xx+80,yy)}x.stroke()}
+ if(ice>0){
+  x.fillStyle=`rgba(228,240,246,${.88*ice})`;x.fillRect(0,0,W,H);
+  x.strokeStyle=`rgba(150,180,200,${.7*ice})`;x.lineWidth=4;
+  let s=11;const r=()=>(s=s*16807%2147483647)/2147483647;
+  for(let k=0;k<16;k++){let px=r()*W,py=250+r()*1000;x.beginPath();x.moveTo(px,py);for(let q=0;q<4;q++){px+=(r()-.5)*200;py+=(r()-.5)*160;x.lineTo(px,py)}x.stroke()}
+ }
+}
+// islands as seeded blobs: Big (Russia) to the west, Little (USA) to the east
+function blob(cx,cy,rx,ry,sd,fill,snow){
+ let s=sd;const r=()=>(s=s*16807%2147483647)/2147483647;
+ const n=18,pts=[];for(let i=0;i<n;i++){const a=i/n*2*Math.PI,k=.82+r()*.3;pts.push([cx+Math.cos(a)*rx*k,cy+Math.sin(a)*ry*k])}
+ const path=()=>{x.beginPath();pts.forEach((p,i)=>{const q=pts[(i+1)%n],m=[(p[0]+q[0])/2,(p[1]+q[1])/2];i?x.quadraticCurveTo(p[0],p[1],m[0],m[1]):x.moveTo(m[0],m[1])});const p=pts[0],q=pts[1];x.quadraticCurveTo(p[0],p[1],(p[0]+q[0])/2,(p[1]+q[1])/2);x.closePath()};
+ x.save();x.translate(10,16);path();x.fillStyle='rgba(0,0,0,.3)';x.fill();x.restore();
+ path();x.fillStyle=fill;x.fill();
+ x.save();path();x.clip();x.fillStyle='rgba(255,255,255,.16)';x.beginPath();x.ellipse(cx-rx*.25,cy-ry*.3,rx*.6,ry*.45,-.3,0,7);x.fill();
+ if(snow){x.fillStyle='rgba(240,246,250,.75)';x.beginPath();x.ellipse(cx-rx*.1,cy-ry*.2,rx*.5,ry*.35,-.2,0,7);x.fill()}
+ x.restore();
+}
+const BX=300,BY=720,LX=820,LY=790,DL=600;
+function sceneMap(T,p,o,dur,lt){
+ const ice=o.ice?(lt<1&&!o.walk?ease(lt/1):1):0;
+ sea(T,ice);
+ blob(BX,BY,250,190,5,'#6b7a5e',!!o.ice);
+ blob(LX,LY,130,105,9,'#76856a',!!o.ice);
+ if(o.line){
+  const k=o.nick?1:ease(lt/1.2);
+  x.strokeStyle=Y;x.lineWidth=10;x.setLineDash([34,22]);x.beginPath();x.moveTo(DL,260);x.lineTo(DL,260+(1200-260)*k);x.stroke();x.setLineDash([]);
+  if(!o.nick)label('INTERNATIONAL DATE LINE',CX,1210,Y,56);
+ }
+ if(o.dist){
+  const yy=1030;x.strokeStyle='#fff';x.lineWidth=8;
+  x.beginPath();x.moveTo(548,yy);x.lineTo(694,yy);x.moveTo(548,yy-26);x.lineTo(548,yy+26);x.moveTo(694,yy-26);x.lineTo(694,yy+26);x.stroke();
+  label('2.4 MILES',621,yy+80,'#fff',64);
+ }
+ if(o.big&&!o.nick){label('BIG DIOMEDE',BX,BY-260,'#fff',62);label('RUSSIA',BX,BY-195,'#9fd3f5',46)}
+ if(o.little&&!o.nick){label('LITTLE DIOMEDE',LX,LY-190,'#fff',58);label('USA',LX,LY-128,'#9fd3f5',46)}
+ if(o.nick){label('TOMORROW',BX,BY-270,Y,72);label('ISLAND',BX,BY-200,Y,52);label('YESTERDAY',LX,LY-200,'#9fd3f5',64);label('ISLAND',LX,LY-138,'#9fd3f5',48)}
+ if(o.walk){
+  const k=ease(lt/(dur*.8));x.fillStyle=INK;
+  for(let i=0;i<9;i++){const f=i/8;if(f>k)break;const px=LX-120-f*(LX-120-(BX+230)),py=LY-10+Math.sin(f*6)*14+(i%2?12:-12);x.beginPath();x.ellipse(px,py,14,22,Math.PI/2,0,7);x.fill()}
+  if(lt>dur*.55){x.fillStyle='#fff';x.beginPath();x.arc(DL,LY-10,84,0,7);x.fill();x.strokeStyle=RED;x.lineWidth=20;x.beginPath();x.arc(DL,LY-10,74,0,7);x.moveTo(DL-52,LY-62);x.lineTo(DL+52,LY+42);x.stroke();label('NOT ALLOWED',DL,LY+130,RED,60)}
+ }
+}
+function card(yy,place,country,day,time,col){
+ x.fillStyle='rgba(255,255,255,.07)';rr(120,yy,840,330,26);x.fill();
+ x.strokeStyle=col;x.lineWidth=6;rr(120,yy,840,330,26);x.stroke();
+ label(place,170,yy+60,'#fff',52,'left');label(country,170,yy+118,'#9fd3f5',40,'left');
+ label(day,170,yy+225,col,120,'left');label(time,910,yy+225,'#fff',96,'right');
+}
+function sceneClocks(T,p,o,dur,lt){
+ bgDiagram(T);
+ card(300,'LITTLE DIOMEDE','USA','MONDAY','3:00 PM','#9fd3f5');
+ if(o.both){
+  const k=ease(lt/.5);x.globalAlpha=k;
+  label('+21 HOURS',CX,720,RED,76);
+  card(800,'BIG DIOMEDE','RUSSIA','TUESDAY','12:00 PM',Y);
+  x.globalAlpha=1;
+ }
+}
+const DRAW={map:sceneMap,clocks:sceneClocks};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

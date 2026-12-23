@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["OK is one of the most used words on the planet, and it started as a joke.","big",{}],
+ ["In the late 1830s, Boston newspapers were caught up in a strange fad.","paper",{}],
+ ["Writers would misspell a phrase on purpose, then shorten it to its initials.","paper",{abbr:true}],
+ ["All right, spelled oll wright, became O.W. And no go, spelled know go, became K.G.","abbr",{}],
+ ["Then, on March 23rd, 1839, a Boston paper printed O.K.","clip",{}],
+ ["Short for oll korrect. A deliberately misspelled all correct.","clip",{spell:true}],
+ ["Most of these jokes died out quickly. But O.K. got lucky.","abbr",{fade:true}],
+ ["In 1840, President Martin Van Buren was running for re-election.","poster",{}],
+ ["He came from a town called Kinderhook, in New York, and one of his nicknames was Old Kinderhook.","sign",{}],
+ ["His supporters started O.K. Clubs, and suddenly the two letters were everywhere.","club",{}],
+ ["Van Buren lost the election. But the word won.","vote",{}],
+ ["Over the next century, OK spread around the world, and today it's understood in a huge number of languages.","world",{}],
+ ["Not bad for a spelling joke in an old Boston newspaper.","paper",{end:true}],
+ ["So every time you say OK, you're really saying oll korrect.","big",{last:true}]
+];
+const KEYS=['joke','fad','misspell','initials','ow','kg','ok','korrect','lucky','kinderhook','clubs','won','world','newspaper','van','1839','1840'];
+window.PRON={};
+
+function paperBg(){x.fillStyle='#efe6cf';x.fillRect(0,0,W,H);x.fillStyle='rgba(120,95,60,.08)';for(let i=0;i<60;i++){x.fillRect((i*137)%W,(i*271)%H,180,3)}}
+function sceneBig(T,p,o,dur,lt){
+ bgDiagram(T);const s=Math.min(1,lt/.4);const b=Math.sin(T*2)*10;
+ x.save();x.translate(CX,700+b);x.scale(.8+.2*s,.8+.2*s);
+ x.fillStyle=Y;x.beginPath();x.ellipse(0,0,400,300,0,0,7);x.fill();x.beginPath();x.moveTo(-120,250);x.lineTo(-220,400);x.lineTo(20,280);x.fill();
+ x.fillStyle=INK;x.font='330px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('OK',0,15);x.restore();
+ label(o.last?'= OLL KORRECT':'IT STARTED AS A JOKE',CX,1120,o.last?Y:'#fff',90);
+}
+function scenePaper(T,p,o,dur,lt){
+ paperBg();x.textAlign='center';x.textBaseline='middle';x.fillStyle=INK;
+ x.font='120px Anton';x.fillText('BOSTON · 1839',CX,330);x.fillRect(90,410,900,10);x.fillRect(90,430,900,4);
+ x.font='70px Anton';x.fillText(o.end?'O.K.':'THE LATEST FAD:',CX,520);
+ // columns of fake text
+ for(let c=0;c<3;c++)for(let r=0;r<12;r++){x.fillStyle='rgba(15,20,28,.35)';x.fillRect(100+c*300,610+r*40,250-((r*37+c*11)%90),16)}
+ if(o.abbr){const s=Math.min(1,lt/.4);x.save();x.translate(CX,860);x.rotate(-.06);x.scale(s,s);x.fillStyle=RED;rr(-360,-90,720,180,20);x.fill();
+  x.fillStyle='#fff';x.font='80px Anton';x.fillText('MISSPELL IT ON PURPOSE',0,5);x.restore()}
+ if(o.end){x.save();x.translate(CX,860);x.rotate(-.05);x.strokeStyle=RED;x.lineWidth=14;x.beginPath();x.ellipse(0,0,330,140,0,0,7);x.stroke();x.fillStyle=RED;x.font='110px Anton';x.fillText('JUST A JOKE',0,5);x.restore()}
+}
+function sceneAbbr(T,p,o,dur,lt){
+ bgDiagram(T);x.textAlign='center';x.textBaseline='middle';
+ const rows=[['ALL RIGHT','OLL WRIGHT','O.W.'],['NO GO','KNOW GO','K.G.']];
+ rows.forEach((r,i)=>{const t=Math.min(1,(lt-i*(dur*.45))/.4);if(t<=0)return;const y=470+i*380;x.globalAlpha=o.fade?.35:t;
+  x.fillStyle='#1f2a3a';rr(90,y-150,900,300,30);x.fill();
+  x.font='60px Anton';x.fillStyle='#9fb3c8';x.fillText(r[0],330,y-70);
+  x.fillStyle='#fff';x.fillText('→ '+r[1],330,y+30);
+  x.fillStyle=Y;x.font='150px Anton';x.fillText(r[2],800,y);x.globalAlpha=1});
+ if(o.fade){x.font='90px Anton';x.save();x.translate(CX,860);x.rotate(-.08);x.fillStyle=RED;rr(-330,-80,660,160,20);x.fill();x.fillStyle='#fff';x.fillText('FORGOTTEN',0,5);x.restore()}
+}
+function sceneClip(T,p,o,dur,lt){
+ bgDiagram(T);x.save();x.translate(CX,720);x.rotate(-.04);
+ x.fillStyle='rgba(0,0,0,.4)';x.fillRect(-400,-380,820,780);paperBg0(-420,-400,820,780);
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle=INK;x.font='64px Anton';x.fillText('MARCH 23, 1839',0,-310);x.fillRect(-360,-260,720,6);
+ for(let r=0;r<5;r++){x.fillStyle='rgba(15,20,28,.35)';x.fillRect(-340,-200+r*50,680-(r*53)%200,18)}
+ const s=Math.min(1,lt/.5);x.fillStyle=INK;x.font=`${150+20*s}px Anton`;x.fillText('O.K.',0,140);
+ x.strokeStyle=RED;x.lineWidth=12;x.beginPath();x.ellipse(0,140,200*s+20,110,0,0,7);x.stroke();
+ x.restore();
+ if(o.spell){label('O = OLL   K = KORRECT',CX,1150,Y,84)}
+}
+function paperBg0(a,b,w,h){x.fillStyle='#efe6cf';x.fillRect(a,b,w,h)}
+function hatMan(cx,cy,s,col=INK){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=col;
+ x.fillRect(-70,-290,140,150);x.fillRect(-110,-150,220,20);x.beginPath();x.arc(0,-60,80,0,7);x.fill();
+ x.beginPath();x.moveTo(-170,200);x.quadraticCurveTo(-160,30,0,20);x.quadraticCurveTo(160,30,170,200);x.fill();x.restore()}
+function scenePoster(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3e9d2';rr(150,260,780,900,16);x.fill();x.strokeStyle=RED;x.lineWidth=14;x.strokeRect(185,295,710,830);
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle=RED;x.font='110px Anton';x.fillText('1840',CX,400);
+ hatMan(CX,740,.85,'#2b2f38');x.fillStyle=INK;x.font='64px Anton';x.fillText('RE-ELECT',CX,975);x.fillStyle=RED;x.font='80px Anton';x.fillText('VAN BUREN',CX,1065);
+}
+function sceneSign(T,p,o,dur,lt){
+ sky(0,0,W,1200,T);x.fillStyle='#4f7a3a';x.fillRect(0,1050,W,400);
+ x.fillStyle='#6b4a2a';x.fillRect(520,700,40,400);
+ x.fillStyle='#2f6b3a';rr(170,520,740,230,20);x.fill();x.strokeStyle='#fff';x.lineWidth=8;rr(190,540,700,190,14);x.stroke();
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.font='110px Anton';x.fillText('KINDERHOOK',CX,610);x.font='50px Anton';x.fillText('NEW YORK',CX,690);
+ const s=Math.min(1,Math.max(0,(lt-dur*.45)/.5));if(s>0){x.save();x.translate(CX,330);x.scale(s,s);x.fillStyle=Y;rr(-420,-100,840,200,24);x.fill();
+  x.fillStyle=INK;x.font='90px Anton';x.fillText('OLD KINDERHOOK',0,5);x.restore();
+  x.save();x.translate(CX,330);x.font='90px Anton';const w=x.measureText('O').width;x.fillStyle=RED;x.restore()}
+ if(s>=1){label('= O.K.',CX,1150,Y,120)}
+}
+function sceneClub(T,p,o,dur,lt){
+ bgDiagram(T);x.textAlign='center';x.textBaseline='middle';
+ for(let i=0;i<9;i++){const t=Math.min(1,(lt-i*.18)/.3);if(t<=0)continue;const bx=180+(i%3)*360,by=420+Math.floor(i/3)*300+Math.sin(T*2+i)*8;
+  x.save();x.translate(bx,by);x.rotate(((i*7)%5-2)*.04);x.scale(t,t);x.fillStyle=i%2?RED:'#f3e9d2';rr(-160,-100,320,200,14);x.fill();
+  x.fillStyle=i%2?'#fff':INK;x.font='96px Anton';x.fillText('O.K.',0,-15);x.font='40px Anton';x.fillText('CLUB',0,62);x.restore()}
+}
+function sceneVote(T,p,o,dur,lt){
+ bgDiagram(T);x.textAlign='center';x.textBaseline='middle';
+ // ballot box
+ x.fillStyle='#8a5a32';rr(150,560,360,330,14);x.fill();x.fillStyle=INK;x.fillRect(250,590,160,18);
+ x.fillStyle='#fff';x.font='56px Anton';x.fillText('1840',330,720);
+ x.save();x.translate(330,800);x.rotate(-.1);x.fillStyle=RED;rr(-150,-50,300,100,12);x.fill();x.fillStyle='#fff';x.font='64px Anton';x.fillText('LOST',0,5);x.restore();
+ label('VAN BUREN',330,960,'#fff',60);
+ const s=Math.min(1,Math.max(0,(lt-dur*.45)/.5));if(s>0){x.save();x.translate(760,700);x.scale(s,s);
+  x.fillStyle=Y;x.beginPath();x.moveTo(-150,-200);x.lineTo(150,-200);x.quadraticCurveTo(150,60,0,80);x.quadraticCurveTo(-150,60,-150,-200);x.fill();x.fillRect(-25,70,50,90);rr(-110,150,220,50,10);x.fill();
+  x.fillStyle=INK;x.font='120px Anton';x.fillText('OK',0,-70);x.restore();label('THE WORD',760,960,Y,60)}
+}
+function sceneWorld(T,p,o,dur,lt){
+ bgDiagram(T);x.save();x.translate(CX,740);
+ const g=x.createRadialGradient(-100,-120,40,0,0,380);g.addColorStop(0,'#3d7fc0');g.addColorStop(1,'#163a62');x.fillStyle=g;x.beginPath();x.arc(0,0,360,0,7);x.fill();
+ x.fillStyle='#5b8a5e';[[-150,-150,120,80],[60,-60,150,110],[-80,120,90,140],[200,150,70,60],[-260,20,60,90]].forEach(([a,b,rx,ry])=>{x.beginPath();x.ellipse(a+Math.sin(T*.3)*10,b,rx,ry,.4,0,7);x.fill()});
+ x.restore();
+ const pts=[[230,420],[860,450],[150,900],[900,950],[540,300],[300,1150],[800,1180],[620,1000]];
+ pts.forEach(([a,b],i)=>{const t=Math.min(1,(lt-i*.25)/.3);if(t<=0)return;x.save();x.translate(a,b);x.scale(t,t);
+  x.fillStyle=i%2?Y:'#fff';rr(-80,-55,160,110,26);x.fill();x.beginPath();x.moveTo(-20,50);x.lineTo(-40,85);x.lineTo(10,50);x.fill();
+  x.fillStyle=INK;x.font='70px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('OK',0,3);x.restore()});
+}
+const DRAW={big:sceneBig,paper:scenePaper,abbr:sceneAbbr,clip:sceneClip,poster:scenePoster,sign:sceneSign,club:sceneClub,vote:sceneVote,world:sceneWorld};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

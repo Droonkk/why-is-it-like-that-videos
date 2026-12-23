@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Feel the F and J keys on your keyboard. They have little bumps.","keys",{zoom:true,bumps:true}],
+ ["They're not a defect.","keys",{bumps:true}],
+ ["Those bumps are there so you can find your place without looking.","keys",{bumps:true}],
+ ["F and J are where your index fingers rest when you touch type.","keys",{fingers:'fj'}],
+ ["Your left hand sits on A, S, D and F,","keys",{fingers:'left'}],
+ ["and your right hand on J, K, L and the semicolon.","keys",{fingers:'both'}],
+ ["Feel the bumps, and every finger is in the right spot,","keys",{fingers:'both'}],
+ ["even in the dark, without looking down.","keys",{fingers:'both',dark:true}],
+ ["Number pads and phone keypads use the same trick:","numpad",{}],
+ ["a bump on the five, right in the middle.","numpad",{five:true}],
+ ["So now you know why your F and J keys have little bumps…","keys",{zoom:true,bumps:true}]
+];
+const KEYS=['f','j','bumps','defect','looking','index','touch','left','right','spot','dark','trick','five','middle','semicolon'];
+
+const ROWS=[['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L',';'],['Z','X','C','V','B','N','M',',','.','/']];
+const KS=98,GAP=6,X0=9,Y0=600;
+function keyPos(r,c){return [X0+c*(KS+GAP)+r*14,Y0+r*(KS+GAP)]}
+function desk(dark){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,dark?'#05070a':'#dfe4ea');g.addColorStop(1,dark?'#020304':'#b9c1cb');
+ x.fillStyle=g;x.fillRect(-W,-H,W*3,H*3);
+}
+function keyboard(o){
+ const dark=!!o.dark;
+ x.fillStyle=dark?'#0b0d10':'#2b2f36';rr(-20,Y0-30,W+40,3*(KS+GAP)+56,24);x.fill();
+ const home={left:['A','S','D','F'],both:['A','S','D','F','J','K','L',';'],fj:['F','J']}[o.fingers]||[];
+ ROWS.forEach((row,r)=>row.forEach((k,c)=>{
+  const [kx,ky]=keyPos(r,c);
+  const hi=home.includes(k)||(o.bumps&&(k==='F'||k==='J'));
+  x.fillStyle=dark?'#111418':'#15181d';rr(kx,ky+8,KS,KS,14);x.fill();
+  const lit=home.includes(k);
+  x.fillStyle=dark?(lit?'#2a2508':'#15191e'):(lit?Y:'#3a3f48');rr(kx,ky,KS,KS-6,14);x.fill();
+  x.fillStyle=dark?(lit?'rgba(255,210,31,.6)':'rgba(255,255,255,.08)'):(lit?INK:(hi?Y:'#e8ebef'));x.font='46px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(k,kx+KS/2,ky+KS/2-8);
+  if(k==='F'||k==='J'){x.fillStyle=dark?Y:(lit?INK:(o.bumps?Y:'#cfd4da'));rr(kx+KS/2-20,ky+KS-30,40,9,4);x.fill();
+   if(dark){x.strokeStyle='rgba(255,210,31,.4)';x.lineWidth=6;x.beginPath();x.arc(kx+KS/2,ky+KS-22,26,0,7);x.stroke()}}
+ }));
+ // fingertips resting on the home row
+ if(o.fingers){
+  const list=o.fingers==='fj'?['F','J']:home;
+  list.forEach(k=>{const c=ROWS[1].indexOf(k),[kx,ky]=keyPos(1,c);
+   // a fingertip resting on the key, the finger running up and out of frame
+   x.fillStyle=dark?'rgba(255,210,31,.22)':'#efc3a4';rr(kx+KS/2-24,ky-430,48,440,24);x.fill();
+   x.strokeStyle=dark?Y:'#c98d72';x.lineWidth=5;rr(kx+KS/2-24,ky-430,48,440,24);x.stroke();
+   x.fillStyle=dark?'rgba(255,210,31,.35)':'#f7dccb';rr(kx+KS/2-15,ky-24,30,30,12);x.fill();
+  });
+ }
+}
+function sceneKeys(T,p,o,dur,lt){
+ desk(o.dark);
+ let z=1,cx=CX,cy=Y0+KS*1.5;
+ if(o.zoom){z=1+.9*ease(lt/2.4);const [fx,fy]=keyPos(1,3),[jx]=keyPos(1,6);cx=(fx+jx+KS)/2;cy=fy+KS/2}
+ x.save();x.translate(cx,cy);x.scale(z,z);x.translate(-cx,-cy);
+ keyboard(o);
+ x.restore();
+ if(o.bumps&&!o.zoom)label('LITTLE BUMPS',CX,1100,Y,72);
+ if(o.fingers==='fj')label('INDEX FINGERS',CX,1100,Y,72);
+ if(o.fingers==='left'||o.fingers==='both')label('HOME ROW',CX,1100,Y,72);
+}
+function sceneNumpad(T,p,o,dur,lt){
+ bgDiagram(T);
+ const s=170,g=18,x0=CX-(3*s+2*g)/2,y0=330;
+ const keys=['7','8','9','4','5','6','1','2','3'];
+ x.fillStyle='#22272f';rr(x0-36,y0-36,3*s+2*g+72,3*s+2*g+72,30);x.fill();
+ keys.forEach((k,i)=>{const kx=x0+(i%3)*(s+g),ky=y0+Math.floor(i/3)*(s+g);
+  const five=k==='5'&&o.five;
+  x.fillStyle='#111';rr(kx,ky+10,s,s,20);x.fill();
+  x.fillStyle=five?'#4a4f58':'#3a3f48';rr(kx,ky,s,s-8,20);x.fill();
+  x.fillStyle=five?Y:'#e8ebef';x.font='84px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(k,kx+s/2,ky+s/2-10);
+  if(k==='5'){x.fillStyle=o.five?Y:'#cfd4da';rr(kx+s/2-26,ky+s-40,52,10,5);x.fill()}
+ });
+ if(o.five){const pulse=(Math.sin(T*6)+1)/2;x.strokeStyle=Y;x.lineWidth=10;x.beginPath();x.arc(CX,y0+s+g+s-35,50+pulse*10,0,7);x.stroke();label('BUMP ON THE 5',CX,1150,Y,72)}
+ else label('SAME TRICK',CX,1150,'#fff',72);
+}
+const DRAW={keys:sceneKeys,numpad:sceneNumpad};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

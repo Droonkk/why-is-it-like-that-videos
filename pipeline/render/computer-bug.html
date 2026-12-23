@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["The first computer bug was a real bug.","moth",{}],
+ ["In 1947, engineers at Harvard were working on a giant computer called the Mark Two.","room",{}],
+ ["It filled a room, and it was built from thousands of electrical switches called relays.","relay",{}],
+ ["One day, it started making mistakes.","room",{error:true}],
+ ["The team searched the machine, and inside one of the relays they found the problem:","relay",{search:true}],
+ ["a moth, stuck between the contacts.","relay",{moth:true}],
+ ["They carefully removed it and taped it into their logbook,","log",{}],
+ ["with a note that read: First actual case of bug being found.","log",{note:true}],
+ ["Computer pioneer Grace Hopper loved telling this story, and it helped make the word famous.","hopper",{}],
+ ["But here's the twist.","edison",{twist:true}],
+ ["Engineers had already been calling glitches bugs for decades. Even Thomas Edison used the word in the 1870s.","edison",{}],
+ ["That's why the note says first actual case. This time, the bug was real.","log",{note:true,hi:true}],
+ ["The page, moth and all, is now kept at the Smithsonian.","museum",{}],
+ ["And today, programmers all over the world still spend their days hunting down bugs.","code",{}],
+ ["So the first computer bug really was a bug…","moth",{}]
+];
+const KEYS=['programmers','hunting','real','bug','1947','harvard','relays','mistakes','problem','moth','logbook','actual','hopper','twist','edison','1870s','smithsonian'];
+
+function moth(cx,cy,s,flap=0){
+ const f=Math.cos(flap)*.25+.75;
+ x.save();x.translate(cx,cy);
+ x.fillStyle='#8a7258';
+ [[-1,0],[1,0]].forEach(([d])=>{x.save();x.scale(d*f,1);
+  x.beginPath();x.moveTo(0,-s*.05);x.bezierCurveTo(s*.4,-s*.6,s*1.05,-s*.35,s*.9,s*.05);x.bezierCurveTo(s*.7,s*.25,s*.25,s*.15,0,s*.05);x.fill();
+  x.fillStyle='#a58d6c';x.beginPath();x.moveTo(0,s*.05);x.bezierCurveTo(s*.4,s*.1,s*.75,s*.35,s*.55,s*.6);x.bezierCurveTo(s*.35,s*.7,s*.1,s*.4,0,s*.15);x.fill();
+  x.fillStyle='rgba(60,45,30,.5)';x.beginPath();x.arc(s*.5,-s*.12,s*.09,0,7);x.fill();x.fillStyle='#8a7258';
+  x.restore()});
+ x.fillStyle='#4a3a2a';rr(-s*.07,-s*.3,s*.14,s*.75,s*.07);x.fill();
+ x.strokeStyle='#4a3a2a';x.lineWidth=s*.025;x.beginPath();x.moveTo(-s*.03,-s*.3);x.quadraticCurveTo(-s*.2,-s*.55,-s*.3,-s*.6);x.moveTo(s*.03,-s*.3);x.quadraticCurveTo(s*.2,-s*.55,s*.3,-s*.6);x.stroke();
+ x.restore();
+}
+function sceneMoth(T,p,o,dur,lt){
+ bgDiagram(T);
+ const b=Math.sin(T*1.5)*14;
+ x.fillStyle='rgba(255,210,31,.08)';x.beginPath();x.arc(CX,700,360,0,7);x.fill();
+ moth(CX,720+b,360,T*10);
+ label('A REAL BUG',CX,1140,Y,96);
+}
+function sceneRoom(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1a2230');g.addColorStop(1,'#0c1016');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#2a2f36';x.fillRect(0,1060,W,400);
+ // a long wall of cabinets with blinking lamps
+ for(let c=0;c<6;c++){
+  const cx=40+c*170;
+  x.fillStyle='#4a5260';x.fillRect(cx,420,150,640);x.fillStyle='#3a414c';x.fillRect(cx+8,430,134,620);
+  for(let r=0;r<14;r++)for(let k=0;k<4;k++){
+   const on=Math.sin(T*(3+((c*7+r*3+k)%5))+c+r*k)>.2;
+   let col=on?'#ffd27a':'#5a5040';
+   if(o.error&&(r+k+c)%7===0&&Math.sin(T*8)>0)col=RED;
+   x.fillStyle=col;x.beginPath();x.arc(cx+30+k*30,460+r*42,9,0,7);x.fill();
+  }
+ }
+ x.textAlign='center';x.textBaseline='middle';
+ x.font='110px Anton';x.fillStyle='#fff';x.fillText(o.error?'ERRORS':'HARVARD MARK II',CX,300,1000);
+ if(!o.error){x.font='60px Anton';x.fillStyle=Y;x.fillText('1947',CX,1150)}
+ else{x.font='60px Anton';x.fillStyle=RED;x.fillText('WRONG ANSWERS',CX,1150)}
+}
+function sceneRelay(T,p,o,dur,lt){
+ bgDiagram(T);
+ // a big relay: coil, armature arm, two contacts
+ const cx=CX,cy=720;
+ x.fillStyle='#5a3b22';rr(cx-300,cy+180,600,70,14);x.fill();
+ x.fillStyle='#b87333';rr(cx-240,cy-40,170,220,20);x.fill();
+ x.strokeStyle='#8a4f20';x.lineWidth=6;for(let i=0;i<9;i++){x.beginPath();x.moveTo(cx-240,cy-20+i*22);x.lineTo(cx-70,cy-20+i*22);x.stroke()}
+ const click=o.moth?0:(Math.sin(T*6)>0?1:0);
+ x.save();x.translate(cx-150,cy-80);x.rotate(-.12*click);
+ x.fillStyle='#c7cdd4';rr(0,-20,360,32,10);x.fill();x.restore();
+ // contacts
+ x.fillStyle='#d4af37';x.beginPath();x.arc(cx+190,cy-60,22,0,7);x.fill();
+ x.fillStyle='#c7cdd4';x.fillRect(cx+175,cy-40,30,220);
+ x.fillStyle='#d4af37';x.beginPath();x.arc(cx+190,cy-110+click*0,0,0,7);x.fill();
+ if(o.search){const sx=cx+Math.sin(T*2)*220,sy=cy-40+Math.cos(T*1.6)*120;x.strokeStyle=Y;x.lineWidth=14;x.beginPath();x.arc(sx,sy,90,0,7);x.stroke();x.beginPath();x.moveTo(sx+64,sy+64);x.lineTo(sx+150,sy+150);x.stroke()}
+ if(o.moth){moth(cx+190,cy-110,150,0);x.strokeStyle=Y;x.lineWidth=10;x.beginPath();x.arc(cx+190,cy-100,150,0,7);x.stroke()}
+ x.textAlign='center';x.textBaseline='middle';x.font='90px Anton';x.fillStyle='#fff';
+ x.fillText(o.moth?'FOUND IT':(o.search?'SEARCHING…':'A RELAY'),CX,330);
+ if(!o.moth&&!o.search){x.font='54px Anton';x.fillStyle=Y;x.fillText('THOUSANDS OF THESE',CX,1150)}
+}
+function sceneLog(T,p,o,dur,lt){
+ x.fillStyle='#2b241d';x.fillRect(0,0,W,H);
+ x.save();x.translate(CX,740);x.rotate(-.025);
+ x.fillStyle='#f4efe2';x.fillRect(-420,-440,840,850);
+ x.strokeStyle='rgba(80,120,200,.35)';x.lineWidth=3;for(let i=0;i<14;i++){x.beginPath();x.moveTo(-400,-380+i*56);x.lineTo(400,-380+i*56);x.stroke()}
+ x.strokeStyle='rgba(200,60,60,.5)';x.beginPath();x.moveTo(-300,-440);x.lineTo(-300,410);x.stroke();
+ x.fillStyle='#2a3a7a';x.font='600 44px Caveat';x.textAlign='left';x.textBaseline='alphabetic';
+ ['1545  Relay #70 Panel F','(moth) in relay.'].forEach((l,i)=>x.fillText(l,-380,-300+i*56));
+ // taped moth
+ x.fillStyle='rgba(240,230,190,.85)';x.fillRect(-150,-150,300,70);x.fillRect(-150,30,300,70);
+ moth(0,-30,120,0);
+ if(o.note){const txt='First actual case of bug being found.';const k=Math.floor(ease(lt/1.8)*txt.length);
+  x.fillStyle='#2a3a7a';x.font='600 50px Caveat';x.fillText((o.hi?txt:txt.slice(0,Math.max(1,k))),-380,200);
+  if(o.hi){x.strokeStyle=Y;x.lineWidth=8;x.beginPath();x.moveTo(-262,210);x.lineTo(-120,210);x.stroke()}}
+ x.restore();
+ label(o.hi?'"ACTUAL" = THE JOKE':'THE LOGBOOK',CX,1240,Y,72);
+}
+function sceneHopper(T,p,o,dur,lt){
+ bgDiagram(T);
+ // name card and a speech bubble with a moth
+ x.fillStyle='#f4efe2';rr(140,440,800,300,30);x.fill();
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle=INK;x.font='110px Anton';x.fillText('GRACE HOPPER',CX,560);
+ x.font='50px Anton';x.fillStyle='#555';x.fillText('COMPUTER PIONEER',CX,660);
+ x.fillStyle='#fff';rr(300,810,480,260,40);x.fill();x.beginPath();x.moveTo(420,1060);x.lineTo(380,1150);x.lineTo(500,1060);x.fill();
+ moth(CX,940,110,T*8);
+ label('SHE LOVED THIS STORY',CX,330,Y,70);
+}
+function sceneEdison(T,p,o,dur,lt){
+ bgDiagram(T);
+ // a glowing light bulb
+ const glow=.6+.4*Math.sin(T*3);
+ x.fillStyle=`rgba(255,220,120,${.18*glow})`;x.beginPath();x.arc(CX,640,330,0,7);x.fill();
+ x.fillStyle='#ffe9a6';x.beginPath();x.arc(CX,620,190,0,7);x.fill();
+ x.fillStyle='#ffe9a6';x.beginPath();x.moveTo(CX-110,760);x.lineTo(CX+110,760);x.lineTo(CX+80,860);x.lineTo(CX-80,860);x.fill();
+ x.fillStyle='#9aa0a8';rr(CX-90,860,180,110,20);x.fill();
+ x.strokeStyle='#b87333';x.lineWidth=8;x.beginPath();x.moveTo(CX-50,760);x.lineTo(CX-30,620);x.lineTo(CX,680);x.lineTo(CX+30,620);x.lineTo(CX+50,760);x.stroke();
+ x.textAlign='center';x.textBaseline='middle';
+ if(o.twist){x.font='130px Anton';x.fillStyle=Y;x.fillText('THE TWIST',CX,330)}
+ else{x.font='90px Anton';x.fillStyle='#fff';x.fillText('THOMAS EDISON',CX,320);x.font='70px Anton';x.fillStyle=Y;x.fillText('"BUGS" IN THE 1870s',CX,1110)}
+}
+function sceneMuseum(T,p,o,dur,lt){
+ const g=x.createRadialGradient(CX,700,100,CX,700,1000);g.addColorStop(0,'#2a2a2a');g.addColorStop(1,'#0a0a0a');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='rgba(255,240,200,.08)';x.beginPath();x.moveTo(CX-120,0);x.lineTo(CX+120,0);x.lineTo(CX+380,1080);x.lineTo(CX-380,1080);x.fill();
+ // display case
+ x.fillStyle='#3a2a1a';x.fillRect(220,960,640,200);
+ x.fillStyle='rgba(200,230,255,.12)';x.fillRect(240,480,600,480);x.strokeStyle='rgba(220,240,255,.5)';x.lineWidth=6;x.strokeRect(240,480,600,480);
+ x.save();x.translate(CX,720);x.scale(.45,.45);
+ x.fillStyle='#f4efe2';x.fillRect(-420,-470,840,940);moth(0,-30,120,0);
+ x.restore();
+ label('SMITHSONIAN',CX,330,Y,100);
+}
+function sceneCode(T,p,o,dur,lt){
+ bgDiagram(T);
+ x.fillStyle='#0d1117';rr(90,380,900,720,24);x.fill();x.fillStyle='#21262d';rr(90,380,900,70,[24,24,0,0]);x.fill();
+ [RED,Y,'#3fb950'].forEach((c,i)=>{x.fillStyle=c;x.beginPath();x.arc(140+i*44,415,13,0,7);x.fill()});
+ const cols=['#ff7b72','#79c0ff','#d2a8ff','#a5d6ff','#e6edf3'];
+ for(let i=0;i<12;i++){let px=140+(i%4)*40;for(let j=0;j<4;j++){const w=40+((i*7+j*13)%9)*22;x.fillStyle=cols[(i+j)%5];rr(px,490+i*48,w,20,10);x.fill();px+=w+18;if(px>900)break}}
+ const by=490+7*48;x.fillStyle='rgba(230,59,46,.25)';x.fillRect(100,by-12,880,44);
+ moth(840,by+10,90,T*10);
+ label('STILL HUNTING BUGS',CX,1180,Y,76);
+}
+const DRAW={code:sceneCode,moth:sceneMoth,room:sceneRoom,relay:sceneRelay,log:sceneLog,hopper:sceneHopper,edison:sceneEdison,museum:sceneMuseum};
+boot(LINES,KEYS,DRAW);
+window.ready=Promise.all([document.fonts.load('104px Anton'),document.fonts.load('600 50px Caveat')]);
+}
+</script>
+</body></html>

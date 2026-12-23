@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["There's a town in the United States you can't drive to without going through Canada.","map",{route:'full'}],
+ ["It's called Point Roberts, in Washington State.","map",{pin:true}],
+ ["In 1846, the US and Britain agreed that the border would follow a straight line: the forty-ninth parallel.","treaty",{}],
+ ["Nobody worried about a tiny peninsula hanging just below that line.","map",{line:true,peninsula:true}],
+ ["So the tip of it ended up American, and everything around it Canadian.","map",{line:true,color:true}],
+ ["On a map, it looks like a little piece of the US that fell off.","map",{line:true,color:true,pin:true}],
+ ["To drive there from the rest of America, you cross into Canada, drive for about forty minutes, then cross back into the US.","map",{line:true,color:true,route:'draw'}],
+ ["That's two border checks just to go shopping in your own country.","gate",{n:2}],
+ ["About a thousand people live there.","town",{}],
+ ["The local school only goes up to third grade,","town",{school:true}],
+ ["so older kids take a bus through Canada to school, crossing an international border four times a day.","bus",{}],
+ ["When the border closed during the pandemic, the town was almost completely cut off.","gate",{closed:true}],
+ ["The only other ways out were by boat, or by small plane.","escape",{}],
+ ["So yes, there's an American town where every road out leads to Canada…","map",{line:true,color:true,route:'full'}]
+];
+const KEYS=['canada','point','roberts','1846','straight','forty-ninth','peninsula','american','fell','forty','two','thousand','third','bus','four','closed','boat','plane','road'];
+
+const US='#5b8def',CA='#e65a4f',SEA='#0f3d5e',LAND='#7fa36a';
+const LY=860; // the 49th parallel on the map
+// land: Canada across the top, a peninsula hanging down at left, US mainland to the lower right
+function landPath(){
+ x.beginPath();
+ x.moveTo(0,300);x.lineTo(W,300);x.lineTo(W,1300);x.lineTo(700,1300);
+ x.bezierCurveTo(660,1120,720,980,620,900);
+ x.bezierCurveTo(560,820,470,760,420,700);
+ x.bezierCurveTo(380,650,330,640,300,700);
+ x.bezierCurveTo(240,760,230,820,240,880);
+ x.bezierCurveTo(250,940,310,990,230,1000);
+ x.bezierCurveTo(150,1000,140,930,150,860);
+ x.bezierCurveTo(160,780,140,700,0,690);
+ x.closePath();
+}
+function sceneMap(T,p,o,dur,lt){
+ x.fillStyle=SEA;x.fillRect(0,0,W,H);
+ x.strokeStyle='rgba(255,255,255,.06)';x.lineWidth=3;for(let j=320;j<1300;j+=60){x.beginPath();x.moveTo(0,j);x.lineTo(W,j);x.stroke()}
+ landPath();x.fillStyle=LAND;x.fill();
+ if(o.color){
+  x.save();landPath();x.clip();
+  x.fillStyle=CA;x.globalAlpha=.55;x.fillRect(0,0,W,LY);x.fillStyle=US;x.fillRect(0,LY,W,H);x.globalAlpha=1;x.restore();
+  label('CANADA',820,500,'#fff',76);label('USA',880,1160,'#fff',76);
+ }
+ if(o.peninsula){const pl=(Math.sin(T*5)+1)/2;x.strokeStyle=Y;x.lineWidth=10;x.beginPath();x.ellipse(200,930,110+pl*8,110+pl*8,0,0,7);x.stroke()}
+ if(o.line||o.color){
+  const k=o.line&&!o.color?ease(lt/1.2):1;
+  x.strokeStyle='#fff';x.lineWidth=8;x.setLineDash([30,18]);x.beginPath();x.moveTo(0,LY);x.lineTo(W*k,LY);x.stroke();x.setLineDash([]);
+  label('49°N',990,LY-40,'#fff',46);
+ }
+ if(o.route){
+  // from US mainland, north into Canada, west, then south into the tip
+  const pts=[[880,1200],[760,960],[640,800],[470,740],[330,720],[230,800],[200,930]];
+  const k=o.route==='draw'?ease(lt/(dur*.8)):1;
+  const segs=pts.length-1,upto=k*segs;
+  x.strokeStyle=Y;x.lineWidth=12;x.lineCap='round';x.beginPath();x.moveTo(...pts[0]);
+  for(let i=1;i<=segs;i++){if(i<=upto)x.lineTo(...pts[i]);else{const f=upto-(i-1);if(f>0){x.lineTo(pts[i-1][0]+(pts[i][0]-pts[i-1][0])*f,pts[i-1][1]+(pts[i][1]-pts[i-1][1])*f)}break}}
+  x.stroke();x.lineCap='butt';
+  // two border checks where the route crosses 49°N
+  [[715,LY,.25],[218,LY,.8]].forEach(([cx,cy,at])=>{if(k>=at){x.fillStyle='#fff';x.beginPath();x.arc(cx,cy,30,0,7);x.fill();x.fillStyle=INK;x.font='34px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('✓',cx,cy+2)}});
+ }
+ if(o.pin){const b=Math.abs(Math.sin(T*3))*16;x.fillStyle=Y;x.beginPath();x.arc(200,880-b,34,Math.PI,0);x.lineTo(200,950-b);x.closePath();x.fill();x.fillStyle=INK;x.beginPath();x.arc(200,880-b,13,0,7);x.fill();
+  label('POINT ROBERTS',200,1060,Y,52)}
+}
+function sceneTreaty(T,p,o,dur,lt){
+ x.fillStyle='#2b241d';x.fillRect(0,0,W,H);
+ x.save();x.translate(CX,740);x.rotate(-.03);
+ x.fillStyle='#efe3c6';x.fillRect(-400,-440,800,860);
+ x.fillStyle='#5a4632';x.font='92px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('1846',0,-340);
+ x.font='44px Anton';x.fillText('USA  ·  BRITAIN',0,-260);
+ // the straight line being ruled across
+ const k=ease(lt/1.6);
+ x.strokeStyle=RED;x.lineWidth=10;x.beginPath();x.moveTo(-340,40);x.lineTo(-340+680*k,40);x.stroke();
+ x.fillStyle='#8a6a42';x.save();x.translate(-340+680*k,10);x.rotate(.1);x.fillRect(-300,-20,320,34);x.restore();
+ x.fillStyle='#5a4632';x.font='60px Anton';x.fillText('49TH PARALLEL',0,170);
+ x.font='40px Anton';x.fillStyle='rgba(90,70,50,.6)';x.fillText('A STRAIGHT LINE WEST',0,250);
+ x.restore();
+ label('THE OREGON TREATY',CX,1240-40,Y,70);
+}
+function sceneGate(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#a9d3ee');g.addColorStop(.55,'#e6f2f8');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#55595f';x.fillRect(0,900,W,500);x.fillStyle='#fff';for(let i=0;i<8;i++)x.fillRect(i*150+20,1100,80,14);
+ // booth
+ x.fillStyle='#e8e2d6';x.fillRect(120,560,260,340);x.fillStyle='#3a6ea5';x.fillRect(110,520,280,50);
+ x.fillStyle='#bfe0f2';x.fillRect(160,620,180,120);
+ // barrier arm
+ const up=o.closed?0:Math.max(0,Math.sin(T*1.5))*.9;
+ x.save();x.translate(400,820);x.rotate(-up*1.2);
+ for(let i=0;i<8;i++){x.fillStyle=i%2?'#fff':RED;x.fillRect(i*80,-18,80,36)}x.restore();
+ x.fillStyle='#333';x.fillRect(380,800,40,100);
+ if(o.closed){x.fillStyle=RED;rr(560,560,400,150,16);x.fill();x.fillStyle='#fff';x.font='70px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('CLOSED',760,637);
+  x.font='100px Anton';x.fillStyle=INK;x.fillText('BORDER CLOSED',CX,330)}
+ else{x.textAlign='center';x.textBaseline='middle';x.font='130px Anton';x.fillStyle=INK;x.fillText('2 BORDER CHECKS',CX,330,1000);
+  x.font='60px Anton';x.fillStyle=RED;x.fillText('JUST TO GO SHOPPING',CX,440)}
+}
+function sceneTown(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#9fcbe8');g.addColorStop(.5,'#e8f3fa');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle=SEA;x.fillRect(0,880,W,200);
+ x.fillStyle='#6b9158';x.fillRect(0,1000,W,500);
+ x.fillStyle='#4a6e3c';for(let i=0;i<14;i++){const tx=i*80+20;x.beginPath();x.moveTo(tx,1000);x.lineTo(tx+30,880-((i*37)%60));x.lineTo(tx+60,1000);x.fill()}
+ // small houses, and a school
+ for(let i=0;i<5;i++){const hx=60+i*210,hy=1080;x.fillStyle=['#e8e2d6','#f1d7a8','#cfe0ea','#efc9b8','#e8e2d6'][i];x.fillRect(hx,hy,150,110);x.fillStyle='#5a4632';x.beginPath();x.moveTo(hx-14,hy);x.lineTo(hx+75,hy-70);x.lineTo(hx+164,hy);x.fill()}
+ if(o.school){x.fillStyle='#b8643f';x.fillRect(330,560,420,260);x.fillStyle='#5a4632';x.beginPath();x.moveTo(310,560);x.lineTo(CX,450);x.lineTo(770,560);x.fill();
+  x.fillStyle='#fff';rr(400,610,280,90,12);x.fill();x.fillStyle=INK;x.font='56px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('GRADES K–3',CX,656);
+  x.fillStyle='#dcebf4';x.fillRect(360,730,90,70);x.fillRect(630,730,90,70)}
+ else{x.textAlign='center';x.textBaseline='middle';x.font='150px Anton';x.fillStyle=INK;x.fillText('~1,000',CX,560);x.font='60px Anton';x.fillText('PEOPLE',CX,670)}
+}
+function sceneBus(T,p,o,dur,lt){
+ bgDiagram(T);
+ // road with two border lines; a bus shuttling across
+ x.fillStyle='#3a3f48';x.fillRect(0,720,W,220);
+ [330,750].forEach(bx=>{x.strokeStyle='#fff';x.lineWidth=8;x.setLineDash([24,16]);x.beginPath();x.moveTo(bx,620);x.lineTo(bx,1040);x.stroke();x.setLineDash([])});
+ label('USA',165,600,US,60);label('CANADA',540,600,CA,60);label('USA',915,600,US,60);
+ const ph=(lt/dur);const bx=60+ph*820;
+ x.fillStyle='#f6c400';rr(bx,740,260,140,20);x.fill();x.fillStyle='#bfe0f2';for(let i=0;i<4;i++)x.fillRect(bx+20+i*58,760,44,44);
+ x.fillStyle='#222';x.beginPath();x.arc(bx+60,885,26,0,7);x.arc(bx+200,885,26,0,7);x.fill();
+ x.fillStyle=INK;x.font='30px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('SCHOOL BUS',bx+130,840);
+ const crossings=Math.min(4,1+Math.floor(ph*4));
+ x.font='120px Anton';x.fillStyle=Y;x.fillText(crossings+'×',CX,330);
+ x.font='54px Anton';x.fillStyle='#fff';x.fillText('BORDER CROSSINGS A DAY',CX,1150);
+}
+function sceneEscape(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#8ec9ee');g.addColorStop(.55,'#e2f1fa');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle=SEA;x.fillRect(0,860,W,600);
+ // boat bobbing
+ const b=Math.sin(T*2)*10,bx=200+lt*40;
+ x.fillStyle='#fff';x.beginPath();x.moveTo(bx,900+b);x.lineTo(bx+280,900+b);x.lineTo(bx+230,980+b);x.lineTo(bx+40,980+b);x.closePath();x.fill();
+ x.fillStyle='#e8e2d6';x.fillRect(bx+90,840+b,110,60);
+ x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=6;x.beginPath();x.moveTo(bx-80,990);x.lineTo(bx,980+b);x.stroke();
+ // small plane
+ const px=200+lt*120,py=460-lt*30;
+ x.fillStyle='#fff';rr(px,py,240,50,25);x.fill();x.fillStyle=RED;x.fillRect(px+80,py-50,60,150);
+ x.fillStyle='#fff';x.beginPath();x.moveTo(px,py+25);x.lineTo(px-40,py-30);x.lineTo(px+20,py+10);x.fill();
+ x.fillStyle='#bfe0f2';x.fillRect(px+180,py+10,40,20);
+ label('BY BOAT OR PLANE',CX,1180,'#fff',80);
+}
+const DRAW={map:sceneMap,treaty:sceneTreaty,gate:sceneGate,town:sceneTown,bus:sceneBus,escape:sceneEscape};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["In 1919, a giant wave swept through Boston. But it wasn't water. It was molasses.","street",{wave:.6,q:true}],
+ ["Molasses is the thick, sticky syrup left over when sugar is made, and back then it was used to make alcohol.","jar",{}],
+ ["In Boston's North End, there was a huge steel tank, about fifteen meters tall, holding more than eight million liters of it.","tank",{}],
+ ["Locals said the tank leaked so much that the company painted it brown, to hide the drips.","tank",{leak:true}],
+ ["On January fifteenth, 1919, around lunchtime, the tank suddenly burst open.","tank",{burst:true}],
+ ["A wave of molasses up to eight meters high rushed down the street, at around fifty kilometers an hour.","street",{wave:1}],
+ ["It knocked buildings off their foundations and bent the steel of an elevated railway.","street",{wave:1,rail:true}],
+ ["Twenty-one people died, and around a hundred and fifty were hurt.","stat",{}],
+ ["The cold January air made it worse. The molasses thickened, and trapped people like glue.","glue",{}],
+ ["The cleanup took weeks, and parts of Boston Harbor were brown for months.","harbor",{}],
+ ["Investigations found the tank had been badly built and never properly tested.","report",{}],
+ ["The disaster helped push stricter rules for building, so that engineers had to check and sign off on their designs.","report",{rules:true}],
+ ["And some Bostonians say that on hot summer days, the old neighborhood still smells a little sweet.","street",{end:true}]
+];
+const KEYS=['1919','wave','molasses','syrup','alcohol','tank','eight','brown','january','burst','fifty','railway','twenty-one','hundred','cold','glue','harbor','tested','rules','sweet'];
+window.PRON={"Bostonians":"Bostonians"};
+
+const MOL='#5a2d0c',MOL2='#7a3d12';
+function buildings(){const c=['#a14a3a','#7d5a48','#9a6b4a','#6e4e3e'];for(let i=0;i<6;i++){const bx=i*185-20,bh=380+(i%3)*70;x.fillStyle=c[i%4];x.fillRect(bx,1050-bh,170,bh);x.fillStyle='#e9d8a6';for(let r=0;r<4;r++)for(let k=0;k<3;k++)x.fillRect(bx+20+k*50,1050-bh+30+r*80,30,44)}}
+function rail(){x.fillStyle='#3a3d44';x.fillRect(0,640,W,40);for(let i=0;i<8;i++)x.fillRect(40+i*140,680,20,370)}
+function wave(h,T,f=W){if(f<=0)return;x.fillStyle=MOL;x.beginPath();x.moveTo(0,1920);x.lineTo(0,1050-h);const n=Math.max(1,Math.ceil(f/54));for(let k=0;k<=n;k++){const px=Math.min(f,k*54);x.lineTo(px,1050-h+Math.sin(k*.9+T*3)*18)}
+ if(f<W){x.quadraticCurveTo(f+h*.7,1050-h-40,f+h*.35,1050-h*.35);x.lineTo(f+h*.6,1920)}else x.lineTo(W,1920);x.fill();
+ x.fillStyle=MOL2;x.fillRect(0,1080-h,Math.min(f,W),14)}
+function sceneStreet(T,p,o,dur,lt){
+ sky(0,0,W,1050,T);buildings();if(o.rail){x.save();x.translate(CX,660);x.rotate(.04*Math.sin(T*6));x.translate(-CX,-660);rail();x.restore()}else if(o.wave)rail();
+ x.fillStyle='#6b6f76';x.fillRect(0,1050,W,870);
+ if(o.wave){const g=Math.min(1,lt/2);wave(o.wave*340,T,-200+g*(W+400)*(o.wave<1?.75:1))}
+ if(o.q){label('A WAVE OF...',CX,240,'#fff',110);label('MOLASSES?!',CX,370,Y,130)}
+ else if(o.rail){label('BUILDINGS MOVED',CX,250,'#fff',100);label('RAILWAY BENT',CX,370,Y,100)}
+ else if(o.wave){label('UP TO 8 M HIGH',CX,250,'#fff',110);label('~50 KM/H',CX,380,Y,110)}
+ if(o.end){label('STILL SMELLS',CX,250,'#fff',110);label('SWEET?',CX,380,Y,130);
+  for(let i=0;i<5;i++){x.strokeStyle='rgba(200,140,80,.5)';x.lineWidth=8;const sx=200+i*170;x.beginPath();x.moveTo(sx,1000);x.bezierCurveTo(sx+40,900,sx-40,820,sx+((T*30+i*20)%40),700);x.stroke()}}
+}
+function sceneJar(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='rgba(255,255,255,.15)';rr(330,500,420,560,40);x.fill();x.fillStyle=MOL;rr(350,640,380,400,30);x.fill();
+ x.fillStyle='#c9a27a';rr(320,440,440,80,16);x.fill();
+ const d=(lt*120)%300;x.fillStyle=MOL;x.beginPath();x.moveTo(520,520);x.lineTo(560,520);x.lineTo(546,520+d);x.lineTo(534,520+d);x.fill();
+ label('MOLASSES',CX,250,Y,130);label('SUGAR → SYRUP → ALCOHOL',CX,1160,'#fff',66);
+}
+function tankShape(burst,T,lt){x.fillStyle=burst?'#5a4a40':'#7a5a40';if(!burst){x.fillRect(280,420,520,640);x.beginPath();x.ellipse(540,420,260,50,0,0,7);x.fill();x.strokeStyle='rgba(0,0,0,.2)';x.lineWidth=4;for(let i=1;i<6;i++){x.beginPath();x.moveTo(280,420+i*107);x.lineTo(800,420+i*107);x.stroke()}}
+ else{const s=Math.min(1,lt/.6);x.save();x.translate(400-s*80,740);x.rotate(-s*.4);x.fillRect(-120,-320,240,640);x.restore();x.save();x.translate(680+s*80,740);x.rotate(s*.4);x.fillRect(-120,-320,240,640);x.restore()}}
+function sceneTank(T,p,o,dur,lt){
+ sky(0,0,W,1060,T);x.fillStyle='#6b6f76';x.fillRect(0,1060,W,860);
+ if(o.burst){const s=Math.min(1,lt/.8);wave(220*s,T)}
+ tankShape(o.burst,T,lt);
+ if(o.leak){for(let i=0;i<6;i++){const dx=320+i*85,dl=(lt*80+i*37)%200;x.fillStyle=MOL;x.fillRect(dx,700+(i%3)*80,10,60+dl)}label('PAINTED BROWN',CX,250,'#fff',110);label('TO HIDE LEAKS',CX,370,Y,100)}
+ else if(o.burst){label('JAN 15, 1919',CX,250,Y,120);label('IT BURST',CX,380,'#fff',110)}
+ else{label('A GIANT TANK',CX,240,'#fff',110);label('8,000,000+ LITERS',CX,1160,Y,86);
+  x.strokeStyle=Y;x.lineWidth=6;x.beginPath();x.moveTo(860,370);x.lineTo(860,1060);x.stroke();label('~15 M',950,720,Y,60)}
+}
+function sceneStat(T,p,o,dur,lt){
+ bgDiagram(T);label('21',330,640,RED,260);label('DIED',330,850,'#fff',80);label('~150',760,640,Y,220);label('HURT',760,850,'#fff',80);
+ label('A REAL DISASTER',CX,250,'#fff',110);
+}
+function sceneGlue(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,1050);g.addColorStop(0,'#9fb7cc');g.addColorStop(1,'#dfe8f1');x.fillStyle=g;x.fillRect(0,0,W,1920);
+ x.fillStyle=MOL;x.fillRect(0,880,W,1040);
+ for(let i=0;i<60;i++){const sx=(i*173+T*30)%W,sy=(i*97+T*120)%880;x.fillStyle='#fff';x.beginPath();x.arc(sx,sy,4+(i%3),0,7);x.fill()}
+ x.fillStyle='#2d3b55';x.beginPath();x.arc(CX,700,50,0,7);x.fill();x.fillRect(CX-50,750,100,150);
+ x.strokeStyle='#2d3b55';x.lineWidth=24;x.beginPath();x.moveTo(CX-50,780);x.lineTo(CX-130,680+Math.sin(T*4)*20);x.moveTo(CX+50,780);x.lineTo(CX+130,680+Math.cos(T*4)*20);x.stroke();
+ x.fillStyle=MOL2;x.fillRect(CX-90,880,180,30);
+ label('COLD = THICKER',CX,250,'#fff',110);label('STUCK LIKE GLUE',CX,1120,Y,96);
+}
+function sceneHarbor(T,p,o,dur,lt){
+ sky(0,0,W,800,T);x.fillStyle='#6a4a2a';x.fillRect(0,800,W,1120);
+ for(let i=0;i<10;i++){x.strokeStyle='rgba(255,255,255,.12)';x.lineWidth=4;const wy=840+i*34;x.beginPath();x.moveTo(((i*130+T*30)%1300)-200,wy);x.lineTo(((i*130+T*30)%1300)-60,wy);x.stroke()}
+ x.fillStyle='#3a3d44';x.fillRect(0,760,320,40);x.fillStyle='#e9eef2';x.beginPath();x.moveTo(600,800);x.lineTo(900,800);x.lineTo(870,850);x.lineTo(630,850);x.fill();x.fillRect(700,740,100,60);
+ label('A BROWN HARBOR',CX,250,'#fff',110);label('FOR MONTHS',CX,380,Y,100);
+}
+function sceneReport(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';rr(220,400,640,720,16);x.fill();x.fillStyle='#1d1d1f';x.font='60px Anton';x.textAlign='center';x.textBaseline='middle';
+ if(!o.rules){x.fillText('INVESTIGATION',CX,480);['BADLY BUILT','NEVER TESTED'].forEach((t,i)=>{const a=Math.min(1,(lt-i*.8)/.4);if(a<=0)return;x.globalAlpha=a;x.fillStyle=RED;x.font='64px Anton';x.fillText('✗ '+t,CX,640+i*160);x.globalAlpha=1});label('WHAT WENT WRONG?',CX,250,'#fff',100)}
+ else{x.fillText('NEW RULES',CX,480);['CHECK THE MATH','SIGN THE DESIGN'].forEach((t,i)=>{const a=Math.min(1,(lt-i*.8)/.4);if(a<=0)return;x.globalAlpha=a;x.fillStyle='#3d8a4a';x.font='64px Anton';x.fillText('✓ '+t,CX,640+i*160);x.globalAlpha=1});label('SAFER BUILDINGS',CX,250,Y,110)}
+}
+const DRAW={street:sceneStreet,jar:sceneJar,tank:sceneTank,stat:sceneStat,glue:sceneGlue,harbor:sceneHarbor,report:sceneReport};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

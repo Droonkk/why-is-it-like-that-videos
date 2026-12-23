@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["There's a town in the Arctic where you basically can't be buried.","town",{q:true}],
+ ["It's Longyearbyen, on the Norwegian islands of Svalbard, one of the northernmost towns on Earth.","globe",{}],
+ ["About two and a half thousand people live there, surrounded by snow, mountains, and polar bears.","town",{bear:true}],
+ ["The ground there is permafrost: soil that stays frozen all year round.","ground",{}],
+ ["Around 1950, the town noticed something strange about its small cemetery.","cemetery",{}],
+ ["The bodies buried there weren't breaking down. The frozen ground was preserving them.","ground",{body:true}],
+ ["So the cemetery stopped taking new burials.","cemetery",{closed:true}],
+ ["Decades later, in 1998, scientists dug up victims of the 1918 flu pandemic who were buried there.","ground",{dig:true}],
+ ["They hoped the frozen bodies still held traces of the virus, to learn why it was so deadly.","virus",{}],
+ ["Today, people who are seriously ill are usually flown to mainland Norway for care.","plane",{}],
+ ["You might hear that dying is illegal in Longyearbyen. It's not. There's just almost nowhere to be buried.","myth",{}],
+ ["It's a strange place in other ways too. Pet cats aren't allowed, and people carry rifles outside town because of polar bears.","rules",{}],
+ ["So in Longyearbyen, the ground doesn't let go of anything.","town",{end:true}]
+];
+const KEYS=['arctic','buried','longyearbyen','svalbard','northernmost','polar','permafrost','frozen','1950','cemetery','preserving','stopped','1998','1918','virus','norway','illegal','cats','rifles','ground'];
+window.PRON={"Longyearbyen":"Long-year-bean","Svalbard":"Svahl-bar"};
+
+function arcticSky(T,h=1100){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#1b2a4a');g.addColorStop(1,'#6f8fb8');x.fillStyle=g;x.fillRect(0,0,W,h);
+ for(let i=0;i<3;i++){x.strokeStyle=`rgba(120,255,190,${.18+.08*Math.sin(T+i)})`;x.lineWidth=60-i*12;x.beginPath();x.moveTo(-50,260+i*50);for(let k=0;k<=12;k++)x.lineTo(k*100,260+i*50+Math.sin(k*.8+T*.6+i)*60);x.stroke()}}
+function hills(){x.fillStyle='#dfe8f1';x.beginPath();x.moveTo(0,1000);x.lineTo(0,640);x.lineTo(260,520);x.lineTo(520,660);x.lineTo(760,500);x.lineTo(1080,640);x.lineTo(1080,1000);x.fill()}
+function houses(){const c=['#c2463a','#3a6ea5','#e0b23a','#5f9e5a','#c2463a','#8a5a9e'];c.forEach((cl,i)=>{const hx=90+i*160,hy=900;x.fillStyle=cl;x.fillRect(hx,hy,120,100);x.fillStyle='#2a2a2a';x.beginPath();x.moveTo(hx-10,hy);x.lineTo(hx+60,hy-55);x.lineTo(hx+130,hy);x.fill();x.fillStyle='#ffd86b';x.fillRect(hx+40,hy+30,36,30)})}
+function bear(bx,by,s){x.save();x.translate(bx,by);x.scale(s,s);x.fillStyle='#f4f1e8';x.strokeStyle='#6d6a62';x.lineWidth=8;rr(-100,20,40,70,8);x.stroke();x.fill();rr(60,20,40,70,8);x.stroke();x.fill();rr(-120,-70,240,110,55);x.stroke();x.fill();x.beginPath();x.arc(130,-50,45,0,7);x.stroke();x.fill();
+x.fillStyle='#222';x.beginPath();x.arc(165,-50,7,0,7);x.arc(140,-62,5,0,7);x.fill();x.restore()}
+function snowGround(){x.fillStyle='#eef3f8';x.fillRect(0,1000,W,920)}
+function sceneTown(T,p,o,dur,lt){
+ arcticSky(T);hills();snowGround();houses();
+ if(o.bear)bear(820,1130,.9);
+ if(o.q)label("CAN'T BE BURIED?",CX,250,'#fff',110);
+ if(o.bear){label('~2,500 PEOPLE',CX,240,'#fff',110);label('+ POLAR BEARS',CX,360,Y,90)}
+ if(o.end){label('THE GROUND',CX,230,'#fff',100);label('NEVER LETS GO',CX,350,Y,110)}
+}
+function sceneGlobe(T,p,o,dur,lt){
+ bgDiagram(T);const cx=CX,cy=760,r=380;x.fillStyle='#2b5d86';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+ x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.fillStyle='#e9eef2';x.beginPath();x.ellipse(cx,cy,r*.38,r*.38,0,0,7);x.fill();
+ x.fillStyle='#7a9a6a';x.beginPath();x.moveTo(cx+120,cy+380);x.lineTo(cx+60,cy+160);x.lineTo(cx+140,cy+120);x.lineTo(cx+230,cy+260);x.lineTo(cx+250,cy+380);x.fill();x.restore();
+ x.fillStyle='#e9eef2';x.beginPath();x.ellipse(cx+40,cy+30,55,40,.3,0,7);x.fill();
+ x.fillStyle=RED;x.beginPath();x.arc(cx+40,cy+40,16,0,7);x.fill();
+ x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=3;x.beginPath();x.arc(cx,cy,r*.38,0,7);x.stroke();
+ label('NORTH POLE',cx,cy-40,'#fff',40);label('NORWAY',cx+200,cy+250,'#fff',48);
+ label('SVALBARD',CX,250,Y,120);label('ONE OF THE NORTHERNMOST TOWNS',CX,1220-40,'#fff',58);
+}
+function soil(T){bgDiagram(T);x.fillStyle='#eef3f8';x.fillRect(0,420,W,60);
+ const g=x.createLinearGradient(0,480,0,1180);g.addColorStop(0,'#6d5a48');g.addColorStop(1,'#3f5468');x.fillStyle=g;x.fillRect(0,480,W,700);
+ x.fillStyle='rgba(200,230,255,.5)';for(let i=0;i<40;i++){x.save();x.translate((i*131)%W,560+(i*79)%600);x.rotate(i);x.fillRect(-10,-10,20,20);x.restore()}}
+function sceneGround(T,p,o,dur,lt){
+ soil(T);
+ if(o.body||o.dig){x.fillStyle='#7a5636';rr(330,760,420,140,10);x.fill();x.fillStyle='#5a3e26';x.fillRect(330,800,420,10)}
+ if(o.dig){const k=Math.min(1,lt/2);x.fillStyle='#2a2320';x.fillRect(320,480,440,280*k);
+  for(let i=0;i<2;i++){const sx=380+i*300;x.strokeStyle='#c9c3b8';x.lineWidth=10;x.beginPath();x.moveTo(sx,300);x.lineTo(sx+40,500+Math.sin(T*5+i)*20);x.stroke()}
+  label('1998: THE DIG',CX,250,Y,110);label('1918 FLU VICTIMS',CX,1100,'#fff',80)}
+ else if(o.body){label('NOT BREAKING DOWN',CX,250,'#fff',100);label('PRESERVED BY ICE',CX,1080,'#bfe3ff',86)}
+ else{label('PERMAFROST',CX,250,Y,130);label('FROZEN ALL YEAR',CX,800,'#fff',110)}
+}
+function cross(cx,cy,s){x.fillStyle='#5a4632';x.fillRect(cx-8*s,cy-60*s,16*s,100*s);x.fillRect(cx-30*s,cy-38*s,60*s,14*s)}
+function sceneCemetery(T,p,o,dur,lt){
+ arcticSky(T);hills();snowGround();
+ for(let i=0;i<9;i++)cross(160+(i%5)*190,930+Math.floor(i/5)*140,1.2);
+ x.strokeStyle='#4a3a2a';x.lineWidth=8;x.beginPath();x.moveTo(60,1170);x.lineTo(1020,1170);x.stroke();
+ if(o.closed){const s=Math.min(1,Math.max(0,(lt-.4)/.4));if(s>0){x.save();x.translate(CX,620);x.rotate(-.08);x.scale(s,s);x.fillStyle=RED;rr(-340,-80,680,160,16);x.fill();x.fillStyle='#fff';x.font='96px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('NO NEW BURIALS',0,6);x.restore()}}
+ label(o.closed?'CEMETERY CLOSED':'AROUND 1950',CX,250,o.closed?'#fff':Y,110);
+}
+function sceneVirus(T,p,o,dur,lt){
+ bgDiagram(T);const cx=CX,cy=740;x.fillStyle='#d64a3a';
+ for(let i=0;i<14;i++){const a=i/14*6.283+T*.3;x.strokeStyle='#d64a3a';x.lineWidth=14;x.beginPath();x.moveTo(cx+Math.cos(a)*200,cy+Math.sin(a)*200);x.lineTo(cx+Math.cos(a)*270,cy+Math.sin(a)*270);x.stroke();x.beginPath();x.arc(cx+Math.cos(a)*280,cy+Math.sin(a)*280,22,0,7);x.fill()}
+ x.beginPath();x.arc(cx,cy,210,0,7);x.fill();x.fillStyle='rgba(0,0,0,.18)';for(let i=0;i<8;i++){x.beginPath();x.arc(cx+Math.cos(i*2)*100,cy+Math.sin(i*3)*100,30,0,7);x.fill()}
+ label('LOOKING FOR CLUES',CX,250,'#fff',100);label('THE 1918 FLU',CX,1160,Y,100);
+}
+function scenePlane(T,p,o,dur,lt){
+ arcticSky(T,1150);x.fillStyle='#3e6f8f';x.fillRect(0,1000,W,920);
+ const k=(lt/dur);const px=150+k*700,py=900-k*400;x.save();x.translate(px,py);x.rotate(-.45);
+ x.fillStyle='#f2f2f2';rr(-160,-28,320,56,28);x.fill();x.beginPath();x.moveTo(-20,0);x.lineTo(-90,-130);x.lineTo(-40,-130);x.lineTo(60,0);x.fill();x.beginPath();x.moveTo(-20,0);x.lineTo(-90,130);x.lineTo(-40,130);x.lineTo(60,0);x.fill();
+ x.fillStyle=RED;x.fillRect(-160,-28,40,56);x.restore();
+ label('FLOWN TO',CX,240,'#fff',100);label('MAINLAND NORWAY',CX,360,Y,110);
+}
+function sceneMyth(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';rr(190,420,700,520,16);x.fill();
+ x.fillStyle='#1d1d1f';x.font='70px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('"DYING IS',CX,580);x.fillText('ILLEGAL HERE"',CX,680);
+ const s=Math.min(1,Math.max(0,(lt-dur*.35)/.4));if(s>0){x.save();x.translate(CX,800);x.rotate(-.1);x.scale(s,s);x.fillStyle=RED;rr(-200,-60,400,120,14);x.fill();x.fillStyle='#fff';x.font='90px Anton';x.fillText('MYTH',0,6);x.restore()}
+ label('TRUE OR FALSE?',CX,250,'#fff',110);
+}
+function sceneRules(T,p,o,dur,lt){
+ bgDiagram(T);
+ const a=Math.min(1,lt/.4);x.globalAlpha=a;x.fillStyle='#f3efe6';rr(140,400,380,380,24);x.fill();
+ x.fillStyle='#6b6b6b';x.beginPath();x.arc(330,620,90,0,7);x.fill();x.beginPath();x.moveTo(260,560);x.lineTo(270,470);x.lineTo(310,540);x.fill();x.beginPath();x.moveTo(400,560);x.lineTo(390,470);x.lineTo(350,540);x.fill();
+ x.strokeStyle=RED;x.lineWidth=20;x.beginPath();x.arc(330,590,150,0,7);x.moveTo(225,485);x.lineTo(435,695);x.stroke();label('NO CATS',330,860,'#fff',70);x.globalAlpha=1;
+ const b=Math.min(1,Math.max(0,(lt-dur*.45)/.4));if(b>0){x.globalAlpha=b;x.fillStyle='#f3efe6';rr(560,400,380,380,24);x.fill();x.fillStyle='#2b5d86';rr(580,420,340,340,18);x.fill();bear(720,610,.75);label('BEAR SAFETY',750,860,'#fff',70);x.globalAlpha=1}
+ label('OTHER ODD RULES',CX,250,Y,110);
+}
+const DRAW={town:sceneTown,globe:sceneGlobe,ground:sceneGround,cemetery:sceneCemetery,virus:sceneVirus,plane:scenePlane,myth:sceneMyth,rules:sceneRules};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

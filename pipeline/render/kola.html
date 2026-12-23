@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["The deepest hole humans have ever dug is in the far north of Russia. And today, it's covered by a small rusty metal cap.","cap",{q:true}],
+ ["It's called the Kola Superdeep Borehole.","site",{}],
+ ["Scientists started drilling in 1970, just to see how deep they could go, and what they'd find down there.","site",{drill:true}],
+ ["It took them nearly twenty years to reach their deepest point.","depth",{k:.6}],
+ ["In 1989, they hit just over twelve kilometers. That's deeper than Mount Everest is tall.","depth",{k:1,everest:true}],
+ ["But the hole itself is tiny. It's only about twenty-three centimeters wide. About the size of a dinner plate.","plate",{}],
+ ["Down at the bottom, the rock was about a hundred and eighty degrees Celsius. Much hotter than they expected.","heat",{}],
+ ["At that heat, the rock behaved almost like plastic, flowing back into the hole as they drilled.","heat",{flow:true}],
+ ["They also found water, trapped deep in the rock, where nobody thought water could be.","finds",{water:true}],
+ ["And about six kilometers down, they found tiny fossils of ancient plankton.","finds",{}],
+ ["Even so, all that work only got through about a third of the Earth's crust.","crust",{}],
+ ["And compared to the distance to the center of the Earth, it's about zero point two percent of the way.","crust",{core:true}],
+ ["Today, the site is abandoned, and the deepest hole in the world is just a welded cap in the ground.","cap",{end:true}]
+];
+const KEYS=['deepest','russia','cap','kola','1970','twenty','1989','twelve','everest','tiny','twenty-three','plate','hundred','hotter','plastic','water','fossils','plankton','third','center','percent','abandoned'];
+window.PRON={"Kola":"Kohla"};
+
+function snowSite(T){sky(0,0,W,1000,T);x.fillStyle='#e9eef2';x.fillRect(0,1000,W,920);x.fillStyle='#c9d3dc';x.beginPath();x.moveTo(0,1000);x.lineTo(200,880);x.lineTo(420,1000);x.fill();x.beginPath();x.moveTo(600,1000);x.lineTo(820,860);x.lineTo(1080,1000);x.fill()}
+function sceneCap(T,p,o,dur,lt){
+ snowSite(T);x.fillStyle='#7a5a40';x.beginPath();x.ellipse(CX,1040,180,50,0,0,7);x.fill();x.fillStyle='#8a5a3a';x.fillRect(CX-140,960,280,80);x.fillStyle='#a86a42';x.beginPath();x.ellipse(CX,960,140,40,0,0,7);x.fill();
+ for(let i=0;i<8;i++){x.fillStyle='#6a3a1a';x.beginPath();x.arc(CX-120+i*34,960+Math.sin(i)*14,6,0,7);x.fill()}
+ x.fillStyle='#5a3a24';x.beginPath();x.arc(CX,960,22,0,7);x.fill();
+ if(o.q){label('THE DEEPEST HOLE',CX,240,'#fff',110);label('ON EARTH',CX,360,Y,110)}
+ if(o.end){label('JUST A CAP',CX,240,Y,120);label('IN THE GROUND',CX,360,'#fff',90)}
+}
+function sceneSite(T,p,o,dur,lt){
+ snowSite(T);x.strokeStyle='#5a6370';x.lineWidth=14;x.beginPath();x.moveTo(CX-150,1000);x.lineTo(CX,420);x.lineTo(CX+150,1000);x.moveTo(CX-110,840);x.lineTo(CX+110,840);x.moveTo(CX-70,660);x.lineTo(CX+70,660);x.stroke();
+ x.fillStyle='#8a929c';x.fillRect(CX-300,880,180,120);x.fillRect(CX+140,900,200,100);
+ if(o.drill){const a=(T*6)%1;x.fillStyle='rgba(200,200,200,'+(1-a)+')';x.beginPath();x.arc(CX,1000-a*60,30+a*40,0,7);x.fill();label('1970',CX,250,Y,140);label('START DRILLING',CX,380,'#fff',90)}
+ else{label('KOLA SUPERDEEP',CX,240,Y,110);label('BOREHOLE',CX,360,'#fff',110)}
+}
+function sceneDepth(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,400,0,1200);g.addColorStop(0,'#8a6a4a');g.addColorStop(1,'#4a2a1a');x.fillStyle=g;x.fillRect(0,400,W,800);
+ sky(0,0,W,400,T);x.fillStyle='#e9eef2';x.fillRect(0,390,W,20);
+ const kk=Math.min(o.k,lt/dur*o.k*1.3+(o.k<1?0:.6));const d=Math.min(o.k,kk);
+ x.fillStyle='#111';x.fillRect(395,410,14,700*d);
+ if(o.everest){x.fillStyle='#9aa7b6';x.beginPath();x.moveTo(600,1110);x.lineTo(800,1110-700*(8.85/12.26));x.lineTo(1000,1110);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(760,1110-700*(8.85/12.26)+60);x.lineTo(800,1110-700*(8.85/12.26));x.lineTo(840,1110-700*(8.85/12.26)+60);x.fill();
+  label('EVEREST 8.8 KM',800,1160,'#fff',50);label('12.2 KM',260,1110,Y,70);label('1989',CX,250,Y,140)}
+ else label('NEARLY 20 YEARS',CX,250,'#fff',110);
+}
+function scenePlate(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3f3f3';x.beginPath();x.arc(CX,720,250,0,7);x.fill();x.strokeStyle='#ddd';x.lineWidth=8;x.beginPath();x.arc(CX,720,190,0,7);x.stroke();
+ x.strokeStyle=Y;x.lineWidth=6;x.beginPath();x.moveTo(CX-250,1030);x.lineTo(CX+250,1030);x.stroke();label('~23 CM',CX,1110,Y,90);
+ label('ONLY THIS WIDE',CX,250,'#fff',110);
+}
+function sceneHeat(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,300,0,1200);g.addColorStop(0,'#7a3a1a');g.addColorStop(1,'#e0501a');x.fillStyle=g;x.fillRect(0,0,W,1920);
+ x.fillStyle='#111';const w=o.flow?Math.max(20,80-lt*15):80;x.fillRect(CX-w/2,300,w,800);
+ if(o.flow){x.fillStyle='#c0461a';for(let i=0;i<8;i++){const y=380+i*90;x.beginPath();x.ellipse(CX-w/2,y,24,30+Math.sin(T*3+i)*6,0,0,7);x.ellipse(CX+w/2,y+40,24,30,0,0,7);x.fill()}
+  label('ROCK LIKE PLASTIC',CX,250,'#fff',100)}
+ else{label('~180°C',CX,250,Y,150);label('HOTTER THAN EXPECTED',CX,1180,'#fff',76)}
+}
+function sceneFinds(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#5a3a24';rr(160,420,760,680,30);x.fill();
+ if(o.water){for(let i=0;i<14;i++){x.fillStyle='#6fb6e6';x.beginPath();x.ellipse(240+(i*97)%600,500+(i*61)%520,18,26,0,0,7);x.fill()}label('WATER, DEEP DOWN',CX,250,'#fff',100)}
+ else{for(let i=0;i<9;i++){x.save();x.translate(270+(i%3)*270,560+Math.floor(i/3)*190);x.strokeStyle='#e9dfc6';x.lineWidth=6;x.beginPath();x.arc(0,0,44,0,7);x.stroke();for(let k=0;k<8;k++){const a=k*.785+T*.2;x.beginPath();x.moveTo(Math.cos(a)*44,Math.sin(a)*44);x.lineTo(Math.cos(a)*70,Math.sin(a)*70);x.stroke()}x.restore()}
+  label('TINY FOSSILS',CX,250,Y,120);label('~6 KM DOWN',CX,1180,'#fff',86)}
+}
+function sceneCrust(T,p,o,dur,lt){
+ bgDiagram(T);const cx=CX,cy=760;
+ if(o.core){[[380,'#4a6a8a'],[300,'#d06a2a'],[200,'#f0a030'],[110,'#ffe070']].forEach(([r,c])=>{x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()});
+  x.fillStyle='#fff';x.fillRect(cx-2,cy-380,4,3);x.strokeStyle=Y;x.lineWidth=4;x.beginPath();x.arc(cx,cy-380,20,0,7);x.stroke();
+  label('~0.2% OF THE WAY',CX,250,'#fff',100);label('TO THE CENTER',CX,1200-30,Y,90)}
+ else{x.fillStyle='#8a6a4a';x.fillRect(120,440,840,240);x.fillStyle='#d06a2a';x.fillRect(120,680,840,420);
+  x.fillStyle='#111';x.fillRect(530,440,20,80);label('CRUST',CX,600,'#fff',70);label('MANTLE',CX,900,'#fff',70);
+  label('~1/3 OF THE CRUST',CX,250,'#fff',100)}
+}
+const DRAW={cap:sceneCap,site:sceneSite,depth:sceneDepth,plate:scenePlate,heat:sceneHeat,finds:sceneFinds,crust:sceneCrust};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

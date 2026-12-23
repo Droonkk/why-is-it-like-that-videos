@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+// ---- script: [sentence, scene, options] ----
+const LINES=[
+ ["That hole in your pen cap isn't for the ink.","cap",{zoom:'in'}],
+ ["Look at the cap on almost any ballpoint pen.","cap",{zoom:'out'}],
+ ["There's a little hole right at the top.","cap",{zoom:'in'}],
+ ["Most people think it stops the ink from drying out.","myth",{x:false}],
+ ["It doesn't.","myth",{x:true}],
+ ["It's there in case someone swallows it.","airway",{flow:false}],
+ ["A pen cap is just the right size to get stuck in a child's airway,","airway",{flow:false}],
+ ["so pen makers like BIC put a vent in the cap to let air keep flowing.","airway",{flow:true}],
+ ["One tiny hole, added for one reason:","cap",{zoom:'hold'}],
+ ["so a mistake doesn't turn into a tragedy.","cap",{zoom:'hold'}],
+ ["Remember that next time you chew on one.","cap",{zoom:'out'}],
+ ["Because that hole in your pen cap isn't for the ink…","cap",{zoom:'in'}]
+];
+const KEYS=['hole','ink','top','drying','doesn\'t','swallows','stuck','airway','vent','air','tiny','tragedy','chew'];
+
+// pen geometry: axis points up-right, the cap's hole sits near the middle of the frame
+const A=-Math.PI/6,HX=600,HY=640;
+const ux=Math.cos(A),uy=Math.sin(A);
+function desk(){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#f6f1e7');g.addColorStop(1,'#e2d9c8');
+ x.fillStyle=g;x.fillRect(-W,-H,W*3,H*3);
+ x.strokeStyle='rgba(120,95,60,.07)';x.lineWidth=3;
+ for(let j=-H;j<2*H;j+=46){x.beginPath();x.moveTo(-W,j);x.bezierCurveTo(0,j+20,W,j-20,2*W,j+10);x.stroke()}
+}
+function pen(){
+ x.save();x.translate(HX,HY);x.rotate(A);
+ // the hole is at local (0,0); cap runs from -230 to +30, barrel continues to -1200
+ x.fillStyle='rgba(0,0,0,.12)';rr(-1200,30,1230,110,40);x.fill();
+ // barrel: clear hexagonal plastic
+ x.fillStyle='rgba(235,242,248,.9)';rr(-1200,-48,1000,96,14);x.fill();
+ x.strokeStyle='rgba(90,110,130,.55)';x.lineWidth=4;rr(-1200,-48,1000,96,14);x.stroke();
+ x.fillStyle='rgba(255,255,255,.8)';x.fillRect(-1200,-36,1000,14);
+ x.fillStyle='rgba(120,140,160,.25)';x.fillRect(-1200,18,1000,12);
+ x.fillStyle='#1b4fbf';x.fillRect(-1200,-9,1000,18);
+ // cap
+ const cg=x.createLinearGradient(0,-56,0,56);cg.addColorStop(0,'#4f82f0');cg.addColorStop(.45,'#1f55d0');cg.addColorStop(1,'#123a96');
+ x.fillStyle=cg;rr(-260,-56,300,112,[18,48,48,18]);x.fill();
+ x.fillStyle='rgba(255,255,255,.35)';rr(-250,-44,270,16,8);x.fill();
+ // pocket clip
+ x.fillStyle='#173f9e';rr(-230,-88,230,30,12);x.fill();x.fillRect(-20,-88,24,40);
+ // the hole
+ x.fillStyle='#0a1430';x.beginPath();x.ellipse(14,0,14,18,0,0,7);x.fill();
+ x.restore();
+}
+function sceneCap(T,p,o,dur,lt){
+ let z=1;
+ if(o.zoom==='in')z=1+1.5*ease(lt/2.2);
+ if(o.zoom==='out')z=1+1.5*(1-ease(lt/1.4));
+ if(o.zoom==='hold')z=1.9+0.08*lt/dur;
+ const hx=HX+14*ux,hy=HY+14*uy;
+ x.save();x.translate(hx,hy);x.scale(z,z);x.translate(-hx,-hy);
+ desk();pen();
+ x.restore();
+ const pulse=(Math.sin(T*6)+1)/2;
+ x.strokeStyle=Y;x.lineWidth=12;x.beginPath();x.arc(hx,hy,30*Math.min(z,2)+pulse*10,0,7);x.stroke();
+}
+function sceneMyth(T,p,o,dur,lt){
+ bgDiagram(T);
+ // ink drop
+ const cx=CX,cy=720,b=Math.sin(T*2.4)*8;
+ x.fillStyle='#2b63e0';x.beginPath();x.moveTo(cx,cy-260+b);x.bezierCurveTo(cx+60,cy-150,cx+210,cy-10,cx+210,cy+110);x.arc(cx,cy+110,210,0,Math.PI);x.bezierCurveTo(cx-210,cy-10,cx-60,cy-150,cx,cy-260+b);x.fill();
+ x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(cx-90,cy+60,36,80,-.4,0,7);x.fill();
+ label('KEEPS THE INK WET?',CX,330,'#fff',72);
+ if(o.x){
+  const k=ease(lt/.45);x.strokeStyle=RED;x.lineWidth=46;x.lineCap='round';
+  x.beginPath();x.moveTo(cx-260,cy-200);x.lineTo(cx-260+520*k,cy-200+520*k);x.stroke();
+  const k2=ease((lt-.25)/.45);if(k2>0){x.beginPath();x.moveTo(cx+260,cy-200);x.lineTo(cx+260-520*k2,cy-200+520*k2);x.stroke()}
+  x.lineCap='butt';
+  label('MYTH',CX,1150,RED,110);
+ }
+}
+function sceneAirway(T,p,o,dur,lt){
+ bgDiagram(T);
+ const top=270,bot=1090,cy=690;
+ // throat walls: wide at the ends, narrow where the cap lodges
+ const wall=(side)=>{
+  const s=side;x.beginPath();
+  x.moveTo(CX+s*170,top);x.bezierCurveTo(CX+s*170,cy-220,CX+s*66,cy-150,CX+s*66,cy);x.bezierCurveTo(CX+s*66,cy+150,CX+s*170,cy+220,CX+s*170,bot);
+  x.lineTo(CX+s*330,bot);x.lineTo(CX+s*330,top);x.closePath();
+  x.fillStyle='#e9908a';x.fill();x.strokeStyle='#b8544f';x.lineWidth=8;x.stroke();
+ };
+ wall(-1);wall(1);
+ // the cap stuck in the narrow part, seen from the side, point up
+ x.save();x.translate(CX,cy);
+ const cg=x.createLinearGradient(-62,0,62,0);cg.addColorStop(0,'#123a96');cg.addColorStop(.5,'#3d72e8');cg.addColorStop(1,'#123a96');
+ x.fillStyle=cg;rr(-62,-120,124,240,[50,50,14,14]);x.fill();
+ x.fillStyle=o.flow?Y:'#0a1430';rr(-9,-120,18,240,9);x.fill();
+ x.restore();
+ // air particles rising from below
+ for(let i=0;i<34;i++){
+  const ph=(T*.32+i/34)%1;const lane=((i*37)%100)/100-.5;
+  let px=CX+lane*220,py=bot-ph*(bot-top),a=1;
+  if(!o.flow){
+   if(py<cy+140){py=cy+140+((i*13)%40);a=.5}
+   x.fillStyle=`rgba(159,211,245,${a})`;
+  }else{
+   const d=Math.abs(py-cy);px=CX+lane*220*Math.max(0,Math.min(1,(d-130)/110));
+   x.fillStyle=py<cy+130&&py>cy-130?Y:'#9fd3f5';
+  }
+  x.beginPath();x.arc(px,py,11,0,7);x.fill();
+ }
+ if(o.flow)label('AIR GETS THROUGH',CX,bot+70,Y,64);
+ else if(lt>.6)label('BLOCKED',CX,bot+70,RED,70);
+}
+const DRAW={cap:sceneCap,myth:sceneMyth,airway:sceneAirway};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

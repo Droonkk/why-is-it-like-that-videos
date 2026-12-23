@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Almost every school bus in North America is the exact same shade of yellow. And that's no accident.","bus",{q:true}],
+ ["In the early 1900s, a lot of kids rode to school in horse-drawn wagons, nicknamed kid hacks.","wagon",{}],
+ ["When motor buses took over, they came in all sorts of colors, with no rules at all.","chaos",{}],
+ ["In 1939, a professor named Frank Cyr decided to fix that.","cyr",{}],
+ ["He brought transportation officials, bus makers and paint experts together for a conference at Columbia University in New York.","conf",{}],
+ ["They hung about fifty paint samples on the wall, from lemon yellow to deep orange, and argued it out.","strips",{}],
+ ["The winner was a yellow-orange shade they called National School Bus Chrome.","strips",{pick:true}],
+ ["So why that color? It's easy to notice, even out of the corner of your eye.","eye",{}],
+ ["It stands out in dim early morning and late afternoon light, right when kids are heading to and from school.","dawn",{}],
+ ["And black letters on yellow are easy to read from far away.","bus",{letters:true}],
+ ["That same meeting set dozens of other standards for buses too, which made them safer and cheaper to build.","rules",{}],
+ ["Today the color has a new name: National School Bus Glossy Yellow.","bus",{label:'GLOSSY YELLOW'}],
+ ["So school buses are yellow for one simple reason: so nobody ever misses them.","bus",{end:true}]
+];
+const KEYS=['yellow','accident','wagons','hacks','colors','1939','cyr','conference','fifty','chrome','eye','morning','black','standards','glossy','misses','columbia'];
+
+const BUS='#f7b500';
+function wheel(cx,cy,r){x.fillStyle='#1d1d1f';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='#9aa0a8';x.beginPath();x.arc(cx,cy,r*.45,0,7);x.fill()}
+function bus(cx,cy,s,col=BUS,text=true){x.save();x.translate(cx,cy);x.scale(s,s);
+ x.fillStyle=col;rr(-400,-170,720,300,30);x.fill();            // body
+ rr(320,-60,110,190,20);x.fill();                                 // hood
+ x.fillStyle='#1d1d1f';x.fillRect(-400,40,830,14);x.fillRect(-400,80,830,10); // rub rails
+ x.fillStyle='#bfe3ff';for(let i=0;i<5;i++){rr(-370+i*125,-140,100,90,10);x.fill()}
+ rr(270,-140,40,140,8);x.fill();                                  // door window
+ x.fillStyle='#1d1d1f';x.fillRect(240,-150,4,270);
+ if(text){x.fillStyle='#1d1d1f';x.font='bold 52px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('SCHOOL BUS',-90,0)}
+ x.fillStyle=RED;x.beginPath();x.arc(-410,-150,16,0,7);x.fill();
+ wheel(-240,140,62);wheel(260,140,62);x.restore()}
+function road(T){sky(0,0,W,1150,T);x.fillStyle='#5c9a4a';x.fillRect(0,1000,W,150);x.fillStyle='#3a3d44';x.fillRect(0,1150,W,770);
+ x.fillStyle='#fff';for(let i=-1;i<7;i++)x.fillRect(((i*220-T*120)%1320+1320)%1320-220,1240,120,16)}
+function sceneBus(T,p,o,dur,lt){
+ road(T);bus(CX-20,1010,1.05,BUS,true);
+ if(o.q)label('SAME YELLOW?',CX,260,'#fff',120);
+ if(o.letters){label('BLACK ON YELLOW',CX,260,Y,110);label('EASY TO READ',CX,400,'#fff',80)}
+ if(o.label){label('TODAY:',CX,240,'#fff',80);label(o.label,CX,370,Y,120)}
+ if(o.end)label('SO YOU NEVER MISS IT',CX,280,Y,96);
+}
+function sceneWagon(T,p,o,dur,lt){
+ sky(0,0,W,1150,T);x.fillStyle='#8a7350';x.fillRect(0,1000,W,920);
+ // horse
+ x.fillStyle='#6b4226';rr(120,760,260,120,50);x.fill();x.fillRect(150,860,24,140);x.fillRect(330,860,24,140);x.fillRect(200,860,22,140);x.fillRect(290,860,22,140);
+ x.save();x.translate(340,760);x.rotate(-.6);rr(0,-30,150,70,30);x.fill();x.restore();
+ // wagon
+ x.fillStyle='#7a5636';rr(440,620,520,280,16);x.fill();x.fillStyle='#e9e1cf';x.beginPath();x.moveTo(440,640);x.quadraticCurveTo(700,430,960,640);x.fill();
+ x.fillStyle='#bfe3ff';for(let i=0;i<3;i++){rr(480+i*160,700,110,80,8);x.fill()}
+ x.strokeStyle='#3a2a1a';x.lineWidth=6;x.beginPath();x.moveTo(380,820);x.lineTo(440,820);x.stroke();
+ for(const wx of[540,880]){x.strokeStyle='#3a2a1a';x.lineWidth=14;x.beginPath();x.arc(wx,930,70,0,7);x.stroke();for(let a=0;a<6;a++){x.lineWidth=6;x.beginPath();x.moveTo(wx,930);x.lineTo(wx+Math.cos(a+T)*70,930+Math.sin(a+T)*70);x.stroke()}}
+ label('EARLY 1900s',CX,240,'#fff',90);label('"KID HACKS"',CX,380,Y,120);
+}
+function sceneChaos(T,p,o,dur,lt){
+ bgDiagram(T);const C=['#d64a3a','#3a6ea5','#ffffff','#5f9e5a','#8a5a9e','#e08a2e'];
+ C.forEach((c,i)=>{const s=Math.min(1,(lt-i*.35)/.35);if(s<=0)return;x.globalAlpha=s;bus(i%2?760:330,430+Math.floor(i/2)*270,.45,c,false);x.globalAlpha=1});
+ label('ANY COLOR GOES',CX,250,'#fff',110);label('NO RULES',CX,1160,RED,110);
+}
+function sceneCyr(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e9e1cf';rr(290,420,500,640,24);x.fill();
+ x.fillStyle='#c9a27a';x.beginPath();x.arc(CX,620,110,0,7);x.fill();x.fillStyle='#3b2c22';x.beginPath();x.arc(CX,585,112,Math.PI*1.05,Math.PI*1.95);x.fill();
+ x.strokeStyle='#1d1d1f';x.lineWidth=6;x.strokeRect(CX-70,605,55,35);x.strokeRect(CX+15,605,55,35);x.beginPath();x.moveTo(CX-15,620);x.lineTo(CX+15,620);x.stroke();
+ x.fillStyle='#2d3b55';x.beginPath();x.moveTo(330,1050);x.quadraticCurveTo(CX,700,750,1050);x.fill();
+ label('1939',CX,250,Y,130);label('FRANK CYR',CX,1170,'#fff',110);
+}
+function sceneConf(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#7a5636';rr(140,780,800,90,16);x.fill();
+ const who=['OFFICIALS','BUS MAKERS','PAINT EXPERTS'];
+ who.forEach((t,i)=>{const s=Math.min(1,(lt-i*.6)/.4);if(s<=0)return;x.globalAlpha=s;const px=260+i*280;
+  x.fillStyle=['#3a6ea5','#5f9e5a','#d64a3a'][i];x.beginPath();x.arc(px,600,70,0,7);x.fill();rr(px-90,680,180,110,40);x.fill();label(t,px,920,'#fff',48);x.globalAlpha=1});
+ label('THE BIG MEETING',CX,250,'#fff',110);label('COLUMBIA UNIVERSITY',CX,1060,Y,80);label('NEW YORK',CX,1160,'#fff',60);
+}
+function sceneStrips(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e9e1cf';rr(90,380,900,760,20);x.fill();
+ const N=50,cols=10;for(let i=0;i<N;i++){const r=Math.floor(i/cols),c=i%cols;const t=i/(N-1);
+  const h=55-t*30,l=60-t*8;x.fillStyle=`hsl(${h},95%,${l}%)`;const bx=130+c*84,by=420+r*140;x.fillRect(bx,by,66,120);
+  if(o.pick&&i===27){const s=Math.min(1,lt/.5);x.strokeStyle=RED;x.lineWidth=10;x.strokeRect(bx-10,by-10,86,140);
+}}
+ if(o.pick){label('WINNER:',CX,230,'#fff',80);label('SCHOOL BUS CHROME',CX,330,Y,96)}
+ else label('~50 SHADES',CX,260,'#fff',120);
+}
+function sceneEye(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#fff';x.beginPath();x.ellipse(260,760,150,90,0,0,7);x.fill();x.fillStyle='#4a6a8a';x.beginPath();x.arc(320,760,60,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(335,760,26,0,7);x.fill();
+ x.fillStyle='rgba(255,210,31,.12)';x.beginPath();x.moveTo(380,760);x.arc(380,760,700,-.75,.75);x.fill();
+ bus(820,900+Math.sin(T*2)*6,.4,BUS,false);
+ x.setLineDash([16,16]);x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=4;x.beginPath();x.moveTo(380,760);x.lineTo(700,880);x.stroke();x.setLineDash([]);
+ label('EASY TO SPOT',CX,250,Y,120);label('EVEN FROM THE SIDE',CX,1200,'#fff',80);
+}
+function sceneDawn(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,1150);g.addColorStop(0,'#1c2440');g.addColorStop(.6,'#7a4a6a');g.addColorStop(1,'#f0a060');x.fillStyle=g;x.fillRect(0,0,W,1150);
+ x.fillStyle='#ffd48a';x.beginPath();x.arc(820,1020,90,Math.PI,0);x.fill();
+ x.fillStyle='#2a3a2a';x.fillRect(0,1000,W,150);x.fillStyle='#24262b';x.fillRect(0,1150,W,770);
+ x.fillStyle='#1a1c22';rr(90,1060,280,120,20);x.fill();rr(700,1080,250,110,20);x.fill();
+ bus(CX,1010,.8,BUS,true);
+ label('DIM MORNING LIGHT',CX,260,'#fff',96);label('STILL STANDS OUT',CX,380,Y,100);
+}
+function sceneRules(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#232c3b';rr(220,360,640,720,20);x.fill();
+ label('BUS STANDARDS',CX,440,Y,64);
+ ['COLOR','SIZE','SAFETY','DESIGN'].forEach((t,i)=>{const s=Math.min(1,(lt-i*.6)/.4);if(s<=0)return;x.globalAlpha=s;const y=570+i*130;
+  x.fillStyle='#5f9e5a';rr(280,y-40,80,80,12);x.fill();x.strokeStyle='#fff';x.lineWidth=12;x.beginPath();x.moveTo(298,y);x.lineTo(316,y+20);x.lineTo(344,y-22);x.stroke();
+  label(t,560,y,'#fff',70);x.globalAlpha=1});
+ label('SAFER + CHEAPER',CX,1170,Y,96);
+}
+const DRAW={bus:sceneBus,wagon:sceneWagon,chaos:sceneChaos,cyr:sceneCyr,conf:sceneConf,strips:sceneStrips,eye:sceneEye,dawn:sceneDawn,rules:sceneRules};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

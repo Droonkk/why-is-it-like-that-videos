@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Libre+Baskerville:wght@400;700&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["The word boycott comes from a real man.","dict",{}],
+ ["Charles Boycott was a land agent in Ireland in 1880.","man",{}],
+ ["He managed farmland for a wealthy landlord, and the tenant farmers were struggling.","farm",{}],
+ ["When they asked for lower rents, he refused,","farm",{rent:true}],
+ ["and tried to evict them.","farm",{rent:true,evict:true}],
+ ["So the whole community decided to ignore him.","shun",{}],
+ ["His workers walked away, and local shops refused to serve him.","shop",{}],
+ ["Within months, newspapers were using his name for this kind of protest.","paper",{}],
+ ["He left Ireland, but his name never did.","man",{leave:true}],
+ ["Today, people boycott companies all over the world,","world",{}],
+ ["all because of one man nobody would talk to.","shun",{}],
+ ["Because the word boycott comes from a real man…","dict",{}]
+];
+const KEYS=['boycott','real','1880','ireland','struggling','rents','refused','evict','ignore','shops','newspapers','name','world','nobody'];
+
+const PAPER='#f3ecdc',BROWN='#5a4632';
+function paperBg(){x.fillStyle=PAPER;x.fillRect(-W,-H,W*3,H*3);x.fillStyle='rgba(90,70,50,.05)';for(let i=0;i<400;i++){const a=(i*97)%W,b=(i*389)%H;x.fillRect(a,b,3,3)}}
+function person(px,py,s,col,hat){
+ x.fillStyle=col;
+ x.beginPath();x.arc(px,py-s*1.15,s*.38,0,7);x.fill();
+ rr(px-s*.5,py-s*.72,s,s*1.3,s*.35);x.fill();
+ if(hat){x.fillStyle='#111';x.fillRect(px-s*.5,py-s*1.5,s,s*.08);x.fillRect(px-s*.3,py-s*2.05,s*.6,s*.58)}
+}
+function sceneDict(T,p,o,dur,lt){
+ paperBg();
+ const y0=470;
+ x.fillStyle=BROWN;x.font='700 132px "Libre Baskerville"';x.textAlign='left';x.textBaseline='alphabetic';x.fillText('boycott',150,y0+110);
+ x.font='italic 400 46px "Libre Baskerville"';x.fillStyle='#8a7258';x.fillText('/ˈbɔɪ.kɒt/   verb',150,y0+190);
+ x.font='400 44px "Libre Baskerville"';x.fillStyle='#3a2e22';
+ ['to refuse to deal with a person,','company or country as a protest.'].forEach((l,i)=>x.fillText(l,150,y0+290+i*62));
+ x.fillStyle='#8a7258';x.font='italic 400 40px "Libre Baskerville"';x.fillText('From Charles Boycott, Ireland, 1880.',150,y0+470);
+ x.strokeStyle=Y;x.lineWidth=10;const k=ease(lt/1.2);x.beginPath();x.moveTo(150,y0+130);x.lineTo(150+560*k,y0+130);x.stroke();
+}
+function sceneMan(T,p,o,dur,lt){
+ paperBg();
+ // an oval portrait frame with a top-hatted silhouette
+ x.fillStyle='#8a6a42';x.beginPath();x.ellipse(CX,700,300,380,0,0,7);x.fill();
+ x.fillStyle='#e8dcc2';x.beginPath();x.ellipse(CX,700,262,342,0,0,7);x.fill();
+ x.save();x.beginPath();x.ellipse(CX,700,262,342,0,0,7);x.clip();
+ x.fillStyle='#2b241d';
+ x.beginPath();x.arc(CX,640,110,0,7);x.fill();
+ x.beginPath();x.ellipse(CX,1000,230,240,0,0,7);x.fill();
+ x.fillRect(CX-150,500,300,18);x.fillRect(CX-95,360,190,150);
+ x.fillStyle='#4a3d30';x.beginPath();x.ellipse(CX,705,70,26,0,0,7);x.fill();
+ x.restore();
+ label(o.leave?'LEFT IRELAND, 1880':'CHARLES BOYCOTT',CX,1150,o.leave?'#fff':Y,72);
+ if(o.leave){x.globalAlpha=.55*ease(lt/1.5);x.fillStyle=PAPER;x.beginPath();x.ellipse(CX,700,300,380,0,0,7);x.fill();x.globalAlpha=1}
+}
+function sceneFarm(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#bcd7e6');g.addColorStop(.5,'#e8eef0');x.fillStyle=g;x.fillRect(0,0,W,H);
+ const hills=[['#7fa36a',900],['#6b9158',980],['#5a7f49',1060]];
+ hills.forEach(([c,yy],i)=>{x.fillStyle=c;x.beginPath();x.moveTo(0,yy);x.bezierCurveTo(300,yy-90+i*20,700,yy+40,W,yy-50);x.lineTo(W,H);x.lineTo(0,H);x.fill()});
+ // stone walls
+ x.strokeStyle='rgba(60,60,50,.35)';x.lineWidth=6;for(let i=0;i<5;i++){x.beginPath();x.moveTo(-50+i*260,1200);x.lineTo(80+i*240,960);x.stroke()}
+ // cottages
+ [[230,880],[540,850],[840,900]].forEach(([hx,hy],i)=>{
+  x.fillStyle='#f1ece1';x.fillRect(hx-90,hy-90,180,110);
+  x.fillStyle='#c9a85c';x.beginPath();x.moveTo(hx-110,hy-80);x.lineTo(hx,hy-170);x.lineTo(hx+110,hy-80);x.fill();
+  x.fillStyle='#4a3a2a';x.fillRect(hx-20,hy-40,40,60);
+  if(o.evict){const k=ease((lt-.2-i*.2)/.4);if(k>0){x.strokeStyle=RED;x.lineWidth=16;x.lineCap='round';x.beginPath();x.moveTo(hx-70,hy-130);x.lineTo(hx-70+140*k,hy-130+150*k);x.moveTo(hx+70,hy-130);x.lineTo(hx+70-140*k,hy-130+150*k);x.stroke();x.lineCap='butt'}}
+ });
+ if(o.rent&&!o.evict){x.fillStyle='#fff';rr(250,300,580,250,24);x.fill();x.strokeStyle=RED;x.lineWidth=10;rr(250,300,580,250,24);x.stroke();
+  x.textAlign='center';x.textBaseline='middle';x.font='84px Anton';x.fillStyle='#111';x.fillText('LOWER RENT?',CX,380);x.font='74px Anton';x.fillStyle=RED;x.fillText('REFUSED',CX,475)}
+ if(o.evict)label('EVICTIONS',CX,420,RED,90);
+}
+function sceneShun(T,p,o,dur,lt){
+ paperBg();
+ const k=ease(lt/1.6);
+ person(CX,980,200,'#2b241d',true);
+ label('BOYCOTT',CX,1150,'#fff',60);
+ for(let i=0;i<8;i++){
+  const side=i<4?-1:1,j=i%4;
+  const px=CX+side*(230+j*120+k*(130+j*40)),py=960+((j*37)%60);
+  x.globalAlpha=1-.35*k;person(px,py,130,'#9c8a73',false);x.globalAlpha=1;
+ }
+ if(lt>.8)label('IGNORED',CX,380,RED,100);
+}
+function sceneShop(T,p,o,dur,lt){
+ paperBg();
+ x.fillStyle='#2f5d4f';x.fillRect(170,360,740,720);
+ x.fillStyle='#1f3f35';x.fillRect(170,360,740,130);
+ label('GENERAL STORE',CX,425,'#f3d98b',70);
+ x.fillStyle='#e8dcc2';x.fillRect(220,540,300,360);x.fillStyle='#4a3a2a';x.fillRect(590,540,260,540);
+ x.fillStyle='#e8dcc2';x.fillRect(220,940,300,60);
+ // swinging sign on the door
+ const a=Math.sin(T*2.2)*.06;x.save();x.translate(720,640);x.rotate(a);
+ x.strokeStyle='#222';x.lineWidth=4;x.beginPath();x.moveTo(-60,0);x.lineTo(0,-40);x.lineTo(60,0);x.stroke();
+ x.fillStyle='#fff';rr(-120,0,240,110,12);x.fill();x.strokeStyle=RED;x.lineWidth=8;rr(-120,0,240,110,12);x.stroke();
+ x.fillStyle=RED;x.font='64px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('CLOSED',0,57);x.restore();
+ label('NO SERVICE',CX,1160,RED,80);
+}
+function scenePaper(T,p,o,dur,lt){
+ bgDiagram(T);
+ x.save();x.translate(CX,760);x.rotate(-.05+.05*ease(lt/.8));x.scale(.85+.15*ease(lt/.8),.85+.15*ease(lt/.8));
+ x.fillStyle='#efe9da';x.fillRect(-380,-460,760,880);
+ x.fillStyle='#222';x.font='700 54px "Libre Baskerville"';x.textAlign='center';x.textBaseline='middle';x.fillText('NEWS',0,-390);
+ x.fillRect(-330,-345,660,6);x.font='400 28px "Libre Baskerville"';x.fillText('1880',0,-315);x.fillRect(-330,-290,660,3);
+ x.font='150px Anton';x.fillText('BOYCOTTED',0,-170);
+ x.fillStyle='rgba(30,30,30,.3)';for(let c=0;c<2;c++)for(let l=0;l<16;l++)x.fillRect(-330+c*350,-40+l*28,310-(l%5===4?120:0),12);
+ x.restore();
+ label('A NEW WORD',CX,1270-60,Y,70);
+}
+function sceneWorld(T,p,o,dur,lt){
+ bgDiagram(T);
+ // placards bobbing
+ [[230,620,-.08],[540,560,.04],[850,640,.09]].forEach(([px,py,r],i)=>{
+  const b=Math.sin(T*3+i)*12;x.save();x.translate(px,py+b);x.rotate(r);
+  x.fillStyle='#8a6a42';x.fillRect(-10,60,20,420);
+  x.fillStyle=i===1?Y:'#fff';rr(-150,-110,300,190,14);x.fill();
+  x.fillStyle='#111';x.font='70px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('BOYCOTT',0,-15);x.restore();
+ });
+ label('ALL OVER THE WORLD',CX,1160,'#fff',72);
+}
+const DRAW={dict:sceneDict,man:sceneMan,farm:sceneFarm,shun:sceneShun,shop:sceneShop,paper:scenePaper,world:sceneWorld};
+boot(LINES,KEYS,DRAW);
+window.ready=Promise.all([document.fonts.load('104px Anton'),document.fonts.load('700 50px "Libre Baskerville"'),document.fonts.load('400 50px "Libre Baskerville"'),document.fonts.load('italic 400 40px "Libre Baskerville"')]);
+}
+</script>
+</body></html>

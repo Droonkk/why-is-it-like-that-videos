@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["The ridges on your coins were invented to stop people stealing metal.","edge",{metal:'silver',ridges:true,zoom:true}],
+ ["Centuries ago, coins were made of real gold and silver,","face",{metal:'gold'}],
+ ["worth their weight in metal.","face",{metal:'gold',scale:true}],
+ ["So people would shave tiny slivers off the edges,","shave",{}],
+ ["collect the shavings, and spend the coin like nothing happened.","shave",{pile:true}],
+ ["Ridged edges fixed that. A shaved coin would lose its ridges, and everyone would notice.","compare",{}],
+ ["Even Isaac Newton, who ran England's Royal Mint, spent years hunting down coin clippers.","mint",{}],
+ ["In the US, dimes and quarters still have ridges, because they used to be made of silver.","us",{ridged:true}],
+ ["Pennies and nickels never were, so they're smooth.","us",{ridged:false}],
+ ["Because the ridges on your coins were invented to stop people stealing metal…","edge",{metal:'silver',ridges:true,zoom:true}]
+];
+const KEYS=['ridges','stealing','gold','silver','weight','shave','slivers','shavings','notice','newton','mint','clippers','dimes','quarters','smooth','pennies'];
+
+const METAL={gold:['#ffe08a','#d4a62a','#8a6512'],silver:['#f1f3f5','#aab1b9','#5f6771'],copper:['#f0b089','#b8693e','#6e3618'],nickel:['#e4e7ea','#9ba3ab','#59616a']};
+function coinFace(cx,cy,r,m,txt,shaved=0){
+ const [a,b,c]=METAL[m];
+ x.save();
+ if(shaved){x.beginPath();for(let i=0;i<=40;i++){const t=i/40*2*Math.PI,rr2=r*(1-shaved*(.06+.05*Math.sin(t*5)));x[i?'lineTo':'moveTo'](cx+Math.cos(t)*rr2,cy+Math.sin(t)*rr2)}x.closePath();x.clip()}
+ x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.arc(cx+10,cy+14,r,0,7);x.fill();
+ const g=x.createLinearGradient(cx-r,cy-r,cx+r,cy+r);g.addColorStop(0,a);g.addColorStop(.55,b);g.addColorStop(1,c);
+ x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+ x.strokeStyle=c;x.lineWidth=r*.04;x.beginPath();x.arc(cx,cy,r*.86,0,7);x.stroke();
+ x.fillStyle=c;x.font=`${r*.42}px Anton`;x.textAlign='center';x.textBaseline='middle';x.fillText(txt,cx,cy+r*.04);
+ x.fillStyle='rgba(255,255,255,.22)';x.beginPath();x.ellipse(cx-r*.35,cy-r*.4,r*.45,r*.18,-.6,0,7);x.fill();
+ x.restore();
+}
+// a coin seen edge-on, as a wide band, ridged or smooth
+function coinEdge(cx,cy,w,h,m,ridged){
+ const [a,b,c]=METAL[m];
+ x.fillStyle='rgba(0,0,0,.35)';rr(cx-w/2+10,cy-h/2+14,w,h,h*.3);x.fill();
+ const g=x.createLinearGradient(0,cy-h/2,0,cy+h/2);g.addColorStop(0,a);g.addColorStop(.5,b);g.addColorStop(1,c);
+ x.fillStyle=g;rr(cx-w/2,cy-h/2,w,h,h*.3);x.fill();
+ if(ridged){x.save();rr(cx-w/2,cy-h/2,w,h,h*.3);x.clip();const step=Math.max(10,w/34);for(let px=cx-w/2+step/2;px<cx+w/2;px+=step){x.fillStyle='rgba(0,0,0,.28)';x.fillRect(px,cy-h/2,step*.4,h)}x.restore()}
+}
+function bg(){const g=x.createRadialGradient(CX,700,80,CX,700,1100);g.addColorStop(0,'#2d2620');g.addColorStop(1,'#0f0c09');x.fillStyle=g;x.fillRect(-W,-H,W*3,H*3)}
+function sceneEdge(T,p,o,dur,lt){
+ bg();
+ let z=1;if(o.zoom)z=1+.25*ease(lt/2.6);
+ x.save();x.translate(CX,800);x.scale(z,z);x.translate(-CX,-720);
+ coinFace(CX,600,220,o.metal,'25¢');
+ coinEdge(CX,960,600,120,o.metal,o.ridges);
+ x.restore();
+ label('RIDGES',CX,1170,Y,90);
+}
+function sceneFace(T,p,o,dur,lt){
+ bg();
+ const b=Math.sin(T*2)*8;
+ coinFace(CX,700+b,300,'gold','1696');
+ if(o.scale){
+  x.strokeStyle='#d4a62a';x.lineWidth=12;x.beginPath();x.moveTo(200,1080);x.lineTo(880,1080);x.moveTo(CX,1080);x.lineTo(CX,1180);x.stroke();
+  label('REAL GOLD',CX,330,Y,96);
+ } else label('GOLD & SILVER',CX,330,Y,96);
+}
+function sceneShave(T,p,o,dur,lt){
+ bg();
+ const k=o.pile?1:ease(lt/dur);
+ coinFace(450,650,260,'silver','1690',k);
+ // blade scraping the edge
+ const a=T*2.2;x.save();x.translate(450+Math.cos(-.5)*290,650+Math.sin(-.5)*290);x.rotate(-.5+Math.sin(a)*.1);
+ x.fillStyle='#d9dde2';x.beginPath();x.moveTo(-20,-140);x.lineTo(30,-140);x.lineTo(30,60);x.lineTo(-20,20);x.fill();
+ x.fillStyle='#5a3b22';rr(-26,-300,62,170,12);x.fill();x.restore();
+ // slivers falling into a pile
+ for(let i=0;i<40*(o.pile?1:k);i++){const px=760+((i*53)%180)-90,py=1120-((i*31)%60)-(i/40)*60;x.fillStyle='#c8ccd2';x.save();x.translate(px,py);x.rotate(i);x.fillRect(-14,-3,28,6);x.restore()}
+ if(o.pile)label('SHAVINGS',790,1200,'#fff',64);
+}
+function sceneCompare(T,p,o,dur,lt){
+ bg();
+ coinEdge(CX,520,700,150,'silver',true);
+ label('NEW COIN',CX,390,'#fff',64);
+ const k=ease((lt-1)/.8);
+ coinEdge(CX,900,700-60*k,150,'silver',k<.5);
+ if(k>.5){x.strokeStyle=RED;x.lineWidth=10;rr(CX-370+30*k,820,740-60*k,160,40);x.stroke();label('SHAVED!',CX,1080,RED,90)}
+ else label('SHAVED?',CX,1080,'#fff',72);
+}
+function sceneMint(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#efe6d2');g.addColorStop(1,'#d9c9a6');x.fillStyle=g;x.fillRect(0,0,W,H);
+ // a wanted poster
+ x.fillStyle='#f7f0dc';x.save();x.translate(CX,740);x.rotate(-.03);
+ x.fillStyle='rgba(0,0,0,.15)';x.fillRect(-330,-430,680,880);
+ x.fillStyle='#f7f0dc';x.fillRect(-340,-440,680,880);
+ x.fillStyle='#3a2a18';x.font='130px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('WANTED',0,-320);
+ x.font='60px Anton';x.fillText('COIN CLIPPERS',0,-200);
+ coinFace(0,40,170,'silver','1696',.8);
+ x.font='52px Anton';x.fillStyle='#3a2a18';x.fillText('ROYAL MINT',0,290);x.fillText('1690s',0,355);
+ x.restore();
+ label('ISAAC NEWTON',CX,300-30,RED,80);
+}
+function sceneUS(T,p,o,dur,lt){
+ bgDiagram(T);
+ if(o.ridged){
+  coinFace(330,560,170,'silver','25¢');coinFace(780,580,120,'silver','10¢');
+  coinEdge(330,820,340,70,'silver',true);coinEdge(780,820,240,60,'silver',true);
+  label('QUARTER',330,920,'#fff',56);label('DIME',780,920,'#fff',56);
+  label('ONCE SILVER',CX,1110,Y,80);
+ } else {
+  coinFace(330,560,140,'copper','1¢');coinFace(780,560,155,'nickel','5¢');
+  coinEdge(330,820,290,64,'copper',false);coinEdge(780,820,320,68,'nickel',false);
+  label('PENNY',330,920,'#fff',56);label('NICKEL',780,920,'#fff',56);
+  label('NEVER SILVER = SMOOTH',CX,1110,Y,72);
+ }
+}
+const DRAW={edge:sceneEdge,face:sceneFace,shave:sceneShave,compare:sceneCompare,mint:sceneMint,us:sceneUS};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

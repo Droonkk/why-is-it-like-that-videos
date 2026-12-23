@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["The letters on your keyboard are in a strange order, and it's not by accident.","keys",{}],
+ ["Look at the top row: Q, W, E, R, T, Y.","keys",{qwerty:true}],
+ ["It's not alphabetical, and it wasn't designed to be the fastest layout either.","keys",{qwerty:true}],
+ ["It comes from typewriters in the 1870s.","typewriter",{year:'1870s'}],
+ ["An inventor named Christopher Latham Sholes built one of the first typewriters people could buy.","typewriter",{name:true}],
+ ["Early versions had the keys in alphabetical order, and he kept rearranging them.","shuffle",{}],
+ ["The most popular explanation is jamming.","bars",{jam:false}],
+ ["Inside, each key swung a metal arm up to hit the paper.","bars",{swing:true}],
+ ["Type two neighbouring arms quickly, and they could tangle and jam.","bars",{jam:true}],
+ ["So common letter pairs were split up, to keep the arms from crashing.","pairs",{}],
+ ["Some historians think telegraph operators shaped it too, since they used typewriters to copy Morse code.","morse",{}],
+ ["In 1874, the layout shipped on the Sholes and Glidden typewriter, made by Remington.","typewriter",{year:'1874'}],
+ ["It sold, typists learned it, and schools taught it.","spread",{}],
+ ["Faster layouts have been invented since, like Dvorak in the 1930s, but almost nobody switched.","dvorak",{}],
+ ["So the keyboard in front of you was designed for a machine from the 1870s…","keys",{qwerty:true}]
+];
+const KEYS=['strange','accident','q','alphabetical','fastest','1870s','sholes','rearranging','jamming','arm','jam','pairs','telegraph','morse','1874','remington','schools','dvorak','nobody'];
+
+const ROWS=[['Q','W','E','R','T','Y','U','I','O','P'],['A','S','D','F','G','H','J','K','L',';'],['Z','X','C','V','B','N','M',',','.','/']];
+const KS=98,GAP=6,X0=9,Y0=600;
+const keyPos=(r,c)=>[X0+c*(KS+GAP)+r*14,Y0+r*(KS+GAP)];
+function desk(){const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#dfe4ea');g.addColorStop(1,'#b9c1cb');x.fillStyle=g;x.fillRect(-W,-H,W*3,H*3)}
+function keyCap(kx,ky,k,lit){
+ x.fillStyle='#15181d';rr(kx,ky+8,KS,KS,14);x.fill();
+ x.fillStyle=lit?Y:'#3a3f48';rr(kx,ky,KS,KS-6,14);x.fill();
+ x.fillStyle=lit?INK:'#e8ebef';x.font='46px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(k,kx+KS/2,ky+KS/2-6);
+}
+function sceneKeys(T,p,o,dur,lt){
+ desk();
+ x.fillStyle='#2b2f36';rr(-20,Y0-30,W+40,3*(KS+GAP)+56,24);x.fill();
+ const k=o.qwerty?Math.floor(ease(lt/1.4)*6.99):-1;
+ ROWS.forEach((row,r)=>row.forEach((ch,c)=>{const [kx,ky]=keyPos(r,c);keyCap(kx,ky,ch,r===0&&c<=k&&c<6)}));
+ x.textAlign='center';x.textBaseline='middle';x.font='110px Anton';x.fillStyle=INK;
+ x.fillText(o.qwerty?'QWERTY':'WHY THIS ORDER?',CX,440);
+}
+function typewriter(cx,cy,s){
+ // paper and roller
+ x.fillStyle='#fbf8f0';x.fillRect(cx-s*.32,cy-s*.95,s*.64,s*.5);
+ x.fillStyle='#222';rr(cx-s*.55,cy-s*.5,s*1.1,s*.14,s*.07);x.fill();
+ x.fillStyle='#bbb';x.beginPath();x.arc(cx-s*.6,cy-s*.43,s*.06,0,7);x.arc(cx+s*.6,cy-s*.43,s*.06,0,7);x.fill();
+ // body
+ x.fillStyle='#1c1c1c';x.beginPath();x.moveTo(cx-s*.5,cy-s*.36);x.lineTo(cx+s*.5,cy-s*.36);x.lineTo(cx+s*.7,cy+s*.3);x.lineTo(cx-s*.7,cy+s*.3);x.closePath();x.fill();
+ x.fillStyle='#c9a24a';x.fillRect(cx-s*.5,cy-s*.3,s,s*.03);
+ x.fillStyle='#e8d9a8';x.font=`${s*.07}px Anton`;x.textAlign='center';x.textBaseline='middle';x.fillText('TYPE WRITER',cx,cy-s*.2);
+ // round keys in four rows
+ for(let r=0;r<4;r++)for(let c=0;c<10-(r===3?3:0);c++){const kx=cx-s*.55+c*s*.12+r*s*.03,ky=cy-s*.08+r*s*.1;x.fillStyle='#ddd';x.beginPath();x.arc(kx,ky,s*.042,0,7);x.fill();x.fillStyle='#111';x.beginPath();x.arc(kx,ky,s*.032,0,7);x.fill()}
+ x.fillStyle='#ddd';rr(cx-s*.3,cy+s*.33,s*.6,s*.04,s*.02);x.fill();
+}
+function sceneTypewriter(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#e9dfc9');g.addColorStop(1,'#cdbb98');x.fillStyle=g;x.fillRect(0,0,W,H);
+ x.fillStyle='#7a5a38';x.fillRect(0,1000,W,H);
+ typewriter(CX,960,560);
+ x.textAlign='center';x.textBaseline='middle';x.fillStyle='#3a2a18';
+ if(o.name){x.font='70px Anton';x.fillText('CHRISTOPHER LATHAM SHOLES',CX,270,980);x.font='50px Anton';x.fillStyle=RED;x.fillText('INVENTOR',CX,345)}
+ else{x.font='120px Anton';x.fillText(o.year,CX,280);if(o.year==='1874'){x.font='50px Anton';x.fillStyle=RED;x.fillText('SHOLES & GLIDDEN · REMINGTON',CX,365,980)}}
+}
+function sceneShuffle(T,p,o,dur,lt){
+ bgDiagram(T);
+ const abc=['A','B','C','D','E','F','G','H','I','J'],qw=['Q','W','E','R','T','Y','U','I','O','P'];
+ const k=ease((lt-.5)/2);
+ // a row of letters morphing: each slot crossfades from alphabetical to QWERTY with a little hop
+ abc.forEach((ch,i)=>{const kx=X0+i*(KS+GAP),hop=-Math.sin(Math.PI*Math.min(1,Math.max(0,k*1.4-i*.04)))*60;
+  keyCap(kx,700+hop,k<.5?ch:qw[i],k>=.5)});
+ x.textAlign='center';x.textBaseline='middle';x.font='90px Anton';x.fillStyle='#fff';x.fillText(k<.5?'ABC…':'QWE…',CX,460);
+ label('REARRANGED',CX,1000,Y,80);
+}
+// typebars: a fan of arms around a semicircle, swinging up to the paper point
+function sceneBars(T,p,o,dur,lt){
+ bgDiagram(T);
+ const cx=CX,cy=1040,R=420,n=15;
+ x.fillStyle='#fbf8f0';x.fillRect(cx-200,cy-R-140,400,90);
+ x.fillStyle='#333';x.fillRect(cx-240,cy-R-60,480,30);
+ for(let i=0;i<n;i++){
+  const a=Math.PI+(i+.5)/n*Math.PI;let bx=cx+Math.cos(a)*R,by=cy+Math.sin(a)*R*.45;
+  let up=0;
+  if(o.swing&&i===7)up=Math.max(0,Math.sin(T*3));
+  if(o.jam&&(i===6||i===7))up=Math.min(1,lt/.6)*(i===6?.92:.92);
+  const tx=cx,ty=cy-R-40;
+  const ex=bx+(tx-bx)*up,ey=by+(ty-by)*up;
+  const hot=o.jam&&(i===6||i===7);
+  x.strokeStyle=hot?RED:(o.swing&&i===7?Y:'#c7cdd4');x.lineWidth=14;x.lineCap='round';
+  x.beginPath();x.moveTo(bx,by+160);x.lineTo(ex,ey);x.stroke();
+  x.fillStyle=hot?RED:'#e8ebef';x.beginPath();x.arc(ex,ey,14,0,7);x.fill();
+ }
+ x.lineCap='butt';
+ if(o.jam&&lt>.6){label('JAM!',cx,cy-R+60,RED,110)}
+ label(o.jam?'T + H, TOO FAST':(o.swing?'ONE ARM PER KEY':'TYPEBARS'),CX,1200,o.jam?'#fff':Y,70);
+}
+function scenePairs(T,p,o,dur,lt){
+ bgDiagram(T);
+ const k=ease(lt/1.4);
+ const pairs=[['T','H'],['E','R'],['A','N']];
+ pairs.forEach(([a,b],i)=>{const yy=420+i*230,gap=20+k*360;
+  keyCap(CX-gap/2-KS,yy,a,true);keyCap(CX+gap/2,yy,b,true);
+  if(k>.3){x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=6;x.setLineDash([14,10]);x.beginPath();x.moveTo(CX-gap/2+10,yy+46);x.lineTo(CX+gap/2-10,yy+46);x.stroke();x.setLineDash([])}
+ });
+ label('COMMON PAIRS, SPLIT UP',CX,1150,Y,70);
+}
+function sceneMorse(T,p,o,dur,lt){
+ bgDiagram(T);
+ // telegraph key and a strip of dots and dashes
+ x.fillStyle='#5a3b22';rr(300,820,480,90,16);x.fill();
+ const press=Math.sin(T*9)>0.3?14:0;
+ x.fillStyle='#b8873a';rr(360,740+press,360,40,14);x.fill();
+ x.fillStyle='#222';x.beginPath();x.arc(720,760+press,40,0,7);x.fill();
+ x.fillStyle='#f6efdc';x.fillRect(60,480,960,120);
+ const code='.-- .... -.-- ..--.. ';let px=90;const shift=(T*140)%60;
+ for(const ch of code.repeat(3)){if(px>990)break;x.fillStyle='#222';if(ch==='.'){x.beginPath();x.arc(px-shift,540,12,0,7);x.fill();px+=40}else if(ch==='-'){rr(px-shift-10,530,50,22,10);x.fill();px+=70}else px+=40}
+ label('TELEGRAPH OPERATORS',CX,380,'#fff',70);
+ label('ANOTHER THEORY',CX,1100,Y,70);
+}
+function sceneSpread(T,p,o,dur,lt){
+ bgDiagram(T);
+ const k=ease(lt/1.6);const n=Math.floor(1+k*5.99);
+ for(let i=0;i<n;i++){const c=i%3,r=Math.floor(i/3);x.save();x.translate(200+c*340,560+r*330);x.scale(.5,.5);typewriter(0,0,560);x.restore()}
+ label('EVERYONE LEARNED IT',CX,1180,Y,76);
+}
+function sceneDvorak(T,p,o,dur,lt){
+ bgDiagram(T);
+ const dv=["'",',','.','P','Y','F','G','C','R','L'],qw=['Q','W','E','R','T','Y','U','I','O','P'];
+ x.textAlign='center';x.textBaseline='middle';
+ x.font='60px Anton';x.fillStyle='#9fd3f5';x.fillText('DVORAK, 1936',CX,440);
+ dv.forEach((ch,i)=>keyCap(X0+i*(KS+GAP),480,ch,false));
+ x.fillStyle='#fff';x.fillText('QWERTY, 1874',CX,760);
+ qw.forEach((ch,i)=>keyCap(X0+i*(KS+GAP),800,ch,true));
+ if(lt>dur*.5)label('ALMOST NOBODY SWITCHED',CX,1130,Y,66);
+}
+const DRAW={keys:sceneKeys,typewriter:sceneTypewriter,shuffle:sceneShuffle,bars:sceneBars,pairs:scenePairs,morse:sceneMorse,spread:sceneSpread,dvorak:sceneDvorak};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

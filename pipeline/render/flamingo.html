@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Flamingos aren't born pink. And if they stopped eating the right food, they wouldn't stay pink either.","lake",{q:true}],
+ ["Baby flamingos hatch with fluffy gray or white feathers.","chick",{}],
+ ["Their famous color comes almost entirely from what they eat.","lake",{label:'YOU ARE WHAT YOU EAT'}],
+ ["In the wild, flamingos feed on tiny algae, brine shrimp and other little creatures in salty lakes.","food",{}],
+ ["That food is packed with natural pigments called carotenoids. The same kind of pigment that makes carrots orange.","carrot",{}],
+ ["Flamingos break these pigments down, and store them in their feathers, skin and even their legs.","body",{}],
+ ["The more pigment they eat, the pinker they get. So the brightest birds are often the best fed.","shades",{}],
+ ["That actually matters to other flamingos. A bright pink bird is a sign of a healthy partner.","pair",{}],
+ ["Flamingos even smear a pinkish oil from a gland near their tails onto their feathers, like makeup.","makeup",{}],
+ ["In zoos, flamingos used to fade to a pale, washed-out color.","lake",{pale:true}],
+ ["So keepers now add carotenoids to their food, to keep them bright.","zoo",{}],
+ ["And they eat with their heads upside down, filtering food through their beaks like a sieve.","upside",{}],
+ ["So a flamingo's color is basically a menu you can see from across the lake.","lake",{end:true}]
+];
+const KEYS=['pink','born','gray','eat','algae','shrimp','carotenoids','carrots','feathers','pinker','healthy','oil','makeup','zoos','pale','keepers','upside','sieve','menu'];
+window.PRON={"carotenoids":"kuh-rot-en-oids"};
+
+function flamingo(cx,cy,s,col='#f28aa8',dir=1,head='up'){x.save();x.translate(cx,cy);x.scale(s*dir,s);
+ x.strokeStyle='#e0708f';x.lineWidth=10;x.beginPath();x.moveTo(-10,60);x.lineTo(-10,330);x.moveTo(20,60);x.lineTo(30,190);x.lineTo(-10,200);x.stroke();
+ x.fillStyle=col;x.beginPath();x.ellipse(0,0,120,70,-.1,0,7);x.fill();
+ x.strokeStyle=col;x.lineWidth=26;x.lineCap='round';x.beginPath();
+ if(head==='down'){x.moveTo(80,-20);x.bezierCurveTo(180,-160,220,60,170,200);x.stroke();x.fillStyle=col;x.beginPath();x.arc(170,210,26,0,7);x.fill();x.fillStyle='#222';x.beginPath();x.moveTo(170,230);x.lineTo(150,270);x.lineTo(190,250);x.fill()}
+ else{x.moveTo(80,-20);x.bezierCurveTo(160,-120,40,-200,100,-300);x.stroke();x.fillStyle=col;x.beginPath();x.arc(110,-310,30,0,7);x.fill();
+  x.fillStyle='#f3f3f3';x.beginPath();x.moveTo(130,-320);x.lineTo(190,-300);x.lineTo(140,-290);x.fill();x.fillStyle='#222';x.beginPath();x.moveTo(175,-305);x.lineTo(200,-280);x.lineTo(170,-290);x.fill();
+  x.fillStyle='#222';x.beginPath();x.arc(115,-318,5,0,7);x.fill()}
+ x.lineCap='butt';x.restore()}
+function lake(T){sky(0,0,W,900,T);x.fillStyle='#8fb5c9';x.fillRect(0,900,W,1020);x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=4;for(let i=0;i<10;i++){const y=930+i*32;x.beginPath();x.moveTo(((i*130+T*30)%1300)-200,y);x.lineTo(((i*130+T*30)%1300)-60,y);x.stroke()}}
+function sceneLake(T,p,o,dur,lt){
+ lake(T);const col=o.pale?'#f4dfe3':'#f28aa8';
+ flamingo(330,700,1,col,1);flamingo(760,740,.85,col,-1);
+ if(o.q)label('BORN PINK?',CX,250,'#fff',130);
+ if(o.label)label(o.label,CX,250,Y,90);
+ if(o.pale){label('ZOO FLAMINGOS',CX,240,'#fff',100);label('FADED',CX,360,'#f4dfe3',120)}
+ if(o.end){label('COLOR =',CX,230,'#fff',100);label('THEIR MENU',CX,350,Y,120)}
+}
+function sceneChick(T,p,o,dur,lt){
+ lake(T);x.fillStyle='#d8d8d8';x.beginPath();x.ellipse(CX,880,150,110,0,0,7);x.fill();x.beginPath();x.arc(CX+120,760,70,0,7);x.fill();
+ x.fillStyle='#333';x.beginPath();x.arc(CX+140,750,8,0,7);x.fill();x.fillStyle='#555';x.beginPath();x.moveTo(CX+180,770);x.lineTo(CX+230,790);x.lineTo(CX+180,800);x.fill();
+ x.strokeStyle='#888';x.lineWidth=12;x.beginPath();x.moveTo(CX-30,980);x.lineTo(CX-30,1080);x.moveTo(CX+40,980);x.lineTo(CX+40,1080);x.stroke();
+ label('BABY FLAMINGO',CX,250,'#fff',110);label('GRAY + FLUFFY',CX,380,'#ddd',96);
+}
+function sceneFood(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,1300);g.addColorStop(0,'#5d8aa8');g.addColorStop(1,'#2b4d63');x.fillStyle=g;x.fillRect(0,0,W,1920);
+ for(let i=0;i<40;i++){const fx=(i*137+T*20*(i%3+1))%W,fy=400+(i*91)%760;x.fillStyle=i%2?'#e98a4a':'#7fbf6a';
+  if(i%2){x.save();x.translate(fx,fy);x.rotate(Math.sin(T+i));x.beginPath();x.ellipse(0,0,26,9,0,0,7);x.fill();x.restore()}else{x.beginPath();x.arc(fx,fy,8,0,7);x.fill()}}
+ label('ALGAE + BRINE SHRIMP',CX,250,'#fff',96);label('IN SALTY LAKES',CX,1180,Y,90);
+}
+function sceneCarrot(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f08a24';x.beginPath();x.moveTo(250,500);x.lineTo(380,500);x.lineTo(315,950);x.fill();x.fillStyle='#4f9a3f';for(let i=0;i<3;i++){x.beginPath();x.ellipse(290+i*25,460,14,50,-.3+i*.3,0,7);x.fill()}
+ x.fillStyle='#e98a4a';for(let i=0;i<3;i++){x.save();x.translate(760,560+i*150);x.rotate(.3);x.beginPath();x.ellipse(0,0,110,34,0,0,7);x.fill();x.restore()}
+ label('CAROTENOIDS',CX,250,Y,120);label('THE SAME PIGMENT',CX,1100,'#fff',86);
+}
+function sceneBody(T,p,o,dur,lt){
+ bgDiagram(T);flamingo(CX-60,640,1.1,'#f28aa8',1);
+ [['FEATHERS',220,600],['SKIN',840,500],['LEGS',830,900]].forEach(([t,lx,ly],i)=>{const a=Math.min(1,(lt-i*.6)/.4);if(a<=0)return;x.globalAlpha=a;label(t,lx,ly,Y,70);x.globalAlpha=1});
+ label('STORED IN...',CX,250,'#fff',110);
+}
+function sceneShades(T,p,o,dur,lt){
+ bgDiagram(T);const C=['#f6e1e6','#f4b9c8','#f28aa8','#e9557d','#d6335f'];
+ C.forEach((c,i)=>{const a=Math.min(1,(lt-i*.4)/.3);if(a<=0)return;x.globalAlpha=a;x.fillStyle=c;rr(110+i*175,520,150,360,20);x.fill();x.globalAlpha=1});
+ x.strokeStyle=Y;x.lineWidth=8;x.beginPath();x.moveTo(140,960);x.lineTo(940,960);x.lineTo(910,935);x.moveTo(940,960);x.lineTo(910,985);x.stroke();
+ label('MORE FOOD',CX,250,'#fff',110);label('= PINKER',CX,1080,Y,120);
+}
+function scenePair(T,p,o,dur,lt){
+ lake(T);flamingo(360,700,.95,'#e9557d',1);flamingo(720,700,.95,'#e9557d',-1);
+ x.fillStyle=RED;const s=1+.1*Math.sin(T*5);x.save();x.translate(CX,520);x.scale(s,s);x.beginPath();x.moveTo(0,40);x.bezierCurveTo(-90,-20,-50,-90,0,-40);x.bezierCurveTo(50,-90,90,-20,0,40);x.fill();x.restore();
+ label('BRIGHT = HEALTHY',CX,250,'#fff',100);
+}
+function sceneMakeup(T,p,o,dur,lt){
+ bgDiagram(T);flamingo(CX,660,1.05,'#f28aa8',1);
+ x.fillStyle='#e9557d';for(let i=0;i<6;i++){const a=(T*2+i)%1;x.globalAlpha=1-a;x.beginPath();x.arc(CX-100-a*40,620-a*120+i*10,10,0,7);x.fill()}x.globalAlpha=1;
+ label('NATURAL MAKEUP',CX,250,Y,110);label('PINK OIL FROM A GLAND',CX,1180,'#fff',70);
+}
+function sceneZoo(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#c9c3b8';x.beginPath();x.ellipse(CX,860,300,90,0,0,7);x.fill();x.fillStyle='#e98a4a';
+ for(let i=0;i<30;i++){x.beginPath();x.arc(CX-240+(i*53)%480,830+(i*29)%60,16,0,7);x.fill()}
+ const k=Math.min(1,lt/2);const pink=`rgb(${244-2*k|0},${223-85*k|0},${227-59*k|0})`;flamingo(CX+40,540,.7,pink,1,'down');
+ label('ZOO DIET',CX,250,'#fff',110);label('+ CAROTENOIDS',CX,1100,Y,96);
+}
+function sceneUpside(T,p,o,dur,lt){
+ lake(T);flamingo(CX-80,640,1.05,'#f28aa8',1,'down');
+ label('UPSIDE DOWN',CX,250,Y,120);label('BEAK = A SIEVE',CX,380,'#fff',90);
+}
+const DRAW={lake:sceneLake,chick:sceneChick,food:sceneFood,carrot:sceneCarrot,body:sceneBody,shades:sceneShades,pair:scenePair,makeup:sceneMakeup,zoo:sceneZoo,upside:sceneUpside};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["The Statue of Liberty wasn't always green.","statue",{c:'green',q:true}],
+ ["When it was unveiled in New York in 1886, it was a shiny reddish brown, the color of a brand new penny.","statue",{c:'copper',label:'1886'}],
+ ["It was designed by Frédéric Auguste Bartholdi, and its iron skeleton was engineered by Gustave Eiffel, of Eiffel Tower fame.","frame",{}],
+ ["Its skin is made of copper sheets, about as thin as two pennies stacked together.","pennies",{}],
+ ["And copper reacts with the air around it.","chem",{}],
+ ["Oxygen, rain and pollution slowly change the metal's surface.","chem",{list:true}],
+ ["Over the years, the statue went from shiny, to dull brown, to almost black, and then green.","stages",{}],
+ ["That green layer is called a patina, and it took around twenty to thirty years to cover the whole statue.","statue",{c:'green',label:'PATINA'}],
+ ["Around 1906, officials talked about painting it, and the public pushed back.","paint",{}],
+ ["Good thing, too, because the patina actually protects the copper underneath from wearing away.","shield",{}],
+ ["Copper roofs and domes all over the world go through the exact same change.","roofs",{}],
+ ["So Lady Liberty didn't fade. She rusted, beautifully, into the color we know today.","statue",{c:'green',end:true}]
+];
+const KEYS=['green','copper','penny','eiffel','bartholdi','thin','reacts','oxygen','black','patina','1906','painting','protects','roofs','beautifully','1886'];
+
+const COL={copper:['#c8733a','#e09a5c'],green:['#5fa58c','#8ccbb2']};
+function statue(cx,base,s,c){const [a,b]=COL[c];x.save();x.translate(cx,base);x.scale(s,s);
+ // pedestal
+ x.fillStyle='#9c8f7a';x.fillRect(-170,-40,340,240);x.fillStyle='#b5a88f';x.fillRect(-200,-70,400,40);
+ x.fillStyle=a;
+ // robe
+ x.beginPath();x.moveTo(-120,-70);x.lineTo(-90,-470);x.quadraticCurveTo(0,-520,90,-470);x.lineTo(130,-70);x.fill();
+ x.fillStyle=b;x.beginPath();x.moveTo(-60,-80);x.lineTo(-40,-440);x.lineTo(-10,-440);x.lineTo(-20,-80);x.fill();x.fillStyle=a;
+ // raised arm + torch
+ x.beginPath();x.moveTo(50,-470);x.lineTo(120,-760);x.lineTo(160,-750);x.lineTo(100,-450);x.fill();
+ x.fillStyle=b;x.fillRect(110,-820,60,70);x.fillStyle=Y;x.beginPath();x.moveTo(110,-820);x.quadraticCurveTo(140,-900,170,-820);x.fill();x.fillStyle=a;
+ // tablet arm
+ x.save();x.translate(-90,-380);x.rotate(.25);x.fillRect(-70,-60,70,150);x.restore();
+ // head + crown
+ x.beginPath();x.arc(0,-540,55,0,7);x.fill();x.fillStyle=b;
+ for(let i=0;i<7;i++){const an=-Math.PI*.9+i*Math.PI*.8/6;x.beginPath();x.moveTo(Math.cos(an)*50,-560+Math.sin(an)*50);x.lineTo(Math.cos(an)*130,-560+Math.sin(an)*130);x.lineTo(Math.cos(an+.12)*50,-560+Math.sin(an+.12)*50);x.fill()}
+ x.restore()}
+function harbor(T){sky(0,0,W,1300,T);x.fillStyle='#2b5d86';x.fillRect(0,1150,W,800);x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=4;for(let i=0;i<8;i++){const y=1180+i*28;x.beginPath();x.moveTo((i*97+T*30)%W-200,y);x.lineTo((i*97+T*30)%W,y);x.stroke()}}
+function sceneStatue(T,p,o,dur,lt){
+ harbor(T);statue(CX,1150,1,o.c);
+ if(o.q){label('ALWAYS GREEN?',CX,250,'#fff',110)}
+ if(o.label)label(o.label,CX,250,o.c==='copper'?'#ffb27a':'#bff0dc',130);
+ if(o.end)label('NOT FADED, RUSTED',CX,250,Y,100);
+}
+function sceneFrame(T,p,o,dur,lt){
+ bgDiagram(T);x.strokeStyle='#8a96a8';x.lineWidth=10;
+ x.beginPath();x.moveTo(CX-130,1100);x.lineTo(CX-60,350);x.lineTo(CX+60,350);x.lineTo(CX+130,1100);x.stroke();
+ for(let i=0;i<9;i++){const y=1100-i*85,w=130-i*8;x.beginPath();x.moveTo(CX-w,y);x.lineTo(CX+w-8,y-85);x.moveTo(CX+w,y);x.lineTo(CX-w+8,y-85);x.moveTo(CX-w,y);x.lineTo(CX+w,y);x.stroke()}
+ label('DESIGN: BARTHOLDI',CX,230,'#fff',80);label('FRAME: EIFFEL',CX,1180,Y,100);
+}
+function sceneChem(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#c8733a';rr(240,500,600,420,20);x.fill();x.fillStyle='rgba(95,165,140,'+Math.min(.85,lt/dur)+')';rr(240,500,600,420,20);x.fill();
+ label('COPPER',CX,710,'#fff',110);
+ if(o.list)['OXYGEN','RAIN','POLLUTION'].forEach((t,i)=>{const s=Math.min(1,(lt-i*.5)/.4);if(s<=0)return;x.globalAlpha=s;label(t,[230,CX,850][i],380+(i%2)*-60,'#7fc2ff',66);x.globalAlpha=1});
+ else label('+ AIR',CX,330,'#7fc2ff',110);
+}
+function scenePennies(T,p,o,dur,lt){
+ bgDiagram(T);for(let i=0;i<2;i++){x.fillStyle='#b8693a';x.beginPath();x.ellipse(CX,720-i*40,260,90,0,0,7);x.fill();x.fillStyle='#d98a55';x.beginPath();x.ellipse(CX,700-i*40,260,90,0,0,7);x.fill()}
+ x.fillStyle='#d98a55';x.fillRect(CX-260,660,520,60);
+ label('ABOUT 2.4 MM THICK',CX,300,Y,100);label('= 2 PENNIES',CX,1150,'#fff',100);
+}
+function sceneStages(T,p,o,dur,lt){
+ bgDiagram(T);const st=[['#e0904f','SHINY'],['#8a5a3a','DULL BROWN'],['#2e2a28','ALMOST BLACK'],['#5fa58c','GREEN']];
+ st.forEach(([c,t],i)=>{const s=Math.min(1,(lt-i*dur*.2)/.4);if(s<=0)return;const y=380+i*210;x.globalAlpha=s;x.fillStyle=c;rr(140,y,200,170,20);x.fill();label(t,600,y+85,'#fff',76);x.globalAlpha=1;
+  if(i<3){x.fillStyle='#fff';x.font='60px Anton';x.textAlign='center';x.fillText('↓',240,y+195)}});
+}
+function scenePaint(T,p,o,dur,lt){
+ harbor(T);statue(CX-120,1150,.9,'green');
+ x.save();x.translate(760,700);x.rotate(.4);x.fillStyle='#c9a46a';x.fillRect(-20,0,40,280);x.fillStyle='#ddd';x.fillRect(-60,-120,120,130);x.fillStyle='#e9e3d2';x.fillRect(-60,-160,120,50);x.restore();
+ label('PAINT IT?',CX,240,'#fff',120);const s=Math.min(1,Math.max(0,(lt-dur*.5)/.4));if(s>0){x.save();x.translate(CX,700);x.rotate(-.12);x.scale(s,s);x.fillStyle=RED;rr(-300,-80,600,160,20);x.fill();x.fillStyle='#fff';x.font='110px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('NO WAY!',0,6);x.restore()}
+}
+function sceneShield(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#c8733a';rr(140,780,800,220,12);x.fill();label('COPPER',CX,890,'#fff',80);
+ x.fillStyle='#5fa58c';rr(140,700,800,80,12);x.fill();label('PATINA',CX,740,'#fff',60);
+ for(let i=0;i<8;i++){const dx=180+i*105,dy=(T*400+i*90)%380+260;x.fillStyle='#7fc2ff';x.beginPath();x.ellipse(dx,Math.min(dy,680),12,20,0,0,7);x.fill()}
+ label('A PROTECTIVE SHIELD',CX,1170,Y,90);
+}
+function sceneRoofs(T,p,o,dur,lt){
+ sky(0,0,W,1300,T);x.fillStyle='#d9cdb5';x.fillRect(180,700,720,600);
+ x.fillStyle='#5fa58c';x.beginPath();x.arc(CX,700,330,Math.PI,0);x.fill();x.fillRect(CX-20,300,40,80);
+ for(let i=0;i<5;i++){x.fillStyle='#6b5a46';x.fillRect(240+i*130,830,70,140)}
+ x.fillStyle='#7a6a55';x.fillRect(0,1300,W,620);label('GREEN COPPER DOMES',CX,1170,Y,86);
+}
+const DRAW={statue:sceneStatue,frame:sceneFrame,chem:sceneChem,pennies:scenePennies,stages:sceneStages,paint:scenePaint,shield:sceneShield,roofs:sceneRoofs};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

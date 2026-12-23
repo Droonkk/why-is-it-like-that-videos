@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["A marathon is twenty-six point two miles. Not twenty-five. Not twenty-six. And that weird extra bit comes from a royal family.","road",{q:true}],
+ ["The race is named after an ancient Greek legend.","greek",{}],
+ ["The story goes that a messenger ran from the town of Marathon to Athens, to announce a victory in battle, then collapsed.","greek",{run:true}],
+ ["That's roughly forty kilometers, or about twenty-five miles.","map",{}],
+ ["So when the first modern Olympics were held in Athens in 1896, the marathon was about that long.","rings",{y:'1896'}],
+ ["For years after that, marathons didn't have one fixed distance. It changed from race to race.","road",{vary:true}],
+ ["Then came the 1908 Olympics in London.","rings",{y:'1908'}],
+ ["The route was planned to start at Windsor Castle, and finish in front of the royal box in the Olympic stadium.","castle",{}],
+ ["That course measured twenty-six miles, three hundred and eighty-five yards.","road",{dist:true}],
+ ["That's forty-two point one nine five kilometers.","road",{km:true}],
+ ["The London race became famous, and in 1921, that distance became the official marathon length.","stamp",{}],
+ ["So every marathon runner in the world now runs the extra stretch, just because of where a royal box was in 1908.","stadium",{}],
+ ["So if you ever run a marathon, you can thank the British royals for that last painful bit.","road",{end:true}]
+];
+const KEYS=['twenty-six','royal','greek','marathon','athens','collapsed','forty','1896','fixed','1908','london','windsor','castle','yards','kilometers','1921','official','extra','painful'];
+
+function runner(cx,cy,s,T,col='#2d3b55'){x.save();x.translate(cx,cy);x.scale(s,s);const k=Math.sin(T*10);
+ x.strokeStyle=col;x.lineWidth=22;x.lineCap='round';x.beginPath();x.moveTo(0,-80);x.lineTo(10,40);x.moveTo(10,40);x.lineTo(10+40*k,140);x.moveTo(10,40);x.lineTo(10-40*k,140);x.moveTo(0,-40);x.lineTo(50*k,20);x.moveTo(0,-40);x.lineTo(-50*k,20);x.stroke();
+ x.fillStyle='#e0b08a';x.beginPath();x.arc(0,-120,34,0,7);x.fill();x.lineCap='butt';x.restore()}
+function road(T){sky(0,0,W,1000,T);x.fillStyle='#5f9e5a';x.fillRect(0,950,W,970);x.fillStyle='#3a3d44';x.beginPath();x.moveTo(420,950);x.lineTo(660,950);x.lineTo(1000,1920);x.lineTo(80,1920);x.fill();
+ x.fillStyle='#fff';for(let i=0;i<6;i++){const k=((i/6)+T*.15)%1;const y=950+k*k*900,w=6+k*20;x.fillRect(540-w/2,y,w,40*k+10)}}
+function sceneRoad(T,p,o,dur,lt){
+ road(T);runner(CX,980,1.2,T);
+ if(o.q){label('26.2 MILES',CX,230,Y,130);label('WHY SO WEIRD?',CX,360,'#fff',100)}
+ if(o.vary){['40 KM','42 KM','40.2 KM','41.8 KM'].forEach((t,i)=>{const a=Math.min(1,(lt-i*.5)/.3);if(a<=0)return;x.globalAlpha=a;label(t,[250,830,260,820][i],[480,520,700,740][i],'#fff',70);x.globalAlpha=1});label('NO FIXED DISTANCE',CX,250,Y,100)}
+ if(o.dist){label('26 MILES',CX,230,'#fff',110);label('+ 385 YARDS',CX,350,Y,110)}
+ if(o.km)label('42.195 KM',CX,260,Y,140);
+ if(o.end){label('THANK',CX,230,'#fff',100);label('THE ROYALS',CX,350,Y,120)}
+}
+function sceneGreek(T,p,o,dur,lt){
+ sky(0,0,W,1000,T);x.fillStyle='#c9b48a';x.fillRect(0,950,W,970);
+ x.fillStyle='#f3efe6';x.fillRect(620,620,380,40);for(let i=0;i<5;i++)x.fillRect(640+i*76,660,40,300);x.beginPath();x.moveTo(610,620);x.lineTo(810,520);x.lineTo(1010,620);x.fill();
+ if(o.run)runner(200+((lt*80)%300),920,1,T,'#8a3a2a');
+ label(o.run?'MARATHON → ATHENS':'AN ANCIENT LEGEND',CX,250,o.run?Y:'#fff',100);
+}
+function sceneMap(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e9dcb5';x.beginPath();x.moveTo(100,500);x.lineTo(700,420);x.lineTo(980,600);x.lineTo(900,1000);x.lineTo(500,1100);x.lineTo(160,940);x.fill();
+ x.fillStyle=RED;x.beginPath();x.arc(820,600,20,0,7);x.arc(320,900,20,0,7);x.fill();label('MARATHON',820,540,'#fff',56);label('ATHENS',320,980,'#fff',56);
+ x.setLineDash([20,14]);x.strokeStyle=Y;x.lineWidth=8;const k=Math.min(1,lt/1.5);x.beginPath();x.moveTo(820,600);x.lineTo(820-500*k,600+300*k);x.stroke();x.setLineDash([]);
+ label('~40 KM',CX,250,Y,130);label('ABOUT 25 MILES',CX,1180,'#fff',80);
+}
+function sceneRings(T,p,o,dur,lt){
+ bgDiagram(T);const C=['#3a6ea5','#ffffff','#e63b2e','#f0c030','#3d8a4a'];
+ [[340,640],[540,640],[740,640],[440,740],[640,740]].forEach(([rx,ry],i)=>{x.strokeStyle=C[i];x.lineWidth=18;x.beginPath();x.arc(rx,ry,90,0,7);x.stroke()});
+ label(o.y,CX,250,Y,160);label(o.y==='1896'?'ATHENS OLYMPICS':'LONDON OLYMPICS',CX,1000,'#fff',96);
+}
+function sceneCastle(T,p,o,dur,lt){
+ sky(0,0,W,1000,T);x.fillStyle='#5f9e5a';x.fillRect(0,950,W,970);
+ x.fillStyle='#bdb3a1';x.fillRect(120,600,360,350);for(let i=0;i<5;i++)x.fillRect(120+i*80,570,40,40);x.fillRect(240,440,120,170);for(let i=0;i<3;i++)x.fillRect(240+i*45,410,30,40);
+ x.fillStyle='#e63b2e';x.fillRect(296,320,6,90);x.fillRect(302,320,60,36);
+ x.fillStyle='#8a929c';x.beginPath();x.ellipse(800,900,240,80,0,0,7);x.fill();x.fillStyle='#6a737c';x.fillRect(560,820,480,80);x.fillStyle=RED;rr(740,770,120,60,8);x.fill();
+ x.setLineDash([18,12]);x.strokeStyle=Y;x.lineWidth=8;x.beginPath();x.moveTo(300,960);x.quadraticCurveTo(540,1100,780,880);x.stroke();x.setLineDash([]);
+ label('START: WINDSOR CASTLE',CX,230,'#fff',80);label('FINISH: THE ROYAL BOX',CX,340,Y,80);
+}
+function sceneStamp(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';rr(220,440,640,560,16);x.fill();x.fillStyle='#1d1d1f';x.font='64px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('OFFICIAL DISTANCE',CX,540);x.font='110px Anton';x.fillText('42.195 KM',CX,720);
+ const s=Math.min(1,Math.max(0,(lt-.6)/.3));if(s>0){x.save();x.translate(CX+120,880);x.rotate(-.15);x.scale(2-s,2-s);x.globalAlpha=s;x.strokeStyle=RED;x.lineWidth=10;x.beginPath();x.arc(0,0,90,0,7);x.stroke();x.fillStyle=RED;x.font='60px Anton';x.fillText('1921',0,4);x.restore();x.globalAlpha=1}
+ label('MADE OFFICIAL',CX,250,Y,120);
+}
+function sceneStadium(T,p,o,dur,lt){
+ sky(0,0,W,700,T);x.fillStyle='#8a929c';x.fillRect(0,600,W,300);x.fillStyle='#b5534a';x.beginPath();x.ellipse(CX,1150,520,260,0,0,7);x.fill();x.fillStyle='#5f9e5a';x.beginPath();x.ellipse(CX,1150,400,170,0,0,7);x.fill();
+ x.fillStyle=RED;rr(CX-90,640,180,90,10);x.fill();label('ROYAL BOX',CX,600,'#fff',56);runner(CX+300+Math.sin(T)*20,1000,.7,T);
+ label('THE EXTRA STRETCH',CX,250,Y,110);
+}
+const DRAW={road:sceneRoad,greek:sceneGreek,map:sceneMap,rings:sceneRings,castle:sceneCastle,stamp:sceneStamp,stadium:sceneStadium};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

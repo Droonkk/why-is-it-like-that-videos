@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+// ---- script: [sentence, scene, options] ----
+const LINES=[
+ ["There's a tiny hole in every plane window,","window",{zoom:'in'}],
+ ["and you really want it to be there.","window",{zoom:'in'}],
+ ["Airplane windows aren't one pane of glass.","panes",{hi:-1}],
+ ["They're usually three.","panes",{hi:-1}],
+ ["The outer pane holds back the pressure difference between the cabin and the thin air outside.","pressure",{}],
+ ["The middle pane is the backup.","panes",{hi:1}],
+ ["That little hole, called a breather hole, sits in the middle pane.","flow",{}],
+ ["It lets the air pressure even out,","flow",{}],
+ ["so the outer pane carries the load","pressure",{}],
+ ["and the middle one stays ready in case the outer one ever fails.","fail",{}],
+ ["It also helps stop the window fogging up.","fog",{}],
+ ["So next time you get a window seat, look closely.","window",{zoom:'out'}],
+ ["Because there's a tiny hole in every plane window…","window",{zoom:'in2'}]
+];
+const KEYS=['tiny','hole','three','outer','pressure','backup','breather','middle','even','load','fails','fogging','closely','window','glass','thin'];
+
+// ---- scenes ----
+const WX=540,WY=820,WW=560,WH=820,HOLEY=WY+WH/2-120;
+function drawWindow(T,fog=0){
+ // cabin wall
+ const g=x.createLinearGradient(0,0,W,0);g.addColorStop(0,'#e4e0d8');g.addColorStop(1,'#bdb8ae');
+ x.fillStyle=g;x.fillRect(-W,-H,W*3,H*3);
+ x.fillStyle='rgba(0,0,0,.18)';rr(WX-WW/2-26,WY-WH/2-6,WW+60,WH+60,270);x.fill();
+ x.fillStyle='#f3f1ec';rr(WX-WW/2-40,WY-WH/2-40,WW+80,WH+80,280);x.fill();
+ x.fillStyle='#9a958b';rr(WX-WW/2-12,WY-WH/2-12,WW+24,WH+24,256);x.fill();
+ x.save();rr(WX-WW/2,WY-WH/2,WW,WH,245);x.clip();
+ sky(WX-WW/2,WY-WH/2,WW,WH,T);
+ x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.moveTo(WX-WW/2,WY-WH/2);x.lineTo(WX,WY-WH/2);x.lineTo(WX-WW/2,WY+WH/3);x.fill();
+ if(fog>0){
+  x.fillStyle=`rgba(225,232,238,${.85*fog})`;x.fillRect(WX-WW/2,WY-WH/2,WW,WH);
+  x.fillStyle=`rgba(255,255,255,${.6*fog})`;
+  dots.forEach(([a,b,c])=>{x.beginPath();x.arc(WX-WW/2+a*WW,WY-WH/2+b*WH,3+c*7,0,7);x.fill()});
+ }
+ x.restore();
+ // hole
+ x.fillStyle='#232323';x.beginPath();x.arc(WX,HOLEY,9,0,7);x.fill();
+}
+function sceneWindow(T,p,o,dur,lt){
+ let z=1;
+ if(o.zoom==='in')z=1+1.4*ease(lt/2.2);
+ if(o.zoom==='in2')z=1+1.4*ease(lt/2.6);
+ if(o.zoom==='out')z=1+1.4*(1-ease(lt/1.6));
+ x.save();x.translate(WX,HOLEY);x.scale(z,z);x.translate(-WX,-HOLEY);
+ drawWindow(T);
+ x.restore();
+ const pulse=(Math.sin(T*6)+1)/2;
+ x.strokeStyle=Y;x.lineWidth=12;x.beginPath();x.arc(WX,HOLEY,34*Math.min(z,1.8)+pulse*10,0,7);x.stroke();
+}
+function paneShape(X,Yy,w,h,col,fill,alpha=1){
+ x.globalAlpha=alpha;
+ x.fillStyle=fill;rr(X,Yy,w,h,w*.45);x.fill();
+ x.lineWidth=10;x.strokeStyle=col;rr(X,Yy,w,h,w*.45);x.stroke();
+ x.globalAlpha=1;
+}
+function scenePanes(T,p,o,dur,lt){
+ bgDiagram(T);
+ const sp=ease(lt/1.2);
+ const names=['INNER','MIDDLE','OUTER'];
+ const w=340,h=540,CY=730;
+ for(let i=2;i>=0;i--){
+  const k=i-1;
+  const X=WX-w/2+k*170*sp, Yy=CY-h/2-k*130*sp;
+  const on=o.hi===-1||o.hi===i;
+  const col=o.hi===i?Y:'#cfe6f7';
+  paneShape(X,Yy,w,h,col,o.hi===i?'rgba(255,210,31,.18)':'rgba(140,200,240,.16)',on?1:.35);
+  if(i===1){x.fillStyle=o.hi===1?Y:'#cfe6f7';x.beginPath();x.arc(X+w/2,Yy+h-110,10,0,7);x.fill()}
+  const lc=on?(o.hi===i?Y:'#fff'):'rgba(255,255,255,.4)';
+  if(sp>.6){if(i===2)label(names[i],X+w/2,Yy-48,lc,50);else label(names[i],X-20,Yy+(i===1?60:150),lc,50,'right')}
+ }
+ if(o.hi===-1){label('3 PANES',WX,1190,Y,72)}
+ if(o.hi===1&&lt>.5)label('THE BACKUP',WX,1190,Y,72);
+}
+function crossSection(T,mode,lt){
+ bgDiagram(T);
+ // left cabin, right outside; panes as vertical bars
+ const top=400,bot=1060;
+ x.fillStyle='rgba(255,170,90,.12)';x.fillRect(0,top,360,bot-top);
+ x.fillStyle='rgba(120,190,255,.08)';x.fillRect(700,top,W-700,bot-top);
+ label('CABIN',180,top-50,'#ffc58f',54);label('OUTSIDE',890,top-50,'#9fd3f5',54);
+ const bars=[[380,'INNER'],[520,'MIDDLE'],[660,'OUTER']];
+ bars.forEach(([bx,n],i)=>{
+  let col='#cfe6f7';
+  if(mode==='pressure'&&i===2)col=Y;
+  if(mode==='fail'&&i===1)col=Y;
+  if(mode==='flow'&&i===1)col=Y;
+  x.fillStyle=col;
+  if(i===1){x.fillRect(bx,top,26,bot-top-150);x.fillRect(bx,bot-120,26,120)}
+  else if(mode==='fail'&&i===2){
+   x.fillStyle='rgba(207,230,247,.35)';x.fillRect(bx,top,26,bot-top);
+   x.strokeStyle=RED;x.lineWidth=8;x.beginPath();
+   const c=ease(lt/.8);let yy=top;x.moveTo(bx+13,yy);
+   for(let s=0;s<12*c;s++){yy+=(bot-top)/12;x.lineTo(bx+13+(s%2?-22:22),yy)}x.stroke();
+  }else x.fillRect(bx,top,26,bot-top);
+ });
+ return {top,bot,bars};
+}
+function scenePressure(T,p,o,dur,lt){
+ const {top,bot}=crossSection(T,'pressure',lt);
+ // dense cabin air, sparse outside
+ x.fillStyle='#ffc58f';
+ dots.forEach(([a,b,c],i)=>{const px=20+((a*320+T*60*(c-.5))%320+320)%320,py=top+20+b*(bot-top-40);x.beginPath();x.arc(px,py,7,0,7);x.fill()});
+ x.fillStyle='#9fd3f5';
+ dots.slice(0,14).forEach(([a,b])=>{x.beginPath();x.arc(720+a*330,top+30+b*(bot-top-60),7,0,7);x.fill()});
+ // arrows pushing on outer pane
+ const push=(Math.sin(T*5)+1)/2;
+ x.strokeStyle=Y;x.fillStyle=Y;x.lineWidth=14;
+ for(let k=0;k<4;k++){
+  const yy=top+110+k*150,x2=640-10+push*6;
+  x.beginPath();x.moveTo(430,yy);x.lineTo(x2-30,yy);x.stroke();
+  x.beginPath();x.moveTo(x2,yy);x.lineTo(x2-40,yy-24);x.lineTo(x2-40,yy+24);x.fill();
+ }
+ label('35,000 FT',890,bot+70,'#9fd3f5',56);
+}
+function sceneFlow(T,p,o,dur,lt){
+ const {top,bot}=crossSection(T,'flow',lt);
+ // particles flowing through the gap in the middle pane
+ x.fillStyle='#fff';
+ for(let i=0;i<26;i++){
+  const ph=((T*.45+i/26)%1);
+  let px,py;
+  if(ph<.45){px=420+ (ph/.45)*80;py=top+60+((i*97)%500)*(1-ph/.45)+ (bot-70-top-60)*(ph/.45)*.0+ (bot-60-(top+60+((i*97)%500)))*(ph/.45)}
+  else if(ph<.6){px=500+((ph-.45)/.15)*60;py=bot-60}
+  else{px=560+((ph-.6)/.4)*80;py=bot-60-((ph-.6)/.4)*((i*53)%520)}
+  x.beginPath();x.arc(px,py,9,0,7);x.fill();
+ }
+ // pointer to hole
+ x.strokeStyle=Y;x.lineWidth=8;x.beginPath();x.moveTo(533,bot-60);x.lineTo(800,bot+60);x.stroke();
+ x.beginPath();x.arc(533,bot-60,42,0,7);x.stroke();
+ label('BREATHER HOLE',820,bot+100,Y,64,'center');
+}
+function sceneFail(T,p,o,dur,lt){
+ const {bot}=crossSection(T,'fail',lt);
+ label('IF THE OUTER PANE FAILS…',WX,bot+80,'#fff',58);
+ if(lt>1)label('THE MIDDLE ONE TAKES OVER',WX,bot+170,Y,60);
+}
+function sceneFog(T,p,o,dur,lt){
+ const f=Math.sin(Math.PI*Math.min(1,lt/dur));
+ drawWindow(T,f);
+
+}
+const DRAW={window:sceneWindow,panes:scenePanes,pressure:scenePressure,flow:sceneFlow,fail:sceneFail,fog:sceneFog};
+
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

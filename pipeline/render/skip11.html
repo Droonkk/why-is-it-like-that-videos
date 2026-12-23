@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["In September 1752, people in Britain went to bed on the second of September, and woke up on the fourteenth.","cal",{jump:true,q:true}],
+ ["Eleven days just vanished from the calendar. And it was completely on purpose.","cal",{gone:true}],
+ ["It all comes down to how long a year really is.","orbit",{}],
+ ["The old Julian calendar, from Roman times, said a year was exactly three hundred sixty-five and a quarter days.","orbit",{julian:true}],
+ ["But a real year is about eleven minutes shorter than that.","orbit",{diff:true}],
+ ["Eleven minutes doesn't sound like much. But over the centuries, it added up to whole days.","drift",{}],
+ ["By the 1500s, the calendar had drifted about ten days out of step with the seasons.","drift",{late:true}],
+ ["So in 1582, Pope Gregory the Thirteenth brought in a new calendar, and many Catholic countries skipped ten days to catch up.","gregory",{}],
+ ["But Britain and its colonies held out for about a hundred and seventy years.","refuse",{}],
+ ["By the time they finally switched in 1752, they had to skip eleven days.","cal",{jump:true}],
+ ["The same law also moved the start of the year, from March twenty-fifth to January first.","newyear",{}],
+ ["That's why George Washington was born on February eleventh, by the old calendar, but his birthday is celebrated on the twenty-second.","washington",{}],
+ ["And it's why Britain's tax year still starts in early April: a leftover from the old New Year, shifted by those missing days.","tax",{}],
+ ["So the next time a date seems a little random, remember the eleven days that never happened.","cal",{end:true}]
+];
+const KEYS=['1752','second','fourteenth','eleven','vanished','purpose','year','julian','quarter','minutes','centuries','ten','1582','gregory','seventy','january','washington','twenty-second','tax','never'];
+
+function calPage(cx,cy,w,h,month,days,opts={}){
+ x.fillStyle='#f3efe6';rr(cx-w/2,cy-h/2,w,h,20);x.fill();x.fillStyle=RED;rr(cx-w/2,cy-h/2,w,110,20);x.fill();x.fillRect(cx-w/2,cy-h/2+80,w,30);
+ x.fillStyle='#fff';x.font='64px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(month,cx,cy-h/2+58);
+ const cw=(w-40)/7,ch=(h-150)/5;
+ days.forEach((d,i)=>{const r=Math.floor(i/7),c=i%7;const dx=cx-w/2+20+c*cw+cw/2,dy=cy-h/2+140+r*ch+ch/2;
+  if(d===null)return;const gone=opts.gone&&d>2&&d<14;
+  x.fillStyle=gone?'rgba(0,0,0,.12)':(opts.hl&&opts.hl.includes(d)?Y:'transparent');if(!gone&&opts.hl&&opts.hl.includes(d)){rr(dx-cw/2+6,dy-ch/2+6,cw-12,ch-12,10);x.fill()}
+  x.fillStyle=gone?'#b9b3a6':'#1d1d1f';x.font='52px Anton';x.fillText(String(d),dx,dy);
+  if(gone&&opts.cross){x.strokeStyle=RED;x.lineWidth=6;x.beginPath();x.moveTo(dx-cw/2+14,dy-ch/2+14);x.lineTo(dx+cw/2-14,dy+ch/2-14);x.stroke()}})}
+// Sept 1752 (Britain): 1, 2, then 14..30. Sept 1 1752 was a Tuesday.
+const SEPT1752=[null,null,1,2,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30];
+const SEPTFULL=[null,null];for(let d=1;d<=30;d++)SEPTFULL.push(d);
+function sceneCal(T,p,o,dur,lt){
+ bgDiagram(T);
+ if(o.gone){calPage(CX,760,860,760,'SEPTEMBER 1752',SEPTFULL.slice(0,35),{gone:true,cross:lt>.5});label('11 DAYS: GONE',CX,250,RED,120)}
+ else{calPage(CX,760,860,620,'SEPTEMBER 1752',SEPT1752,{hl:[2,14]});
+  const a=Math.min(1,Math.max(0,(lt-.8)/.5));if(a>0){x.globalAlpha=a;x.strokeStyle=Y;x.lineWidth=8;x.beginPath();x.moveTo(500,620);x.quadraticCurveTo(560,520,640,610);x.stroke();x.globalAlpha=1}
+  if(o.q)label('2ND → 14TH',CX,250,Y,130);
+  else if(o.end){label('11 DAYS',CX,230,Y,120);label('THAT NEVER HAPPENED',CX,350,'#fff',80)}
+  else label('1752: SKIP 11 DAYS',CX,250,'#fff',100)}
+}
+function sceneOrbit(T,p,o,dur,lt){
+ bgDiagram(T);const cx=CX,cy=720;x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=4;x.beginPath();x.ellipse(cx,cy,360,260,0,0,7);x.stroke();
+ const g=x.createRadialGradient(cx,cy,10,cx,cy,110);g.addColorStop(0,'#fff6b0');g.addColorStop(1,'#ffb020');x.fillStyle=g;x.beginPath();x.arc(cx,cy,100,0,7);x.fill();
+ const a=T*.8;x.fillStyle='#3a8ad6';x.beginPath();x.arc(cx+Math.cos(a)*360,cy+Math.sin(a)*260,40,0,7);x.fill();x.fillStyle='#5f9e5a';x.beginPath();x.arc(cx+Math.cos(a)*360-10,cy+Math.sin(a)*260-8,16,0,7);x.fill();
+ if(o.julian){label('JULIAN CALENDAR',CX,240,'#fff',96);label('365.25 DAYS',CX,1130,Y,120)}
+ else if(o.diff){label('REAL YEAR',CX,240,'#fff',96);label('~11 MIN SHORTER',CX,1130,Y,110)}
+ else label('HOW LONG IS A YEAR?',CX,250,'#fff',96);
+}
+function sceneDrift(T,p,o,dur,lt){
+ bgDiagram(T);const k=o.late?1:Math.min(1,lt/dur);
+ x.fillStyle='#2d3b55';rr(120,560,840,120,60);x.fill();
+ const sx=200+k*260;x.fillStyle='#5f9e5a';x.beginPath();x.arc(780,620,46,0,7);x.fill();label('SEASONS',780,740,'#9fd09a',50);
+ x.fillStyle=RED;x.beginPath();x.arc(sx,620,46,0,7);x.fill();label('CALENDAR',sx,500,'#ffb3ab',50);
+ if(o.late){x.strokeStyle=Y;x.lineWidth=6;x.beginPath();x.moveTo(sx+60,820);x.lineTo(720,820);x.stroke();label('~10 DAYS OFF',CX,920,Y,110);label('BY THE 1500s',CX,250,'#fff',110)}
+ else{label('11 MIN × CENTURIES',CX,250,'#fff',100);label('= DAYS',CX,920,Y,140)}
+}
+function sceneGregory(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';x.beginPath();x.moveTo(CX-110,640);x.lineTo(CX,380);x.lineTo(CX+110,640);x.fill();x.fillStyle=Y;x.fillRect(CX-10,420,20,200);x.fillRect(CX-60,500,120,20);
+ x.fillStyle='#e0c4a0';x.beginPath();x.arc(CX,710,80,0,7);x.fill();x.fillStyle='#f3efe6';x.beginPath();x.moveTo(CX-200,1100);x.quadraticCurveTo(CX,700,CX+200,1100);x.fill();x.fillStyle=RED;x.fillRect(CX-20,820,40,280);
+ label('1582',CX,250,Y,140);label('POPE GREGORY XIII',CX,1160,'#fff',86);
+}
+function sceneRefuse(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#012169';rr(240,440,600,380,12);x.fill();
+ x.strokeStyle='#fff';x.lineWidth=60;x.beginPath();x.moveTo(240,440);x.lineTo(840,820);x.moveTo(840,440);x.lineTo(240,820);x.stroke();
+ x.strokeStyle='#c8102e';x.lineWidth=20;x.beginPath();x.moveTo(240,440);x.lineTo(840,820);x.moveTo(840,440);x.lineTo(240,820);x.stroke();
+ x.fillStyle='#fff';x.fillRect(240,580,600,100);x.fillRect(490,440,100,380);x.fillStyle='#c8102e';x.fillRect(240,600,600,60);x.fillRect(510,440,60,380);
+ const s=Math.min(1,Math.max(0,(lt-.6)/.4));if(s>0){x.save();x.translate(CX,980);x.rotate(-.08);x.scale(s,s);x.fillStyle=RED;rr(-260,-70,520,140,16);x.fill();x.fillStyle='#fff';x.font='96px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('NO THANKS',0,6);x.restore()}
+ label('BRITAIN WAITED',CX,250,'#fff',110);label('~170 YEARS',CX,370,Y,100);
+}
+function sceneNewyear(T,p,o,dur,lt){
+ bgDiagram(T);const k=Math.min(1,lt/1.5);
+ x.globalAlpha=1-k*.6;x.fillStyle='#f3efe6';rr(140,480,360,420,20);x.fill();x.fillStyle=RED;rr(140,480,360,90,20);x.fill();label('MARCH',320,525,'#fff',56);label('25',320,740,'#1d1d1f',180);x.globalAlpha=1;
+ if(k>.99){x.strokeStyle=RED;x.lineWidth=14;x.beginPath();x.moveTo(160,500);x.lineTo(480,880);x.stroke()}
+ x.fillStyle='#fff';x.font='120px Anton';x.textAlign='center';x.fillText('→',CX,720);
+ x.globalAlpha=k;x.fillStyle='#f3efe6';rr(580,480,360,420,20);x.fill();x.fillStyle=RED;rr(580,480,360,90,20);x.fill();label('JANUARY',760,525,'#fff',56);label('1',760,740,'#1d1d1f',180);x.globalAlpha=1;
+ label('NEW YEAR MOVED',CX,250,'#fff',110);
+}
+function sceneWashington(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e9e1cf';x.beginPath();x.arc(CX,560,150,0,7);x.fill();x.fillStyle='#f3f3f3';x.beginPath();x.arc(CX,500,160,Math.PI,0);x.fill();x.fillRect(CX-160,500,40,120);x.fillRect(CX+120,500,40,120);
+ x.fillStyle='#2d3b55';x.beginPath();x.moveTo(CX-230,900);x.quadraticCurveTo(CX,640,CX+230,900);x.fill();x.fillStyle='#fff';x.beginPath();x.moveTo(CX-40,720);x.lineTo(CX,800);x.lineTo(CX+40,720);x.fill();
+ label('BORN: FEB 11',330,1020,'#bbb',70);label('→',CX,1020,'#fff',80);label('FEB 22',760,1020,Y,90);
+ label('GEORGE WASHINGTON',CX,250,'#fff',96);
+}
+function sceneTax(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';rr(240,420,600,640,16);x.fill();x.fillStyle='#1d1d1f';x.font='70px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('TAX YEAR',CX,510);
+ x.fillStyle=RED;x.font='170px Anton';x.fillText('APRIL',CX,700);x.fillStyle='#1d1d1f';x.font='90px Anton';x.fillText('STARTS HERE',CX,900);
+ label("BRITAIN'S TAX YEAR",CX,250,'#fff',100);label('A CALENDAR LEFTOVER',CX,1170,Y,80);
+}
+const DRAW={cal:sceneCal,orbit:sceneOrbit,drift:sceneDrift,gregory:sceneGregory,refuse:sceneRefuse,newyear:sceneNewyear,washington:sceneWashington,tax:sceneTax};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Archaeologists have found pots of honey in ancient Egyptian tombs, thousands of years old. And it still hadn't gone bad.","tomb",{q:true}],
+ ["Almost every food eventually spoils. So what makes honey so different?","jar",{q2:true}],
+ ["Food goes bad mostly because of bacteria and mold. And they need water to survive.","microbe",{}],
+ ["Honey has very little water in it. Usually less than a fifth.","jar",{water:true}],
+ ["And it's packed with sugar. So much that it actually pulls water out of any microbe that lands in it.","microbe",{dry:true}],
+ ["The bacteria basically dry out and die.","microbe",{dead:true}],
+ ["Honey is also quite acidic, about as acidic as orange juice, which makes life even harder for germs.","acid",{}],
+ ["And bees add a special enzyme while they make it.","bee",{}],
+ ["When a little water gets in, that enzyme slowly makes hydrogen peroxide, the same stuff used to clean cuts.","bee",{peroxide:true}],
+ ["Bees also fan the honey with their wings to dry it out, then seal it in wax.","comb",{}],
+ ["The one thing that can ruin it is extra water. Leave the lid off, and it can start to ferment.","jar",{open:true}],
+ ["And if your honey turns hard and cloudy, that's just crystals. Warm it gently, and it turns runny again.","jar",{crystal:true}],
+ ["So keep the lid on, and your honey could outlast you.","jar",{end:true}]
+];
+const KEYS=['egyptian','tombs','bad','spoils','different','bacteria','mold','water','fifth','sugar','die','acidic','orange','enzyme','peroxide','wings','wax','ferment','crystals','runny','outlast'];
+
+const HON='#f0a21f',HON2='#d9820f';
+function jar(cx,cy,s,o={}){x.save();x.translate(cx,cy);x.scale(s,s);
+ x.fillStyle='rgba(255,255,255,.18)';rr(-200,-260,400,520,60);x.fill();
+ x.fillStyle=o.crystal?'#e8c87a':HON;rr(-180,-180,360,420,50);x.fill();
+ if(o.crystal){x.fillStyle='rgba(255,255,255,.35)';for(let i=0;i<60;i++){x.fillRect(-160+(i*67)%320,-160+(i*41)%380,10,10)}}
+ x.fillStyle='rgba(255,255,255,.25)';rr(-150,-150,40,300,20);x.fill();
+ if(!o.open){x.fillStyle='#c9a27a';rr(-210,-300,420,70,16);x.fill()}
+ x.fillStyle='#f3efe6';rr(-130,-40,260,130,14);x.fill();x.fillStyle='#5a3a1a';x.font='70px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('HONEY',0,28);
+ x.restore()}
+function sceneJar(T,p,o,dur,lt){
+ bgDiagram(T);jar(CX,740,1,o);
+ if(o.q2){label('WHY NOT HONEY?',CX,250,'#fff',110)}
+ if(o.water){label('LESS THAN',CX,230,'#fff',90);label('~1/5 WATER',CX,350,Y,120)}
+ if(o.open){for(let i=0;i<8;i++){const a=(T+i*.3)%1;x.fillStyle=`rgba(111,182,230,${1-a})`;x.beginPath();x.arc(CX-120+i*35,380+a*120,12,0,7);x.fill()}label('EXTRA WATER',CX,230,RED,110);label('= TROUBLE',CX,1140,'#fff',90)}
+ if(o.crystal){label('CRYSTALS',CX,230,Y,120);label('WARM = RUNNY AGAIN',CX,1140,'#fff',80)}
+ if(o.end){label('LID ON',CX,230,Y,120);label('LASTS (ALMOST) FOREVER',CX,1140,'#fff',76)}
+}
+function sceneTomb(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,1300);g.addColorStop(0,'#3a2a1a');g.addColorStop(1,'#1a120a');x.fillStyle=g;x.fillRect(0,0,W,1920);
+ x.fillStyle='#c9a46a';for(let i=0;i<6;i++){x.fillRect(80+i*160,380,100,30)}
+ x.fillStyle='#8a6a3a';for(let i=0;i<10;i++){x.fillRect(60+(i%5)*200,460+Math.floor(i/5)*60,140,8)}
+ x.fillStyle='#b5803f';x.beginPath();x.ellipse(CX,880,180,220,0,0,7);x.fill();x.fillStyle='#8a5a2a';x.fillRect(CX-90,620,180,60);x.fillStyle=HON;x.beginPath();x.ellipse(CX,660,80,24,0,0,7);x.fill();
+ const r=.5+.5*Math.sin(T*2);x.fillStyle=`rgba(255,210,120,${.12+.08*r})`;x.beginPath();x.arc(CX,700,420,0,7);x.fill();
+ label('3,000+ YEARS OLD',CX,240,Y,110);label('STILL GOOD?',CX,1180,'#fff',100);
+}
+function microbe(cx,cy,r,shr,dead){x.save();x.translate(cx,cy);x.fillStyle=dead?'#7a7a6a':'#5fbf6a';x.beginPath();for(let k=0;k<12;k++){const a=k/12*6.283,rr2=r*(1-shr)*(1+.12*Math.sin(k*3));x.lineTo(Math.cos(a)*rr2,Math.sin(a)*rr2)}x.closePath();x.fill();
+ if(!dead){x.fillStyle='#fff';x.beginPath();x.arc(-r*.3*(1-shr),-r*.2,r*.15,0,7);x.arc(r*.3*(1-shr),-r*.2,r*.15,0,7);x.fill()}else{x.strokeStyle='#222';x.lineWidth=6;for(const sx of[-1,1]){x.beginPath();x.moveTo(sx*r*.3-12,-r*.2-12);x.lineTo(sx*r*.3+12,-r*.2+12);x.moveTo(sx*r*.3+12,-r*.2-12);x.lineTo(sx*r*.3-12,-r*.2+12);x.stroke()}}x.restore()}
+function sceneMicrobe(T,p,o,dur,lt){
+ if(o.dry||o.dead){x.fillStyle=HON2;x.fillRect(0,0,W,1920);x.fillStyle=HON;x.fillRect(0,300,W,900)}else bgDiagram(T);
+ const shr=o.dry?Math.min(.45,lt/dur*.6):o.dead?.45:0;
+ microbe(CX,720,200,shr,o.dead);
+ if(o.dry)for(let i=0;i<10;i++){const a=i/10*6.283,d=150+((T*80+i*20)%160);x.fillStyle='#6fb6e6';x.beginPath();x.arc(CX+Math.cos(a)*d,720+Math.sin(a)*d,12,0,7);x.fill()}
+ if(o.dry){label('SUGAR PULLS',CX,240,'#fff',100);label('THE WATER OUT',CX,1150,Y,96)}
+ else if(o.dead)label('DRIED OUT',CX,250,'#fff',120);
+ else{label('GERMS NEED WATER',CX,250,'#fff',100);label('BACTERIA + MOLD',CX,1100,Y,90)}
+}
+function sceneAcid(T,p,o,dur,lt){
+ bgDiagram(T);const C=['#e63b2e','#f0702a','#f0a21f','#e0d02a','#7fbf3a','#3a9a4a','#3a6ea5'];
+ C.forEach((c,i)=>{x.fillStyle=c;x.fillRect(120+i*120,700,120,90)});
+ x.fillStyle='#fff';x.beginPath();x.moveTo(330,680);x.lineTo(310,640);x.lineTo(350,640);x.fill();
+ label('HONEY',330,590,HON,60);label('≈ ORANGE JUICE',CX,920,'#fff',80);label('ACIDIC',300,1020,'#ffb3ab',60);label('NEUTRAL',CX+120,1020,'#9fd09a',60);
+ label('QUITE ACIDIC',CX,250,Y,120);
+}
+function bee(cx,cy,s,T){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.ellipse(-20,-70,50,30,-.5+.2*Math.sin(T*30),0,7);x.ellipse(30,-70,50,30,.5-.2*Math.sin(T*30),0,7);x.fill();
+ x.fillStyle=Y;x.beginPath();x.ellipse(0,0,110,70,0,0,7);x.fill();x.fillStyle='#1d1d1f';x.fillRect(-40,-68,26,136);x.fillRect(20,-66,26,132);x.beginPath();x.arc(110,0,40,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(125,-12,10,0,7);x.fill();x.restore()}
+function sceneBee(T,p,o,dur,lt){
+ bgDiagram(T);bee(CX+Math.sin(T*2)*30,620+Math.cos(T*3)*20,1.3,T);
+ if(o.peroxide){x.fillStyle='#e9eef2';rr(CX-120,880,240,240,20);x.fill();x.fillStyle='#3a6ea5';x.font='60px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('H₂O₂',CX,1000);
+  label('HYDROGEN PEROXIDE',CX,250,Y,100)}
+ else label('A BEE ENZYME',CX,250,Y,120);
+}
+function sceneComb(T,p,o,dur,lt){
+ bgDiagram(T);for(let r=0;r<6;r++)for(let c=0;c<6;c++){const hx=180+c*140+(r%2)*70,hy=430+r*120;x.fillStyle=(r*6+c)%3?'#e9c46a':HON;x.beginPath();for(let k=0;k<6;k++){const a=k*1.047+.52;x.lineTo(hx+Math.cos(a)*70,hy+Math.sin(a)*70)}x.closePath();x.fill();x.strokeStyle='#c9902a';x.lineWidth=6;x.stroke()}
+ bee(830,360,.6,T);label('FANNED DRY',CX,250,'#fff',110);label('SEALED IN WAX',CX,1180,Y,96);
+}
+const DRAW={jar:sceneJar,tomb:sceneTomb,microbe:sceneMicrobe,acid:sceneAcid,bee:sceneBee,comb:sceneComb};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

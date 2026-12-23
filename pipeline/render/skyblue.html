@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Why is the sky blue, if sunlight is white?","sky",{}],
+ ["Sunlight looks white, but it's really a mix of every color of the rainbow.","prism",{}],
+ ["When that light enters our atmosphere, it runs into countless tiny molecules of nitrogen and oxygen.","air",{}],
+ ["Those molecules scatter short wavelengths, like blue, far more strongly than long ones, like red.","waves",{}],
+ ["It's called Rayleigh scattering, after the British scientist Lord Rayleigh.","waves",{name:true}],
+ ["So blue light gets bounced all over the sky, and reaches your eyes from every direction.","air",{bounce:true}],
+ ["But wait. Violet light has an even shorter wavelength. So why isn't the sky purple?","sky",{violet:true}],
+ ["The sun gives off less violet than blue, some of it gets absorbed high up, and our eyes are far more sensitive to blue.","three",{}],
+ ["So what we see is a blue sky.","sky",{}],
+ ["At sunset, the light has to travel through much more air to reach you.","sunset",{}],
+ ["By then, most of the blue has been scattered away, leaving the reds and oranges.","sunset",{red:true}],
+ ["And on Mars, it's the opposite. Fine dust makes the daytime sky look butterscotch, and sunsets look blue.","mars",{}],
+ ["So the color of the sky is really just sunlight, bouncing off the air.","sky",{end:true}]
+];
+const KEYS=['blue','white','rainbow','nitrogen','oxygen','scatter','rayleigh','every','purple','violet','sensitive','sunset','reds','mars','butterscotch','bouncing'];
+
+const SPEC=['#e63b2e','#ff8a1f','#ffd21f','#3fbf5a','#2f86d1','#4b4fd1','#8a3fd1'];
+function sceneSky(T,p,o,dur,lt){
+ sky(0,0,W,1400,T);x.fillStyle='#4f7a3a';x.fillRect(0,1250,W,700);
+ if(o.violet){x.fillStyle='rgba(138,63,209,.35)';x.fillRect(0,0,W,1250);label('WHY NOT PURPLE?',CX,330,'#fff',110)}
+ else if(o.end)label('SUNLIGHT + AIR',CX,330,'#fff',110);
+ else label('WHY BLUE?',CX,330,'#fff',130);
+}
+function scenePrism(T,p,o,dur,lt){
+ x.fillStyle='#0b1119';x.fillRect(0,0,W,H);
+ x.strokeStyle='#fff';x.lineWidth=18;x.beginPath();x.moveTo(0,640);x.lineTo(470,700);x.stroke();
+ x.fillStyle='rgba(200,230,255,.25)';x.strokeStyle='#cfe6ff';x.lineWidth=6;x.beginPath();x.moveTo(540,480);x.lineTo(700,860);x.lineTo(380,860);x.closePath();x.fill();x.stroke();
+ const s=Math.min(1,lt/1);SPEC.forEach((c,i)=>{x.strokeStyle=c;x.lineWidth=16;x.beginPath();x.moveTo(600,720);x.lineTo(600+480*s,620+i*48*s+(1-s)*100);x.stroke()});
+ label('WHITE = ALL COLORS',CX,300,Y,100);
+}
+function molecules(T,n=26){for(let i=0;i<n;i++){const mx=(i*193+Math.sin(T+i)*20)%W,my=330+((i*311)%850)+Math.cos(T*1.3+i)*15;x.fillStyle=i%4?'#7fb3ff':RED;x.beginPath();x.arc(mx,my,18,0,7);x.fill();x.beginPath();x.arc(mx+26,my,18,0,7);x.fill()}}
+function sceneAir(T,p,o,dur,lt){
+ x.fillStyle='#0d1830';x.fillRect(0,0,W,H);molecules(T);
+ if(o.bounce){for(let i=0;i<10;i++){const a=i*.63+T*.4,sx=CX+Math.cos(a)*120,sy=760+Math.sin(a)*120;x.strokeStyle='#4aa3ff';x.lineWidth=8;x.beginPath();x.moveTo(sx,sy);x.lineTo(CX+Math.cos(a)*420,760+Math.sin(a)*420);x.stroke()}
+  x.fillStyle='#4aa3ff';x.beginPath();x.arc(CX,760,90,0,7);x.fill();label('BLUE EVERYWHERE',CX,250,'#7fc2ff',100)}
+ else{x.strokeStyle='#fff';x.lineWidth=14;x.beginPath();x.moveTo(0,280);x.lineTo(Math.min(W,lt*500),280+Math.min(W,lt*500)*.4);x.stroke();label('NITROGEN + OXYGEN',CX,1170,Y,86)}
+}
+function sceneWaves(T,p,o,dur,lt){
+ bgDiagram(T);
+ [[ '#2f86d1',520,48,'BLUE: SHORT WAVES'],[RED,860,130,'RED: LONG WAVES']].forEach(([c,y,wl,t])=>{x.strokeStyle=c;x.lineWidth=12;x.beginPath();for(let px=60;px<=1020;px+=4){const yy=y+Math.sin((px/wl)*Math.PI*2-T*4)*60;px===60?x.moveTo(px,yy):x.lineTo(px,yy)}x.stroke();label(t,CX,y-120,c===RED?'#ff8d82':'#7fc2ff',64)});
+ if(o.name)label('RAYLEIGH SCATTERING',CX,1170,Y,96);else label('BLUE SCATTERS MORE',CX,1170,Y,96);
+}
+function sceneThree(T,p,o,dur,lt){
+ bgDiagram(T);label('NOT PURPLE BECAUSE…',CX,260,Y,90);
+ ['SUN MAKES LESS VIOLET','SOME IS ABSORBED HIGH UP','OUR EYES LOVE BLUE'].forEach((t,i)=>{const s=Math.min(1,(lt-i*dur*.28)/.4);if(s<=0)return;x.globalAlpha=s;x.fillStyle='#1f2a3a';rr(90,420+i*230,900,180,24);x.fill();
+  x.fillStyle=Y;x.beginPath();x.arc(190,510+i*230,52,0,7);x.fill();x.fillStyle=INK;x.font='70px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(i+1,190,514+i*230);
+  x.fillStyle='#fff';x.font='58px Anton';x.textAlign='left';x.fillText(t,280,514+i*230);x.globalAlpha=1});
+}
+function sceneSunset(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,1250);g.addColorStop(0,'#2b2a5a');g.addColorStop(.6,'#e2603a');g.addColorStop(1,'#ffb347');x.fillStyle=g;x.fillRect(0,0,W,1250);
+ x.fillStyle='#ffd27a';x.beginPath();x.arc(CX,1180,130,0,7);x.fill();x.fillStyle='#2a2238';x.fillRect(0,1200,W,720);
+ x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=4;x.beginPath();x.arc(CX,2600,1500,Math.PI*1.15,Math.PI*1.85);x.stroke();
+ label(o.red?'BLUE SCATTERED AWAY':'MORE AIR TO CROSS',CX,330,'#fff',96);
+}
+function sceneMars(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,1250);g.addColorStop(0,'#c99a6a');g.addColorStop(1,'#e6c08f');x.fillStyle=g;x.fillRect(0,0,W/2,1250);
+ const g2=x.createLinearGradient(0,0,0,1250);g2.addColorStop(0,'#3b2a2a');g2.addColorStop(1,'#6aa6d6');x.fillStyle=g2;x.fillRect(W/2,0,W/2,1250);
+ x.fillStyle='#d8e9ff';x.beginPath();x.arc(W*.75,1150,50,0,7);x.fill();x.fillStyle='#fff3c4';x.beginPath();x.arc(W*.25,400,45,0,7);x.fill();
+ x.fillStyle='#8a4a2a';x.fillRect(0,1180,W,740);x.fillStyle=INK;x.fillRect(W/2-4,0,8,1180);
+ label('MARS DAY',W*.25,600,'#fff',80);label('MARS SUNSET',W*.75,600,'#fff',80);
+}
+const DRAW={sky:sceneSky,prism:scenePrism,air:sceneAir,waves:sceneWaves,three:sceneThree,sunset:sceneSunset,mars:sceneMars};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>
