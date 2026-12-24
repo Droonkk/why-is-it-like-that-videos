@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Christmas is on December twenty-fifth. But the Bible never actually says what day Jesus was born.","cal",{q:true}],
+ ["It doesn't give a month. It doesn't even give a season.","book",{}],
+ ["For the first few centuries, many Christians didn't celebrate his birthday at all.","book",{none:true}],
+ ["The oldest record of a December twenty-fifth Christmas comes from Rome, in the year 336.","rome",{}],
+ ["So why that date? Historians have two main ideas.","two",{}],
+ ["Idea one: it lands right around the winter solstice, the darkest time of the year.","solstice",{}],
+ ["Romans already held big winter festivals then, like Saturnalia, with feasts and gifts.","feast",{}],
+ ["A date that celebrated light arriving in the darkest days was a powerful fit.","solstice",{light:true}],
+ ["Idea two: some early Christians believed Jesus was conceived on March twenty-fifth.","cal",{march:true}],
+ ["Count forward nine months, and you land on December twenty-fifth.","cal",{count:true}],
+ ["Nobody knows for sure which idea is right. Maybe it was a bit of both.","two",{both:true}],
+ ["And many Orthodox Christians celebrate on January seventh, because they still follow the older Julian calendar.","cal",{jan:true}],
+ ["So Christmas is on the twenty-fifth because of an old guess, a dark winter, and a lot of tradition.","tree",{}]
+];
+const KEYS=['twenty-fifth','bible','never','month','season','centuries','rome','336','two','solstice','darkest','saturnalia','gifts','light','conceived','march','nine','both','january','julian','tradition'];
+window.PRON={"Saturnalia":"Sat-ur-nail-ya"};
+
+function calPage(cx,cy,mon,day,hl){x.fillStyle='#f3efe6';rr(cx-200,cy-230,400,460,24);x.fill();x.fillStyle=RED;rr(cx-200,cy-230,400,110,24);x.fill();x.fillRect(cx-200,cy-150,400,30);
+ x.fillStyle='#fff';x.font='70px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(mon,cx,cy-172);x.fillStyle=hl||'#1d1d1f';x.font='210px Anton';x.fillText(day,cx,cy+60)}
+function snow(T){for(let i=0;i<50;i++){const sx=(i*173+T*30)%W,sy=(i*97+T*90)%1200;x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.arc(sx,sy,4+(i%3)*2,0,7);x.fill()}}
+function sceneCal(T,p,o,dur,lt){
+ bgDiagram(T);snow(T);
+ if(o.march||o.count){calPage(300,720,'MARCH','25');const k=o.count?Math.min(1,lt/2):0;x.strokeStyle=Y;x.lineWidth=10;x.beginPath();x.moveTo(510,720);x.lineTo(510+60*k,720);x.stroke();
+  if(o.count){calPage(790,720,'DECEMBER','25',RED);label('+ 9 MONTHS',CX,1100,Y,100)}label(o.count?'= DECEMBER 25':'CONCEIVED: MARCH 25?',CX,250,o.count?Y:'#fff',96)}
+ else if(o.jan){calPage(300,720,'DECEMBER','25');calPage(790,720,'JANUARY','7',Y);label('ORTHODOX CHRISTMAS',CX,250,'#fff',96);label('OLD JULIAN CALENDAR',CX,1100,Y,80)}
+ else{calPage(CX,720,'DECEMBER','25',RED);label('THE REAL BIRTHDAY?',CX,250,'#fff',110)}
+}
+function sceneBook(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#6b3a2a';rr(160,440,760,580,20);x.fill();x.fillStyle='#f3efe6';rr(190,470,340,520,10);x.fill();rr(550,470,340,520,10);x.fill();
+ x.fillStyle='#c9c0ad';for(let i=0;i<9;i++){x.fillRect(220,520+i*50,280,12);x.fillRect(580,520+i*50,280,12)}
+ if(o.none){label('NO BIRTHDAY PARTY',CX,250,'#fff',100);label('FOR CENTURIES',CX,1150,Y,90)}
+ else{label('NO DATE GIVEN',CX,250,Y,120);label('NOT EVEN A SEASON',CX,1150,'#fff',86)}
+}
+function sceneRome(T,p,o,dur,lt){
+ sky(0,0,W,1100,T);x.fillStyle='#c9b48a';x.fillRect(0,1000,W,920);
+ x.fillStyle='#e9dfc6';x.fillRect(180,620,720,60);for(let i=0;i<7;i++)x.fillRect(200+i*110,680,50,320);x.beginPath();x.moveTo(160,620);x.lineTo(CX,470);x.lineTo(920,620);x.fill();
+ label('ROME, 336 AD',CX,250,Y,120);label('FIRST RECORDED DEC 25',CX,370,'#fff',80);
+}
+function sceneTwo(T,p,o,dur,lt){
+ bgDiagram(T);['THE SOLSTICE','9 MONTHS AFTER MARCH 25'].forEach((t,i)=>{const a=Math.min(1,(lt-i*.6)/.4);if(a<=0&&!o.both)return;x.globalAlpha=o.both?1:a;const y=520+i*300;x.fillStyle='#232c3b';rr(130,y,820,220,24);x.fill();
+  x.fillStyle=Y;x.beginPath();x.arc(240,y+110,60,0,7);x.fill();x.fillStyle='#1d1d1f';x.font='70px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),240,y+114);label(t,610,y+110,'#fff',i?54:76);x.globalAlpha=1});
+ label(o.both?'MAYBE BOTH':'TWO BIG IDEAS',CX,250,o.both?Y:'#fff',120);
+}
+function sceneSolstice(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,1100);g.addColorStop(0,'#0b1430');g.addColorStop(1,o.light?'#e08a3a':'#2a3a5a');x.fillStyle=g;x.fillRect(0,0,W,1920);
+ x.fillStyle='#e9eef2';x.fillRect(0,1000,W,920);snow(T);
+ const s=o.light?Math.min(1,lt/2):0;x.fillStyle='#ffd86b';x.beginPath();x.arc(CX,1000,80+60*s,Math.PI,0);x.fill();
+ for(let i=0;i<5;i++){x.fillStyle='#2a3a2a';x.beginPath();x.moveTo(120+i*210,1000);x.lineTo(170+i*210,820);x.lineTo(220+i*210,1000);x.fill()}
+ label(o.light?'LIGHT RETURNS':'WINTER SOLSTICE',CX,250,Y,110);label(o.light?'IN THE DARKEST DAYS':'THE DARKEST TIME OF YEAR',CX,370,'#fff',76);
+}
+function sceneFeast(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#7a5636';rr(140,760,800,60,10);x.fill();
+ x.fillStyle='#c9a46a';x.beginPath();x.ellipse(330,720,120,50,0,0,7);x.fill();x.fillStyle='#8a3a2a';x.beginPath();x.ellipse(330,700,90,40,0,0,7);x.fill();
+ for(let i=0;i<3;i++){x.fillStyle=['#e63b2e','#3d8a4a','#3a6ea5'][i];rr(560+i*120,640,100,120,10);x.fill();x.fillStyle=Y;x.fillRect(600+i*120,640,20,120)}
+ label('SATURNALIA',CX,250,Y,130);label('FEASTS + GIFTS',CX,1000,'#fff',96);
+}
+function sceneTree(T,p,o,dur,lt){
+ bgDiagram(T);snow(T);x.fillStyle='#2f7a3a';for(let i=0;i<4;i++){x.beginPath();x.moveTo(CX-260+i*40,1060-i*170);x.lineTo(CX,820-i*170);x.lineTo(CX+260-i*40,1060-i*170);x.fill()}
+ x.fillStyle='#6b3a2a';x.fillRect(CX-40,1060,80,80);x.fillStyle=Y;x.beginPath();for(let k=0;k<10;k++){const r=k%2?24:56,a=-1.57+k*.628;x.lineTo(CX+Math.cos(a)*r,330+Math.sin(a)*r)}x.fill();
+ const C=['#e63b2e','#3a6ea5','#ffd21f','#fff'];for(let i=0;i<14;i++){const a=.5+.5*Math.sin(T*4+i);x.fillStyle=C[i%4];x.globalAlpha=.5+.5*a;x.beginPath();x.arc(CX-200+(i*61)%400,520+(i*97)%480,14,0,7);x.fill()}x.globalAlpha=1;
+ label('TRADITION',CX,250,'#fff',110);
+}
+const DRAW={cal:sceneCal,book:sceneBook,rome:sceneRome,two:sceneTwo,solstice:sceneSolstice,feast:sceneFeast,tree:sceneTree};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

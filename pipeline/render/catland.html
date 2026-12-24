@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Drop a cat upside down, and somehow it twists in midair and lands on its feet. Here's how it pulls that off.","cat",{q:true}],
+ ["It's called the righting reflex, and kittens start developing it when they're just a few weeks old.","kitten",{}],
+ ["First, the cat uses its inner ear to figure out which way is up, and its eyes help too.","ear",{}],
+ ["Then it does something clever. It bends in the middle, so its front and back halves can turn separately.","twist",{stage:1}],
+ ["It tucks its front legs in and spins the front half around, while the back legs stick out and barely move.","twist",{stage:2}],
+ ["Then it switches: the back legs tuck in, and the back half spins to catch up.","twist",{stage:3}],
+ ["Cats have a super flexible spine, and their collarbones are tiny and loosely attached, which helps them twist.","spine",{}],
+ ["All of this can happen in a fraction of a second.","cat",{fast:true}],
+ ["Then the cat stretches out its legs, arches its back, and lands softly to spread out the impact.","cat",{land:true}],
+ ["Scientists have been studying this for over a century, using some of the earliest high-speed cameras.","camera",{}],
+ ["But landing on its feet doesn't mean a cat can't get hurt. Falls can still be very dangerous.","warn",{}],
+ ["That's why vets recommend screens on high windows and balconies.","warn",{window:true}],
+ ["So cats don't just get lucky. They're running a perfect physics trick, every single time.","cat",{end:true}]
+];
+const KEYS=['upside','twists','feet','righting','kittens','weeks','ear','up','eyes','bends','separately','front','back','spine','collarbones','fraction','softly','century','cameras','hurt','dangerous','screens','physics'];
+
+function catBody(cx,cy,s,rotF,rotB,tuckF,tuckB,col='#e8913a'){x.save();x.translate(cx,cy);x.scale(s,s);
+ // back half
+ x.save();x.rotate(rotB);x.fillStyle=col;x.beginPath();x.ellipse(-70,0,90,60,0,0,7);x.fill();
+ x.strokeStyle=col;x.lineWidth=22;x.lineCap='round';const lb=tuckB?50:100;x.beginPath();x.moveTo(-100,30);x.lineTo(-110,30+lb);x.moveTo(-40,30);x.lineTo(-40,30+lb);x.stroke();
+ x.lineWidth=18;x.beginPath();x.moveTo(-150,0);x.quadraticCurveTo(-240,-40,-230,-140);x.stroke();x.restore();
+ // front half
+ x.save();x.rotate(rotF);x.fillStyle=col;x.beginPath();x.ellipse(60,0,90,58,0,0,7);x.fill();
+ x.strokeStyle=col;x.lineWidth=22;x.lineCap='round';const lf=tuckF?50:100;x.beginPath();x.moveTo(40,30);x.lineTo(40,30+lf);x.moveTo(100,30);x.lineTo(100,30+lf);x.stroke();
+ x.beginPath();x.arc(160,-40,58,0,7);x.fill();x.beginPath();x.moveTo(120,-80);x.lineTo(130,-140);x.lineTo(160,-95);x.fill();x.beginPath();x.moveTo(180,-95);x.lineTo(205,-140);x.lineTo(210,-80);x.fill();
+ x.fillStyle='#1d1d1f';x.beginPath();x.arc(148,-50,7,0,7);x.arc(182,-50,7,0,7);x.fill();x.restore();
+ x.lineCap='butt';x.restore()}
+function room(T){sky(0,0,W,1150,T);x.fillStyle='#8a6a4a';x.fillRect(0,1100,W,820)}
+function sceneCat(T,p,o,dur,lt){
+ room(T);
+ if(o.q){const k=(lt%2.4)/2.4;const r=Math.PI*(1-Math.min(1,k*1.6));catBody(CX,400+k*560,1,r,r,false,false)}
+ else if(o.fast){const r=Math.PI*(1-((T*1.5)%1));catBody(CX,700,1,r,r*1.2,true,false);label('A FRACTION',CX,230,'#fff',110);label('OF A SECOND',CX,350,Y,110)}
+ else catBody(CX,980,1,0,0,false,false);
+ if(o.q)label('ALWAYS ON ITS FEET?',CX,250,'#fff',100);
+ if(o.land){label('LEGS OUT',CX,230,'#fff',110);label('SOFT LANDING',CX,350,Y,110)}
+ if(o.end){label('NOT LUCK',CX,230,'#fff',110);label('PHYSICS',CX,350,Y,130)}
+}
+function sceneKitten(T,p,o,dur,lt){room(T);catBody(CX,1000,.6,0,0,false,false,'#c9c9c9');label('RIGHTING REFLEX',CX,250,Y,110);label('STARTS IN KITTENS',CX,370,'#fff',86)}
+function sceneEar(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e8913a';x.beginPath();x.arc(CX,760,260,0,7);x.fill();
+ x.fillStyle='#f3d0a0';x.beginPath();x.arc(CX+60,700,90,0,7);x.fill();x.strokeStyle='#d64a3a';x.lineWidth=12;for(let i=0;i<3;i++){x.beginPath();x.arc(CX+60,700,30+i*20,i,i+4);x.stroke()}
+ x.fillStyle=Y;x.font='120px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('↑',CX-150,560);
+ label('INNER EAR',CX,250,Y,120);label('WHICH WAY IS UP?',CX,1150,'#fff',90);
+}
+function sceneTwist(T,p,o,dur,lt){
+ bgDiagram(T);const k=Math.min(1,lt/2);let rf=Math.PI,rb=Math.PI,tf=false,tb=false;
+ if(o.stage===2){rf=Math.PI*(1-k);tf=true}if(o.stage===3){rf=0;rb=Math.PI*(1-k);tb=true}
+ catBody(CX,760,1.1,rf,rb,tf,tb);
+ const T1=['BENDS IN THE MIDDLE','FRONT HALF SPINS','BACK HALF CATCHES UP'][o.stage-1];label(T1,CX,250,o.stage===1?'#fff':Y,96);
+ label('STEP '+o.stage,CX,1150,'#fff',90);
+}
+function sceneSpine(T,p,o,dur,lt){
+ bgDiagram(T);for(let i=0;i<14;i++){const a=Math.sin(T*2)*.08*i;x.save();x.translate(200+i*50,760+Math.sin(T*2+i*.4)*40);x.rotate(a);x.fillStyle='#f3efe6';rr(-20,-30,40,60,10);x.fill();x.restore()}
+ label('SUPER FLEXIBLE SPINE',CX,250,'#fff',96);label('TINY, LOOSE COLLARBONES',CX,1100,Y,80);
+}
+function sceneCamera(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#3a3a3a';rr(200,520,520,340,30);x.fill();x.fillStyle='#1d1d1f';x.beginPath();x.arc(460,690,120,0,7);x.fill();x.fillStyle='#5a7a9a';x.beginPath();x.arc(460,690,70,0,7);x.fill();
+ x.fillStyle='#3a3a3a';x.beginPath();x.arc(320,470,70,0,7);x.arc(560,470,70,0,7);x.fill();
+ for(let i=0;i<4;i++){x.fillStyle='#f3efe6';x.fillRect(760,420+i*150,180,130);catBody(850,490+i*150,.22,Math.PI*(1-i/3),Math.PI*(1-i/3),true,false)}
+ label('100+ YEARS OF STUDY',CX,250,'#fff',100);label('EARLY HIGH-SPEED CAMERAS',CX,1100,Y,70);
+}
+function sceneWarn(T,p,o,dur,lt){
+ if(o.window){bgDiagram(T);x.fillStyle='#bfe3ff';x.fillRect(240,420,600,700);x.strokeStyle='#8a929c';x.lineWidth=4;for(let i=0;i<30;i++){x.beginPath();x.moveTo(240+i*20,420);x.lineTo(240+i*20,1120);x.stroke();x.beginPath();x.moveTo(240,420+i*24);x.lineTo(840,420+i*24);x.stroke()}
+  x.strokeStyle='#6b5a48';x.lineWidth=24;x.strokeRect(240,420,600,700);label('WINDOW SCREENS',CX,250,Y,110)}
+ else{bgDiagram(T);x.fillStyle=Y;x.beginPath();x.moveTo(CX,440);x.lineTo(CX+260,900);x.lineTo(CX-260,900);x.fill();x.fillStyle='#1d1d1f';x.font='300px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('!',CX,730);
+  label('FALLS ARE STILL',CX,250,'#fff',100);label('DANGEROUS',CX,1050,RED,120)}
+}
+const DRAW={cat:sceneCat,kitten:sceneKitten,ear:sceneEar,twist:sceneTwist,spine:sceneSpine,camera:sceneCamera,warn:sceneWarn};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

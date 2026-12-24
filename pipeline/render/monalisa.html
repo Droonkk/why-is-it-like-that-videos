@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["The Mona Lisa is the most famous painting in the world. But a big reason for that is a crime.","frame",{q:true}],
+ ["In the early 1900s, it was respected by art lovers, but it wasn't a household name.","frame",{meh:true}],
+ ["Then, in August 1911, it vanished from the Louvre in Paris.","wall",{}],
+ ["The thief was Vincenzo Peruggia, an Italian handyman who had worked at the museum.","thief",{}],
+ ["He hid inside overnight, took the painting off the wall, and walked out with it under a white work smock.","thief",{smock:true}],
+ ["Nobody even noticed it was gone until the next day.","wall",{empty:true}],
+ ["The theft became huge news around the world, and the painting's face was printed in newspapers everywhere.","news",{}],
+ ["Crowds actually lined up at the Louvre just to stare at the empty space where it used to hang.","wall",{crowd:true}],
+ ["Police even questioned the young artist Pablo Picasso, though he had nothing to do with it.","news",{picasso:true}],
+ ["For more than two years, the Mona Lisa was hidden in Peruggia's apartment in Paris.","room",{}],
+ ["Then in 1913, he tried to sell it to an art dealer in Florence, and was caught.","room",{caught:true}],
+ ["The painting went back to the Louvre, now more famous than ever.","frame",{back:true}],
+ ["So the world's most famous painting got its biggest boost from the day it disappeared.","frame",{end:true}]
+];
+const KEYS=['famous','crime','household','1911','vanished','louvre','peruggia','handyman','overnight','smock','noticed','news','newspapers','crowds','empty','picasso','two','apartment','1913','florence','caught','disappeared'];
+window.PRON={"Peruggia":"Peh-roo-jah","Vincenzo":"Vin-chen-zo","Louvre":"Loov"};
+
+function painting(cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,s);
+ x.fillStyle='#8a6a2a';rr(-230,-310,460,620,10);x.fill();x.fillStyle='#4a5a3a';x.fillRect(-200,-280,400,560);
+ const g=x.createLinearGradient(0,-280,0,280);g.addColorStop(0,'#7a8a6a');g.addColorStop(1,'#3a3a2a');x.fillStyle=g;x.fillRect(-200,-280,400,560);
+ x.fillStyle='#2a1e14';x.beginPath();x.ellipse(0,-60,120,170,0,0,7);x.fill();x.fillStyle='#d9b88a';x.beginPath();x.ellipse(0,-90,70,95,0,0,7);x.fill();
+ x.fillStyle='#2a2018';x.beginPath();x.moveTo(-170,280);x.quadraticCurveTo(-150,40,0,30);x.quadraticCurveTo(150,40,170,280);x.fill();
+ x.fillStyle='#d9b88a';x.beginPath();x.ellipse(-20,200,90,40,0,0,7);x.fill();
+ x.strokeStyle='#5a3a2a';x.lineWidth=4;x.beginPath();x.arc(0,-60,24,.3,2.8);x.stroke();x.fillStyle='#2a1e14';x.beginPath();x.arc(-24,-100,7,0,7);x.arc(24,-100,7,0,7);x.fill();
+ x.restore()}
+function wallBg(){x.fillStyle='#7a5a4a';x.fillRect(0,0,W,1920);x.fillStyle='#5a3e32';x.fillRect(0,1100,W,820)}
+function sceneFrame(T,p,o,dur,lt){
+ wallBg();painting(CX,720,1);
+ if(o.q){label('WORLD-FAMOUS',CX,230,'#fff',110);label('THANKS TO A CRIME?',CX,350,Y,90)}
+ if(o.meh){label('EARLY 1900s',CX,230,'#fff',100);label('FAMOUS? NOT REALLY',CX,350,Y,90)}
+ if(o.back){label('BACK AT THE LOUVRE',CX,230,'#fff',96);label('MORE FAMOUS THAN EVER',CX,350,Y,80)}
+ if(o.end){label('FAMOUS FROM',CX,230,'#fff',100);label('DISAPPEARING',CX,350,Y,120)}
+}
+function sceneWall(T,p,o,dur,lt){
+ wallBg();x.fillStyle='#2a1e14';for(const hx of[CX-6,CX+6]){x.fillRect(hx,380,4,40)}
+ x.strokeStyle='rgba(0,0,0,.25)';x.lineWidth=10;x.strokeRect(CX-230,410,460,620);
+ if(!o.empty&&!o.crowd){const k=Math.min(1,lt/2);x.globalAlpha=1-k;painting(CX,720,1);x.globalAlpha=1;label('AUGUST 1911',CX,230,Y,120);label('IT VANISHED',CX,350,'#fff',100)}
+ if(o.empty){label('GONE',CX,240,RED,140);label('NOTICED THE NEXT DAY',CX,1180,'#fff',80)}
+ if(o.crowd){for(let i=0;i<9;i++){const px=120+i*105;x.fillStyle=['#2d3b55','#5a3a2a','#3d6a4a'][i%3];x.beginPath();x.arc(px,960,40,0,7);x.fill();rr(px-50,1000,100,180,40);x.fill()}
+  label('CROWDS CAME',CX,230,'#fff',110);label('TO SEE AN EMPTY WALL',CX,350,Y,80)}
+}
+function sceneThief(T,p,o,dur,lt){
+ wallBg();x.fillStyle=o.smock?'#f3f3f3':'#3a3a4a';x.beginPath();x.moveTo(CX-180,1160);x.lineTo(CX-120,640);x.lineTo(CX+120,640);x.lineTo(CX+180,1160);x.fill();
+ x.fillStyle='#d9a87a';x.beginPath();x.arc(CX,560,85,0,7);x.fill();x.fillStyle='#2a1e14';x.beginPath();x.arc(CX,535,88,Math.PI,0);x.fill();x.fillRect(CX-70,580,140,20);
+ if(o.smock){x.save();x.translate(CX+20,880);x.rotate(.1);x.fillStyle='#8a6a2a';x.fillRect(-90,-120,180,240);x.restore();x.fillStyle='#f3f3f3';x.fillRect(CX-140,760,280,260);label('UNDER A WORK SMOCK',CX,250,Y,96)}
+ else{label('VINCENZO PERUGGIA',CX,230,Y,100);label('MUSEUM HANDYMAN',CX,350,'#fff',86)}
+}
+function sceneNews(T,p,o,dur,lt){
+ bgDiagram(T);for(let i=0;i<3;i++){x.save();x.translate(300+i*240,760+(i%2)*40);x.rotate(-.12+i*.12);x.fillStyle='#ece6d6';x.fillRect(-170,-230,340,460);x.fillStyle='#1d1d1f';x.font='52px Anton';x.textAlign='center';x.fillText(o.picasso?'PICASSO':'STOLEN!',0,-160);
+  x.fillStyle='#b8b0a0';for(let k=0;k<6;k++)x.fillRect(-140,90+k*22,280,10);x.restore();painting(300+i*240,700+(i%2)*40,.22)}
+ label(o.picasso?'PICASSO QUESTIONED':'WORLDWIDE NEWS',CX,250,o.picasso?'#fff':Y,100);
+}
+function sceneRoom(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#5a4a3a';x.fillRect(160,420,760,720);x.fillStyle='#7a5636';rr(260,860,560,180,12);x.fill();x.fillStyle='#3a2a1a';x.fillRect(260,950,560,10);
+ if(o.caught){painting(CX,700,.45);x.fillStyle='#2d3b55';x.beginPath();x.arc(820,640,50,0,7);x.fill();rr(770,690,100,240,40);x.fill();x.fillStyle=Y;x.fillRect(800,600,40,20);
+  label('1913: CAUGHT',CX,250,RED,120);label('IN FLORENCE',CX,1180,'#fff',90)}
+ else{label('2+ YEARS',CX,250,Y,130);label('HIDDEN IN HIS APARTMENT',CX,1180,'#fff',76)}
+}
+const DRAW={frame:sceneFrame,wall:sceneWall,thief:sceneThief,news:sceneNews,room:sceneRoom};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>
