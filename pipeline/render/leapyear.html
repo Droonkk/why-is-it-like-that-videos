@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Every four years, February gets an extra day. That's because a year isn't actually three hundred sixty-five days long.","cal",{q:true}],
+ ["It takes Earth about three hundred sixty-five and a quarter days to go around the Sun.","orbit",{}],
+ ["That extra quarter day doesn't sound like much. But it adds up.","orbit",{quarter:true}],
+ ["Without leap days, the calendar would slip by about a day every four years, and almost a month every century.","drift",{}],
+ ["Eventually, summer would land in what the calendar calls winter.","drift",{flip:true}],
+ ["Over two thousand years ago, Julius Caesar fixed this, with a new calendar that added a leap day every fourth year.","caesar",{}],
+ ["But that was a tiny bit too much. A year is actually about eleven minutes shorter than three sixty-five and a quarter.","clock",{}],
+ ["Over the centuries, those minutes added up to about ten whole days.","clock",{days:true}],
+ ["So in 1582, Pope Gregory the Thirteenth introduced a smarter rule.","rule",{n:0}],
+ ["Years that end in double zero are not leap years. Unless they can be divided by four hundred.","rule",{n:2}],
+ ["That's why 1900 had no February twenty-ninth, but the year 2000 did.","rule",{n:3}],
+ ["And why February? In the early Roman calendar, the year started in March, so February was the last month.","feb",{}],
+ ["So leap day is basically a tiny patch that keeps our calendar in sync with space.","cal",{end:true}]
+];
+const KEYS=['four','february','extra','quarter','sun','adds','slip','century','summer','winter','caesar','fourth','eleven','minutes','ten','1582','gregory','double','four hundred','1900','2000','march','last','patch','space'];
+
+function calPage(cx,cy,mon,day,hl,s=1){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle='#f3efe6';rr(-200,-230,400,460,24);x.fill();x.fillStyle=RED;rr(-200,-230,400,110,24);x.fill();x.fillRect(-200,-150,400,30);
+ x.fillStyle='#fff';x.font='70px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(mon,0,-172);x.fillStyle=hl||'#1d1d1f';x.font='210px Anton';x.fillText(day,0,60);x.restore()}
+function sceneCal(T,p,o,dur,lt){
+ bgDiagram(T);calPage(CX,740,'FEBRUARY','29',RED);
+ if(o.q){label('WHY LEAP YEARS?',CX,250,Y,120)}
+ if(o.end){label('A PATCH TO STAY',CX,230,'#fff',100);label('IN SYNC WITH SPACE',CX,350,Y,90)}
+}
+function sceneOrbit(T,p,o,dur,lt){
+ bgDiagram(T);const cx=CX,cy=740;x.fillStyle='#ffd86b';x.beginPath();x.arc(cx,cy,90,0,7);x.fill();
+ x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=4;x.beginPath();x.ellipse(cx,cy,380,300,0,0,7);x.stroke();
+ const a=T*.8;x.fillStyle='#3a8ad6';x.beginPath();x.arc(cx+Math.cos(a)*380,cy+Math.sin(a)*300,40,0,7);x.fill();
+ if(o.quarter){label('+ 1/4 DAY',CX,1150,Y,110);label('EVERY YEAR',CX,250,'#fff',110)}
+ else label('365.25 DAYS',CX,250,Y,130);
+}
+function sceneDrift(T,p,o,dur,lt){
+ bgDiagram(T);const k=o.flip?1:Math.min(1,lt/4);const ang=k*Math.PI*(o.flip?1:.15);
+ x.save();x.translate(CX,740);x.rotate(ang);const S=['WINTER','SPRING','SUMMER','AUTUMN'],C=['#6fb6e6','#7fbf3a','#f0a21f','#c9602a'];
+ S.forEach((s,i)=>{x.fillStyle=C[i];x.beginPath();x.moveTo(0,0);x.arc(0,0,300,i*1.5708-2.356,(i+1)*1.5708-2.356);x.fill();x.save();x.rotate(i*1.5708-1.5708);x.fillStyle='#1d1d1f';x.font='50px Anton';x.textAlign='center';x.fillText(s,0,-180);x.restore()});x.restore();
+ x.fillStyle='#fff';x.beginPath();x.moveTo(CX,400);x.lineTo(CX-30,350);x.lineTo(CX+30,350);x.fill();
+ if(o.flip){label('SUMMER IN "WINTER"',CX,250,RED,100)}else{label('THE CALENDAR SLIPS',CX,230,'#fff',100);label('~1 MONTH PER CENTURY',CX,1160,Y,80)}
+}
+function sceneCaesar(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e9dfc6';x.beginPath();x.arc(CX,680,200,0,7);x.fill();x.fillStyle='#d9cfb6';x.beginPath();x.moveTo(CX-60,600);x.lineTo(CX-80,700);x.lineTo(CX-40,700);x.fill();
+ x.fillStyle='#4a7a3a';for(let i=0;i<9;i++){const a=Math.PI*1.05+i*.13;x.beginPath();x.ellipse(CX+Math.cos(a)*200,680+Math.sin(a)*200,36,18,a+1.57,0,7);x.fill()}
+ x.fillStyle='#8a7a5a';x.fillRect(CX-200,880,400,30);
+ label('JULIUS CAESAR',CX,230,Y,110);label('LEAP DAY EVERY 4 YEARS',CX,1150,'#fff',76);
+}
+function sceneClock(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';x.beginPath();x.arc(CX,720,280,0,7);x.fill();x.strokeStyle='#1d1d1f';x.lineWidth=6;for(let i=0;i<12;i++){const a=i*.5236;x.beginPath();x.moveTo(CX+Math.cos(a)*240,720+Math.sin(a)*240);x.lineTo(CX+Math.cos(a)*270,720+Math.sin(a)*270);x.stroke()}
+ x.lineWidth=12;x.beginPath();x.moveTo(CX,720);x.lineTo(CX+Math.cos(T*2-1.57)*220,720+Math.sin(T*2-1.57)*220);x.stroke();
+ x.fillStyle=RED;x.beginPath();x.moveTo(CX,720);x.arc(CX,720,200,-1.57,-1.57+.4);x.fill();
+ if(o.days){label('= ~10 DAYS OFF',CX,250,RED,120);label('BY THE 1500s',CX,1150,'#fff',90)}else{label('~11 MINUTES',CX,230,Y,120);label('TOO MUCH PER YEAR',CX,350,'#fff',86)}
+}
+function sceneRule(T,p,o,dur,lt){
+ bgDiagram(T);const R=[['EVERY 4 YEARS','LEAP'],['ENDS IN 00','NOT LEAP'],['DIVISIBLE BY 400','LEAP']];
+ R.forEach(([a,b],i)=>{const on=o.n===0?i===0:i<o.n;x.globalAlpha=on?1:.3;const y=430+i*190;x.fillStyle='#232c3b';rr(120,y,840,160,20);x.fill();label(a,400,y+80,'#fff',60);label(b,800,y+80,i===1?RED:Y,60);x.globalAlpha=1});
+ if(o.n===3){label('1900 ✗',300,1080,RED,90);label('2000 ✓',780,1080,Y,90)}
+ label(o.n===0?'1582: POPE GREGORY XIII':'THE GREGORIAN RULE',CX,250,o.n===0?Y:'#fff',90);
+}
+function sceneFeb(T,p,o,dur,lt){
+ bgDiagram(T);const M=['MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC','JAN','FEB'];
+ M.forEach((m,i)=>{const cx=210+(i%4)*220,cy=470+Math.floor(i/4)*200;const last=i===11;x.fillStyle=last?RED:'#232c3b';rr(cx-90,cy-70,180,140,16);x.fill();label(m,cx,cy,last?'#fff':'#cfd6e0',60)});
+ label('YEAR STARTED IN MARCH',CX,230,'#fff',90);label('FEB WAS LAST',CX,1130,Y,100);
+}
+const DRAW={cal:sceneCal,orbit:sceneOrbit,drift:sceneDrift,caesar:sceneCaesar,clock:sceneClock,rule:sceneRule,feb:sceneFeb};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

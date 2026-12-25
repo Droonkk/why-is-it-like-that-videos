@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["In Britain, Canada, Australia and lots of other places, the day after Christmas is called Boxing Day. But it has nothing to do with boxing.","gloves",{q:true}],
+ ["Nobody is completely sure where the name comes from. But historians have two main ideas.","two",{}],
+ ["Idea one: in the past, rich households had servants who had to work on Christmas Day.","house",{}],
+ ["So on the day after, servants often got the day off, to visit their families.","house",{off:true}],
+ ["And their employers handed them a Christmas box, with money, gifts, or leftover food.","box",{gift:true}],
+ ["Workers like delivery boys and tradesmen also went around collecting Christmas boxes as tips.","box",{tips:true}],
+ ["In 1663, the famous diarist Samuel Pepys even wrote about giving out Christmas boxes.","diary",{}],
+ ["Idea two: churches kept alms boxes, where people dropped in money for the poor.","church",{}],
+ ["Around Christmas, those boxes were opened, and the money was shared out with people in need.","church",{open:true}],
+ ["December twenty-sixth is also Saint Stephen's Day, a saint linked with helping the poor.","stephen",{}],
+ ["The name Boxing Day itself first shows up in writing in the 1830s, and in 1871 it became an official bank holiday in Britain.","stamp",{}],
+ ["Today, it's better known for big sales, leftovers, and lots of sports.","sale",{}],
+ ["So Boxing Day is about opening boxes, not throwing punches.","box",{end:true}]
+];
+const KEYS=['boxing','nothing','sure','two','servants','christmas','off','families','box','money','gifts','tips','1663','pepys','alms','poor','opened','stephen','1830s','1871','sales','sports','punches'];
+window.PRON={"Pepys":"Peeps","alms":"ahms"};
+
+function giftBox(cx,cy,s,col=RED,open=0){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=col;x.fillRect(-150,-100,300,220);x.fillStyle=Y;x.fillRect(-20,-100,40,220);
+ x.save();x.translate(0,-100-open*60);x.rotate(-open*.4);x.fillStyle=col;x.fillRect(-170,-50,340,60);x.fillStyle=Y;x.fillRect(-20,-50,40,60);x.beginPath();x.ellipse(-40,-70,40,22,.4,0,7);x.ellipse(40,-70,40,22,-.4,0,7);x.fill();x.restore();x.restore()}
+function sceneGloves(T,p,o,dur,lt){
+ bgDiagram(T);for(const s of[-1,1]){x.save();x.translate(CX+s*190,720);x.rotate(s*.2+Math.sin(T*3)*.05);x.fillStyle=RED;x.beginPath();x.ellipse(0,0,130,160,0,0,7);x.fill();x.beginPath();x.ellipse(-s*110,20,50,80,s*.3,0,7);x.fill();x.fillStyle='#f3efe6';x.fillRect(-100,140,200,90);x.restore()}
+ x.strokeStyle=Y;x.lineWidth=22;x.beginPath();x.moveTo(CX-320,460);x.lineTo(CX+320,1000);x.moveTo(CX+320,460);x.lineTo(CX-320,1000);x.stroke();
+ label('BOXING DAY',CX,230,Y,120);label('NOT THIS BOXING',CX,350,'#fff',90);
+}
+function sceneTwo(T,p,o,dur,lt){
+ bgDiagram(T);['CHRISTMAS BOXES FOR WORKERS','CHURCH BOXES FOR THE POOR'].forEach((t,i)=>{const a=Math.min(1,(lt-i*.6)/.4);if(a<=0)return;x.globalAlpha=a;const y=520+i*300;x.fillStyle='#232c3b';rr(110,y,860,220,24);x.fill();
+  x.fillStyle=Y;x.beginPath();x.arc(220,y+110,60,0,7);x.fill();x.fillStyle='#1d1d1f';x.font='70px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),220,y+114);label(t,600,y+110,'#fff',50);x.globalAlpha=1});
+ label('TWO BIG IDEAS',CX,250,'#fff',120);
+}
+function sceneHouse(T,p,o,dur,lt){
+ sky(0,0,W,1100,T);x.fillStyle='#e9eef2';x.fillRect(0,1000,W,920);
+ x.fillStyle='#b5806a';x.fillRect(200,560,680,440);x.fillStyle='#6b3a2a';x.beginPath();x.moveTo(170,560);x.lineTo(CX,400);x.lineTo(910,560);x.fill();
+ x.fillStyle='#ffe9a0';for(let i=0;i<4;i++)for(let j=0;j<2;j++)x.fillRect(250+i*160,620+j*170,90,110);x.fillStyle='#3a2a1a';x.fillRect(CX-50,880,100,120);
+ if(o.off){const k=Math.min(1,lt/2);x.fillStyle='#2d3b55';x.beginPath();x.arc(CX+k*300,930,30,0,7);x.fill();rr(CX-30+k*300,960,60,100,20);x.fill();label('A DAY OFF',CX,230,Y,120);label('ON THE 26TH',CX,350,'#fff',90)}
+ else{label('SERVANTS WORKED',CX,230,'#fff',100);label('ON CHRISTMAS DAY',CX,350,Y,90)}
+}
+function sceneBox(T,p,o,dur,lt){
+ bgDiagram(T);const op=o.gift||o.end?Math.min(1,lt/1.5):0;giftBox(CX,760,1.3,RED,op);
+ if(op>.3)for(let i=0;i<6;i++){const a=(T*.6+i/6)%1;x.fillStyle=Y;x.font='60px Anton';x.textAlign='center';x.globalAlpha=1-a;x.fillText(['£','★','£','★','£','★'][i],CX-150+i*60,560-a*200);x.globalAlpha=1}
+ if(o.gift){label('A CHRISTMAS BOX',CX,230,Y,110);label('MONEY, GIFTS, FOOD',CX,1150,'#fff',80)}
+ if(o.tips){label('TIPS FOR WORKERS',CX,230,'#fff',110);label('DELIVERY BOYS + TRADESMEN',CX,1150,Y,66)}
+ if(o.end){label('OPENING BOXES',CX,230,Y,110);label('NOT THROWING PUNCHES',CX,350,'#fff',80)}
+}
+function sceneDiary(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#6b3a2a';rr(220,420,640,700,20);x.fill();x.fillStyle='#ece3c8';rr(250,450,580,640,10);x.fill();
+ x.fillStyle='#5a4a3a';x.font='60px Anton';x.textAlign='center';x.fillText('DIARY, 1663',CX,540);x.fillStyle='#b8ab8a';for(let i=0;i<8;i++)x.fillRect(300,600+i*55,480,10);
+ x.strokeStyle='#3a2a1a';x.lineWidth=8;x.beginPath();x.moveTo(760,900);x.lineTo(880,700);x.stroke();
+ label('SAMUEL PEPYS',CX,250,Y,120);
+}
+function church(){x.fillStyle='#bdb3a1';x.fillRect(300,560,480,500);x.beginPath();x.moveTo(280,560);x.lineTo(CX,420);x.lineTo(800,560);x.fill();x.fillRect(500,300,80,140);x.fillStyle=Y;x.fillRect(535,230,10,70);x.fillRect(515,250,50,10);x.fillStyle='#5a3a2a';x.beginPath();x.moveTo(480,1060);x.lineTo(480,860);x.arc(CX,860,60,Math.PI,0);x.lineTo(600,1060);x.fill()}
+function sceneChurch(T,p,o,dur,lt){
+ sky(0,0,W,1100,T);x.fillStyle='#e9eef2';x.fillRect(0,1050,W,870);church();
+ const op=o.open?Math.min(1,lt/1.5):0;x.fillStyle='#7a5636';rr(780,920,180,130,10);x.fill();x.save();x.translate(780,920);x.rotate(-op*.6);x.fillStyle='#5a3e26';x.fillRect(0,-24,180,24);x.restore();
+ if(op>.4)for(let i=0;i<5;i++){const a=(T*.5+i/5)%1;x.fillStyle=Y;x.beginPath();x.arc(870-a*500+i*20,900-a*60,16,0,7);x.fill()}
+ label(o.open?'SHARED WITH THE POOR':'CHURCH ALMS BOXES',CX,240,o.open?Y:'#fff',96);
+}
+function sceneStephen(T,p,o,dur,lt){
+ bgDiagram(T);const r=.5+.5*Math.sin(T*2);x.fillStyle=`rgba(255,210,31,${.15+.1*r})`;x.beginPath();x.arc(CX,700,300,0,7);x.fill();
+ x.fillStyle='#b52a2a';x.beginPath();x.moveTo(CX-200,1080);x.lineTo(CX-110,640);x.lineTo(CX+110,640);x.lineTo(CX+200,1080);x.fill();x.fillStyle='#f2c79a';x.beginPath();x.arc(CX,570,80,0,7);x.fill();
+ x.strokeStyle=Y;x.lineWidth=10;x.beginPath();x.ellipse(CX,480,90,24,0,0,7);x.stroke();
+ label("SAINT STEPHEN'S DAY",CX,240,Y,100);label('DECEMBER 26',CX,1160,'#fff',90);
+}
+function sceneStamp(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';rr(200,440,680,560,16);x.fill();x.fillStyle='#1d1d1f';x.font='66px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('"BOXING DAY"',CX,540);x.font='90px Anton';x.fillText('1830s',CX,680);x.font='50px Anton';x.fillText('FIRST IN WRITING',CX,770);
+ const s=Math.min(1,Math.max(0,(lt-1)/.3));if(s>0){x.save();x.translate(CX+150,900);x.rotate(-.15);x.scale(2-s,2-s);x.globalAlpha=s;x.strokeStyle=RED;x.lineWidth=10;x.beginPath();x.arc(0,0,90,0,7);x.stroke();x.fillStyle=RED;x.font='56px Anton';x.fillText('1871',0,4);x.restore();x.globalAlpha=1}
+ label('BANK HOLIDAY',CX,250,Y,120);
+}
+function sceneSale(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle=RED;rr(180,440,720,300,30);x.fill();x.fillStyle='#fff';x.font='190px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('SALE',CX,600);
+ x.fillStyle='#fff';x.beginPath();x.arc(360,950,90,0,7);x.fill();x.fillStyle='#1d1d1f';for(let k=0;k<5;k++){const a=k*1.256-1.57;x.beginPath();x.arc(360+Math.cos(a)*55,950+Math.sin(a)*55,22,0,7);x.fill()}
+ giftBox(720,960,.5,'#3d8a4a');label('SALES + SPORTS',CX,250,Y,120);
+}
+const DRAW={gloves:sceneGloves,two:sceneTwo,house:sceneHouse,box:sceneBox,diary:sceneDiary,church:sceneChurch,stephen:sceneStephen,stamp:sceneStamp,sale:sceneSale};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

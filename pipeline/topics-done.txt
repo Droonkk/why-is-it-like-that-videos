@@ -36,3 +36,7 @@
 37-why-santa-wears-red
 38-why-cats-land-on-their-feet
 39-why-the-mona-lisa-is-so-famous
+40-why-its-called-boxing-day
+41-why-the-tower-of-pisa-leans
+42-why-zebras-have-stripes
+43-why-we-have-leap-years

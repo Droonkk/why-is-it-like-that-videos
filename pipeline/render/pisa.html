@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["The Leaning Tower of Pisa wasn't designed to lean. It started tipping over while it was still being built.","tower",{q:true}],
+ ["Construction began in 1173, as a bell tower for the city's cathedral.","tower",{floors:1}],
+ ["But the ground underneath is soft. It's a mix of clay, sand and silt, and the foundation was only about three meters deep.","soil",{}],
+ ["By the time builders reached the third floor, the tower had already started to sink on one side.","tower",{floors:3,tilt:.5}],
+ ["Then the work stopped, for almost a hundred years, because Pisa kept getting pulled into wars.","tower",{floors:3,tilt:.5,war:true}],
+ ["That long break may have saved it. It gave the soil time to settle and get firmer.","soil",{settle:true}],
+ ["When building started again, the builders tried a trick: they made the upper floors a bit taller on the leaning side.","tower",{floors:6,tilt:1.5,bend:true}],
+ ["So the tower isn't just leaning. It's actually slightly curved, like a banana.","tower",{floors:7,tilt:2,bend:true,banana:true}],
+ ["The bell chamber on top was finally finished in the 1370s, almost two hundred years after it started.","tower",{floors:8,tilt:2.5}],
+ ["And it kept leaning further, until by 1990 it was tilted about five and a half degrees.","tower",{floors:8,tilt:5.5,deg:true}],
+ ["Experts closed it to visitors, and slowly removed soil from under the high side, so the tower could sink back a little.","fix",{}],
+ ["It straightened by about forty-five centimeters, and engineers say it should now stay stable for at least two hundred years.","tower",{floors:8,tilt:4,stable:true}],
+ ["So the world's most famous mistake is now carefully kept leaning, just enough.","tower",{floors:8,tilt:4,end:true}]
+];
+const KEYS=['lean','tipping','1173','bell','soft','clay','three','third','sink','hundred','wars','saved','settle','taller','curved','banana','1370s','1990','five','soil','forty-five','stable','mistake'];
+
+function tower(cx,by,floors,tilt,bend,T){
+ const fh=78,w=180;x.save();x.translate(cx,by);
+ let ang=-tilt*Math.PI/180;for(let i=0;i<floors;i++){const extra=bend&&i>=3?(i-2)*.25*Math.PI/180:0;x.rotate(i===0?ang:extra);
+  x.fillStyle=i===7?'#e9dfc6':'#f3ede0';x.fillRect(-w/2,-fh,w,fh);x.fillStyle='#c9bfa6';for(let k=0;k<6;k++){x.beginPath();x.moveTo(-w/2+16+k*34,-12);x.lineTo(-w/2+16+k*34,-fh+24);x.arc(-w/2+29+k*34,-fh+24,13,Math.PI,0);x.lineTo(-w/2+42+k*34,-12);x.fill()}
+  x.fillStyle='#d9cfb6';x.fillRect(-w/2-8,-fh-8,w+16,10);x.translate(0,-fh)}
+ x.restore()}
+function ground(T){sky(0,0,W,1100,T);x.fillStyle='#7fae5a';x.fillRect(0,1080,W,840)}
+function sceneTower(T,p,o,dur,lt){
+ ground(T);tower(CX,1100,o.floors||8,o.tilt||4,o.bend,T);
+ if(o.deg){x.strokeStyle=Y;x.lineWidth=6;x.setLineDash([16,12]);x.beginPath();x.moveTo(CX,1100);x.lineTo(CX,380);x.stroke();x.setLineDash([])}
+ if(o.q){label('IT WAS NEVER',CX,230,'#fff',100);label('MEANT TO LEAN',CX,350,Y,110)}
+ if(o.floors===1)label('1173',CX,260,Y,150);
+ if(o.floors===3&&!o.war){label('FLOOR 3',CX,230,'#fff',110);label('ALREADY SINKING',CX,350,Y,100)}
+ if(o.war){label('~100-YEAR PAUSE',CX,230,Y,100);label('WARS',CX,350,RED,110)}
+ if(o.bend&&!o.banana){label('TALLER FLOORS',CX,230,'#fff',100);label('ON THE LOW SIDE',CX,350,Y,90)}
+ if(o.banana){label('IT CURVES',CX,230,Y,120);label('LIKE A BANANA',CX,350,'#fff',96)}
+ if(o.floors===8&&o.tilt===2.5){label('FINISHED 1370s',CX,230,Y,110);label('~200 YEARS LATER',CX,350,'#fff',90)}
+ if(o.deg){label('1990: ~5.5°',CX,250,RED,130)}
+ if(o.stable){label('45 CM STRAIGHTER',CX,230,Y,100);label('STABLE 200+ YEARS',CX,350,'#fff',90)}
+ if(o.end){label('A FAMOUS MISTAKE',CX,230,'#fff',100);label('KEPT ON PURPOSE',CX,350,Y,100)}
+}
+function sceneSoil(T,p,o,dur,lt){
+ sky(0,0,W,700,T);const L=[['#7fae5a',700,40],['#9a7a52',740,160],['#c9b07a',900,120],['#7a6a5a',1020,200]];L.forEach(([c,y,h])=>{x.fillStyle=c;x.fillRect(0,y,W,h)});
+ const sink=o.settle?0:Math.sin(T)*4;tower(CX,740+sink,3,o.settle?.5:1,false,T);x.fillStyle='rgba(255,255,255,.25)';x.fillRect(CX-120,740,240,60);
+ label('CLAY',150,830,'#fff',56);label('SAND',150,960,'#fff',56);label('SILT',150,1110,'#fff',56);
+ if(o.settle){label('SOIL SETTLES',CX,230,Y,110);label('AND GETS FIRMER',CX,350,'#fff',90)}else{label('SOFT GROUND',CX,230,'#fff',110);label('~3 M FOUNDATION',CX,350,Y,90)}
+}
+function sceneFix(T,p,o,dur,lt){
+ sky(0,0,W,720,T);x.fillStyle='#9a7a52';x.fillRect(0,720,W,600);
+ const k=Math.min(1,lt/4);tower(CX,740,4,5.5-1.5*k,false,T);
+ x.strokeStyle='#c9ced6';x.lineWidth=14;for(let i=0;i<4;i++){x.beginPath();x.moveTo(140+i*30,1200);x.lineTo(CX-40-i*10,840+i*30);x.stroke()}
+ for(let i=0;i<6;i++){const a=(T*.6+i/6)%1;x.fillStyle='#7a5a3a';x.beginPath();x.arc(CX-60-a*400,860+a*300,12,0,7);x.fill()}
+ label('SOIL REMOVED',CX,230,Y,110);label('FROM THE HIGH SIDE',CX,350,'#fff',90);
+}
+const DRAW={tower:sceneTower,soil:sceneSoil,fix:sceneFix};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>
