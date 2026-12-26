@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Most fruit is round. So why are bananas curved? It's because they grow toward the sky.","banana",{q:true}],
+ ["Bananas grow in big bunches that hang down from the plant, at the end of a long stalk.","plant",{}],
+ ["Each bunch is made of rows called hands, and each single banana is called a finger.","bunch",{}],
+ ["When the baby bananas first form, they point down toward the ground, pulled by gravity.","bunch",{down:true}],
+ ["But as they grow, they start turning upward, toward the sunlight.","bunch",{up:true}],
+ ["Scientists call this negative geotropism: growing away from gravity.","bunch",{up:true,term:true}],
+ ["Because each banana starts pointing down and ends up reaching up, it grows into that famous curve.","curve",{}],
+ ["Here's another surprise: the banana plant isn't really a tree.","plant",{tree:true}],
+ ["Its trunk is made of tightly wrapped leaves, which makes it one of the biggest herb plants in the world.","plant",{trunk:true}],
+ ["And to a botanist, a banana actually counts as a berry.","berry",{}],
+ ["Wild bananas are full of hard seeds. The ones in supermarkets have almost none.","seeds",{}],
+ ["Most of the bananas sold around the world are a single variety, called the Cavendish, grown from cuttings, so they're basically clones.","seeds",{clone:true}],
+ ["So the next time you peel one, remember: that curve is a banana reaching for the sun.","banana",{end:true}]
+];
+const KEYS=['curved','sky','bunches','hands','finger','down','gravity','upward','sunlight','negative','geotropism','curve','tree','leaves','herb','berry','seeds','cavendish','clones','sun'];
+window.PRON={"geotropism":"jee-oh-tro-pism"};
+
+function nana(cx,cy,s,rot,ripe=1){x.save();x.translate(cx,cy);x.rotate(rot);x.scale(s,s);
+ x.fillStyle=ripe?'#f5d33a':'#9cc24a';x.beginPath();x.moveTo(-160,-20);x.quadraticCurveTo(0,140,170,-40);x.quadraticCurveTo(180,-10,170,10);x.quadraticCurveTo(0,200,-170,10);x.closePath();x.fill();
+ x.strokeStyle='rgba(150,110,20,.5)';x.lineWidth=5;x.beginPath();x.moveTo(-160,0);x.quadraticCurveTo(0,165,170,-15);x.stroke();
+ x.fillStyle='#5a4a2a';x.fillRect(-190,-20,34,24);x.beginPath();x.arc(172,-15,10,0,7);x.fill();x.restore()}
+function jungle(T){sky(0,0,W,1100,T);x.fillStyle='#4a8a3a';x.fillRect(0,1050,W,870)}
+function sceneBanana(T,p,o,dur,lt){
+ bgDiagram(T);nana(CX,700,1.6,Math.sin(T)*.05);
+ if(o.q){label('WHY CURVED?',CX,250,Y,130)}
+ if(o.end){label('REACHING',CX,230,'#fff',110);label('FOR THE SUN',CX,350,Y,120)}
+}
+function sceneBunch(T,p,o,dur,lt){
+ jungle(T);x.fillStyle='#ffe27a';x.beginPath();x.arc(900,250,70,0,7);x.fill();
+ x.strokeStyle='#6a8a3a';x.lineWidth=30;x.beginPath();x.moveTo(CX,420);x.lineTo(CX,1000);x.stroke();
+ const k=o.up?Math.min(1,lt/2.5):0;
+ for(let r=0;r<4;r++)for(let i=-2;i<=2;i++){const by=520+r*130,bx=CX+i*58;const a0=Math.PI/2+i*.1,a1=-Math.PI/2+i*.1;const ang=o.down||(!o.up)?a0:a0+(a1-a0)*k;
+  x.save();x.translate(bx,by);x.rotate(ang);x.fillStyle=o.down?'#9cc24a':'#c9d44a';rr(-16,-4,110,32,16);x.fill();x.restore()}
+ if(o.down){label('START POINTING DOWN',CX,250,'#fff',96);x.fillStyle=Y;x.font='120px Anton';x.textAlign='center';x.fillText('↓',170,800)}
+ else if(o.term){label('NEGATIVE GEOTROPISM',CX,230,Y,90);label('GROWING AWAY FROM GRAVITY',CX,350,'#fff',66)}
+ else if(o.up){label('THEN TURN UP',CX,230,Y,110);label('TOWARD THE LIGHT',CX,350,'#fff',90)}
+ else{label('HANDS + FINGERS',CX,250,Y,110)}
+}
+function sceneCurve(T,p,o,dur,lt){
+ bgDiagram(T);const k=Math.min(1,lt/3);
+ for(let i=0;i<=5;i++){const kk=i/5;if(kk>k+.01)break;x.globalAlpha=.25+.75*(kk===Math.floor(k*5)/5?1:.4);const a=Math.PI/2-kk*Math.PI*.55;x.save();x.translate(200+kk*680,600+Math.sin(kk*Math.PI)*-60);x.rotate(a-Math.PI/2);x.fillStyle='#f5d33a';rr(-30,-8,60+kk*90,46,22);x.fill();x.restore()}x.globalAlpha=1;
+ label('DOWN → UP',CX,250,Y,120);label('= THE CURVE',CX,1150,'#fff',100);
+}
+function scenePlant(T,p,o,dur,lt){
+ jungle(T);const tx=CX-40;
+ x.fillStyle=o.trunk?'#9ab85a':'#7a9a4a';x.fillRect(tx-60,520,120,540);
+ if(o.trunk){x.strokeStyle='#5a7a3a';x.lineWidth=6;for(let i=0;i<6;i++){x.beginPath();x.moveTo(tx-60+i*24,520);x.lineTo(tx-60+i*24,1060);x.stroke()}}
+ x.fillStyle='#3d8a3a';for(let i=0;i<6;i++){const a=-2.6+i*.45;x.save();x.translate(tx,520);x.rotate(a);x.beginPath();x.ellipse(220,0,240,60,0,0,7);x.fill();x.restore()}
+ x.strokeStyle='#6a8a3a';x.lineWidth=16;x.beginPath();x.moveTo(tx+40,560);x.quadraticCurveTo(tx+200,620,tx+220,760);x.stroke();
+ for(let i=0;i<6;i++){x.save();x.translate(tx+190+(i%3)*24,760+Math.floor(i/3)*50);x.rotate(-1.2);x.fillStyle='#c9d44a';rr(-10,-10,70,24,12);x.fill();x.restore()}
+ if(o.tree){label('NOT A TREE',CX,250,RED,130)}
+ else if(o.trunk){label('TRUNK = LEAVES',CX,230,Y,110);label('A GIANT HERB',CX,350,'#fff',100)}
+ else{label('BUNCHES HANG DOWN',CX,250,'#fff',100)}
+}
+function sceneBerry(T,p,o,dur,lt){
+ bgDiagram(T);nana(380,740,.9,.2);x.fillStyle='#d63a5a';for(let i=0;i<5;i++){x.beginPath();x.arc(740+(i%2)*60,640+i*50,44,0,7);x.fill()}
+ label('=',CX+40,740,'#fff',120);label('IT COUNTS AS A BERRY',CX,250,Y,96);
+}
+function sceneSeeds(T,p,o,dur,lt){
+ bgDiagram(T);
+ if(o.clone){for(let i=0;i<6;i++)nana(260+(i%3)*280,580+Math.floor(i/3)*300,.6,.1);label('CAVENDISH',CX,230,Y,120);label('CLONES FROM CUTTINGS',CX,1150,'#fff',80)}
+ else{x.fillStyle='#f3efd0';x.beginPath();x.ellipse(330,740,160,160,0,0,7);x.fill();x.fillStyle='#1d1d1f';for(let i=0;i<22;i++){const a=i*2.399,d=Math.sqrt(i/22)*120;x.beginPath();x.arc(330+Math.cos(a)*d,740+Math.sin(a)*d,13,0,7);x.fill()}
+  x.fillStyle='#f3efd0';x.beginPath();x.ellipse(760,740,160,160,0,0,7);x.fill();x.fillStyle='#6a5a3a';for(let i=0;i<10;i++){const a=i*.628;x.beginPath();x.arc(760+Math.cos(a)*50,740+Math.sin(a)*50,4,0,7);x.fill()}
+  label('WILD',330,980,'#fff',70);label('SUPERMARKET',760,980,Y,70);label('SEEDS?',CX,250,'#fff',120)}
+}
+const DRAW={banana:sceneBanana,bunch:sceneBunch,curve:sceneCurve,plant:scenePlant,berry:sceneBerry,seeds:sceneSeeds};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

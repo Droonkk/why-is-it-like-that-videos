@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["You take a big gulp of a slushie, and suddenly your forehead is screaming. But nothing cold ever touched your brain.","head",{q:true}],
+ ["Brain freeze has a real medical name: sphenopalatine ganglioneuralgia. Most people just call it an ice cream headache.","head",{name:true}],
+ ["It starts on the roof of your mouth, which has lots of blood vessels and nerves packed close together.","mouth",{}],
+ ["When something very cold hits it, those blood vessels quickly tighten up, to save heat.","mouth",{cold:true}],
+ ["Then, just as fast, they widen again, and blood rushes back in.","mouth",{rush:true}],
+ ["Scientists think that sudden change is what sets off the pain.","nerve",{}],
+ ["The signal travels along a big nerve in your face, called the trigeminal nerve.","nerve",{path:true}],
+ ["That nerve also covers your forehead. So your brain gets confused and feels the pain up there instead. That's called referred pain.","nerve",{refer:true}],
+ ["It usually kicks in within seconds, and fades away in less than a minute.","timer",{}],
+ ["Want to stop it fast? Press your tongue or your thumb flat against the roof of your mouth, to warm it up.","tips",{n:1}],
+ ["Or sip something warm, or just room temperature.","tips",{n:2}],
+ ["And best of all, slow down. Brain freeze mostly happens when you eat or drink cold stuff too fast.","tips",{n:3}],
+ ["So brain freeze isn't your brain freezing. It's your mouth sending a very dramatic warning.","head",{end:true}]
+];
+const KEYS=['slushie','forehead','screaming','brain','sphenopalatine','ganglioneuralgia','headache','roof','vessels','nerves','tighten','widen','rushes','pain','trigeminal','referred','seconds','minute','tongue','thumb','warm','slow','dramatic'];
+window.PRON={"sphenopalatine ganglioneuralgia":"sfee-no-pal-a-tine gang-lee-oh-nur-al-ja","trigeminal":"try-jem-in-al"};
+
+function headSide(cx,cy,s,T,pain){x.save();x.translate(cx,cy);x.scale(s,s);
+ x.fillStyle='#f2c79a';x.beginPath();x.ellipse(0,-40,230,260,0,0,7);x.fill();x.beginPath();x.moveTo(170,-20);x.quadraticCurveTo(260,40,200,110);x.lineTo(150,140);x.fill();
+ x.fillStyle='#3a2a1a';x.beginPath();x.ellipse(-20,-200,240,140,0,Math.PI,0);x.fill();
+ x.fillStyle='#1d1d1f';x.beginPath();x.arc(120,-60,14,0,7);x.fill();
+ x.strokeStyle='#8a4a3a';x.lineWidth=10;x.beginPath();x.moveTo(140,130);x.lineTo(210,120);x.stroke();
+ if(pain){const r=.5+.5*Math.sin(T*10);x.fillStyle=`rgba(230,59,46,${.4+.4*r})`;x.beginPath();x.arc(150,-150,70+10*r,0,7);x.fill();x.strokeStyle=Y;x.lineWidth=8;for(let i=0;i<5;i++){const a=-2.4+i*.4;x.beginPath();x.moveTo(150+Math.cos(a)*100,-150+Math.sin(a)*100);x.lineTo(150+Math.cos(a)*150,-150+Math.sin(a)*150);x.stroke()}}
+ x.restore()}
+function cup(cx,cy){x.fillStyle='#e63b2e';x.beginPath();x.moveTo(cx-70,cy-120);x.lineTo(cx+70,cy-120);x.lineTo(cx+50,cy+120);x.lineTo(cx-50,cy+120);x.fill();x.fillStyle='#6fb6e6';x.beginPath();x.arc(cx,cy-120,70,Math.PI,0);x.fill();x.fillStyle='#fff';x.fillRect(cx+10,cy-260,14,160)}
+function sceneHead(T,p,o,dur,lt){
+ bgDiagram(T);headSide(CX-60,760,1.05,T,!o.end||true);cup(860,900);
+ if(o.q){label('BRAIN FREEZE',CX,230,Y,120);label('WHY DOES IT HURT?',CX,350,'#fff',90)}
+ if(o.name){label('SPHENOPALATINE',CX,220,'#fff',90);label('GANGLIONEURALGIA',CX,330,Y,90)}
+ if(o.end){label('NOT A FROZEN BRAIN',CX,230,'#fff',96);label('A DRAMATIC WARNING',CX,350,Y,90)}
+}
+function sceneMouth(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#d9877a';x.beginPath();x.moveTo(140,560);x.quadraticCurveTo(CX,360,940,560);x.lineTo(940,640);x.quadraticCurveTo(CX,470,140,640);x.fill();
+ x.fillStyle='#f3f3f3';for(let i=0;i<10;i++){x.fillRect(170+i*76,600-Math.sin(i/9*Math.PI)*60,56,70)}
+ x.fillStyle='#c9606a';x.beginPath();x.ellipse(CX,980,320,110,0,0,7);x.fill();
+ const sq=o.cold?Math.min(1,lt/1.2):o.rush?Math.max(0,1-lt/1):0;const w=14-sq*9;
+ for(let i=0;i<6;i++){x.strokeStyle=o.rush?'#ff3a3a':'#b52a3a';x.lineWidth=w;x.beginPath();x.moveTo(220+i*130,520-Math.sin(i/5*Math.PI)*100);x.quadraticCurveTo(250+i*130,470-Math.sin(i/5*Math.PI)*100,300+i*130,520-Math.sin(i/5*Math.PI)*100);x.stroke()}
+ if(o.cold){for(let i=0;i<8;i++){const a=(T*.7+i/8)%1;x.fillStyle='#bfe3ff';x.beginPath();x.arc(300+i*70,900-a*300,12,0,7);x.fill()}label('VESSELS TIGHTEN',CX,230,'#6fb6e6',110)}
+ else if(o.rush){label('THEN WIDEN FAST',CX,230,RED,110);label('BLOOD RUSHES IN',CX,1180,'#fff',80)}
+ else{label('ROOF OF YOUR MOUTH',CX,240,Y,100)}
+}
+function sceneNerve(T,p,o,dur,lt){
+ bgDiagram(T);headSide(CX-40,760,1.05,T,o.refer);
+ if(o.path||o.refer){const k=Math.min(1,lt/1.5);x.strokeStyle=Y;x.lineWidth=12;x.lineCap='round';x.beginPath();x.moveTo(CX+90,880);x.lineTo(CX+90-40*k,880-100*k);x.lineTo(CX+90-40*k+30*k,880-260*k);x.lineTo(CX+130,880-400*k);x.stroke();x.lineCap='butt'}
+ if(o.refer){label('REFERRED PAIN',CX,230,Y,110);label('FELT IN YOUR FOREHEAD',CX,350,'#fff',80)}
+ else if(o.path){label('TRIGEMINAL NERVE',CX,240,Y,110)}
+ else{label('A SUDDEN CHANGE',CX,230,'#fff',110);label('= PAIN SIGNAL',CX,350,Y,100)}
+}
+function sceneTimer(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';x.beginPath();x.arc(CX,760,260,0,7);x.fill();x.fillStyle='#1d1d1f';x.fillRect(CX-30,460,60,40);
+ const k=(lt%6)/6;x.fillStyle=RED;x.beginPath();x.moveTo(CX,760);x.arc(CX,760,230,-1.57,-1.57+k*6.283);x.fill();
+ label('STARTS IN SECONDS',CX,230,'#fff',96);label('GONE IN < 1 MINUTE',CX,1140,Y,86);
+}
+function sceneTips(T,p,o,dur,lt){
+ bgDiagram(T);const tips=[['TONGUE ON THE ROOF','#e88a8a'],['SIP SOMETHING WARM','#f0a21f'],['SLOW DOWN','#6fb6e6']];
+ tips.forEach(([t,c],i)=>{const on=i<o.n;x.globalAlpha=on?1:.25;const y=460+i*240;x.fillStyle='#232c3b';rr(150,y,780,190,24);x.fill();x.fillStyle=c;x.beginPath();x.arc(250,y+95,56,0,7);x.fill();
+  x.fillStyle='#1d1d1f';x.font='60px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(String(i+1),250,y+98);label(t,610,y+95,'#fff',66);x.globalAlpha=1});
+ label('STOP IT FAST',CX,250,Y,120);
+}
+const DRAW={head:sceneHead,mouth:sceneMouth,nerve:sceneNerve,timer:sceneTimer,tips:sceneTips};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

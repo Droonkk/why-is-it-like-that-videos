@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["You've probably heard that the Great Wall of China is the only human-made thing you can see from space. It's one of the most famous myths ever.","wall",{q:true}],
+ ["The wall is incredibly long. Counting all its sections and branches, it stretches more than twenty thousand kilometers.","wall",{long:true}],
+ ["But it's also very narrow. Most of it is only about five to nine meters wide.","wall",{narrow:true}],
+ ["Spotting it from orbit is like trying to see a human hair from more than two kilometers away.","hair",{}],
+ ["It's also built from stone and earth, so it's almost the same color as the land around it.","wall",{blend:true}],
+ ["And from the Moon? Forget it. The Moon is about three hundred eighty-four thousand kilometers away. Even whole continents look small from there.","moon",{}],
+ ["In 2003, China's first astronaut, Yang Liwei, said he looked for the wall from orbit, and couldn't see it.","orbit",{}],
+ ["Some astronauts have photographed parts of it, but usually with zoom lenses, or in perfect light.","orbit",{zoom:true}],
+ ["Meanwhile, plenty of other human-made things are much easier to spot from orbit, like big cities, airports, and huge greenhouses.","orbit",{cities:true}],
+ ["At night, glowing city lights are the most obvious sign of humans on the planet.","night",{}],
+ ["Funny thing is, the myth is older than space travel. It was printed in books and magazines decades before anyone reached orbit.","book",{}],
+ ["Nobody had ever been to space to check. People just repeated it.","book",{repeat:true}],
+ ["So the Great Wall is still amazing. It's just not a space landmark.","wall",{end:true}]
+];
+const KEYS=['great','wall','space','myths','long','twenty','narrow','five','nine','hair','two','color','moon','three','continents','2003','yang','liwei','zoom','cities','airports','lights','older','repeated','amazing'];
+window.PRON={"Yang Liwei":"Yahng Lee-way"};
+
+function hills(T){sky(0,0,W,1100,T);x.fillStyle='#6a9a4a';x.beginPath();x.moveTo(0,1100);x.lineTo(0,800);for(let i=0;i<=10;i++)x.lineTo(i*108,760+Math.sin(i*1.3)*120);x.lineTo(1080,1100);x.fill();x.fillStyle='#4a7a3a';x.fillRect(0,1080,W,840)}
+function greatWall(T,col){x.strokeStyle=col||'#c9b48a';x.lineWidth=34;x.lineJoin='round';x.beginPath();for(let i=0;i<=20;i++){const px=i*54,py=820+Math.sin(i*.8)*100;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();
+ x.fillStyle=col||'#b5a07a';for(let i=1;i<20;i+=4){const px=i*54,py=820+Math.sin(i*.8)*100;x.fillRect(px-30,py-80,60,70)}}
+function sceneWall(T,p,o,dur,lt){
+ hills(T);greatWall(T,o.blend?'#7a8a5a':null);
+ if(o.q){label('VISIBLE FROM SPACE?',CX,240,'#fff',100);label('A FAMOUS MYTH',CX,360,Y,96)}
+ if(o.long){label('20,000+ KM',CX,240,Y,130);label('INCLUDING ALL BRANCHES',CX,360,'#fff',76)}
+ if(o.narrow){x.strokeStyle=Y;x.lineWidth=6;x.beginPath();x.moveTo(470,700);x.lineTo(470,900);x.moveTo(610,700);x.lineTo(610,900);x.stroke();label('~5-9 M WIDE',CX,240,Y,130)}
+ if(o.blend){label('SAME COLOR',CX,230,'#fff',110);label('AS THE LAND',CX,350,Y,110)}
+ if(o.end){label('STILL AMAZING',CX,230,Y,110);label('JUST NOT FROM SPACE',CX,350,'#fff',86)}
+}
+function sceneHair(T,p,o,dur,lt){
+ bgDiagram(T);x.strokeStyle='#3a2a1a';x.lineWidth=3;x.beginPath();x.moveTo(140,760);x.bezierCurveTo(400,640,700,880,940,760);x.stroke();
+ x.strokeStyle=Y;x.lineWidth=6;x.beginPath();x.arc(CX,760,240,0,7);x.stroke();x.beginPath();x.moveTo(CX+170,930);x.lineTo(CX+300,1080);x.stroke();
+ label('LIKE A HAIR',CX,230,Y,120);label('FROM 2+ KM AWAY',CX,350,'#fff',96);
+}
+function earth(cx,cy,r,T){x.fillStyle='#2b6d9e';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();x.fillStyle='#5f9e5a';
+ for(let i=0;i<5;i++){const a=i*1.3+T*.1;x.beginPath();x.ellipse(cx+Math.cos(a)*r*.5,cy+Math.sin(a*1.7)*r*.4,r*.3,r*.18,a,0,7);x.fill()}x.restore()}
+function stars(){x.fillStyle='#05070d';x.fillRect(0,0,W,1920);x.fillStyle='#fff';for(let i=0;i<90;i++){x.fillRect((i*197)%W,(i*131)%1300,3,3)}}
+function sceneMoon(T,p,o,dur,lt){
+ stars();earth(250,820,60,T);x.fillStyle='#cfcfcf';x.beginPath();x.arc(860,820,110,0,7);x.fill();x.fillStyle='#aaa';x.beginPath();x.arc(830,790,20,0,7);x.arc(890,860,14,0,7);x.fill();
+ x.setLineDash([14,12]);x.strokeStyle=Y;x.lineWidth=5;x.beginPath();x.moveTo(320,820);x.lineTo(740,820);x.stroke();x.setLineDash([]);
+ label('384,000 KM',CX,760,Y,70);label('FROM THE MOON?',CX,240,'#fff',110);label('NO CHANCE',CX,360,RED,110);
+}
+function sceneOrbit(T,p,o,dur,lt){
+ stars();earth(CX,1500,900,T);
+ x.save();x.translate(CX+Math.sin(T*.3)*200,520);x.fillStyle='#c9ced6';x.fillRect(-50,-20,100,40);x.fillStyle='#3a6ea5';x.fillRect(-200,-14,130,28);x.fillRect(70,-14,130,28);x.restore();
+ if(o.cities){[[300,900],[540,820],[780,880]].forEach(([cx,cy],i)=>{x.fillStyle='#d9d4c8';x.beginPath();x.arc(cx,cy,30+i*6,0,7);x.fill()});label('CITIES, AIRPORTS',CX,230,Y,100);label('MUCH EASIER TO SPOT',CX,350,'#fff',80)}
+ else if(o.zoom){x.strokeStyle='#fff';x.lineWidth=6;x.strokeRect(380,760,320,200);label('ZOOM LENSES',CX,230,Y,110);label('+ PERFECT LIGHT',CX,350,'#fff',90)}
+ else{label('2003: YANG LIWEI',CX,230,Y,110);label("COULDN'T SEE IT",CX,350,'#fff',100)}
+}
+function sceneNight(T,p,o,dur,lt){
+ stars();x.fillStyle='#0b1a33';x.beginPath();x.arc(CX,1500,900,0,7);x.fill();
+ for(let i=0;i<120;i++){const a=-2.6+(i*0.017),d=880-(i%9)*40;const tw=.5+.5*Math.sin(T*3+i);x.fillStyle=`rgba(255,210,110,${.5+.5*tw})`;x.beginPath();x.arc(CX+Math.cos(a)*d,1500+Math.sin(a)*d,3+(i%4),0,7);x.fill()}
+ label('CITY LIGHTS',CX,230,Y,120);label('THE REAL GIVEAWAY',CX,350,'#fff',90);
+}
+function sceneBook(T,p,o,dur,lt){
+ bgDiagram(T);for(let i=0;i<3;i++){x.save();x.translate(270+i*270,760);x.rotate(-.1+i*.1);x.fillStyle='#ece6d6';x.fillRect(-120,-170,240,340);x.fillStyle='#1d1d1f';x.font='40px Anton';x.textAlign='center';x.fillText(o.repeat?'"VISIBLE!"':['1930s','1930s','1950s'][i],0,-110);x.fillStyle='#b8b0a0';for(let k=0;k<6;k++)x.fillRect(-90,-60+k*30,180,10);x.restore()}
+ label(o.repeat?'JUST REPEATED':'OLDER THAN SPACE TRAVEL',CX,250,o.repeat?Y:'#fff',90);
+}
+const DRAW={wall:sceneWall,hair:sceneHair,moon:sceneMoon,orbit:sceneOrbit,night:sceneNight,book:sceneBook};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

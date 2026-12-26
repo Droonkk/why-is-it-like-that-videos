@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["A golf ball is covered in hundreds of little dents. And without them, it would only fly about half as far.","ball",{q:true}],
+ ["Early golf balls were smooth. Some were leather stuffed with feathers. Later ones were made from a hard tree gum.","old",{}],
+ ["But golfers noticed something strange. Old, beat-up balls, covered in nicks and scratches, seemed to fly farther than new ones.","old",{scuffed:true}],
+ ["So ball makers started hammering patterns into them on purpose. And by the early 1900s, round dimples took over.","ball",{hammer:true}],
+ ["The reason is all about air.","air",{smooth:true,intro:true}],
+ ["When a smooth ball flies, the air peels away from its surface early, and leaves a big messy pocket of low pressure behind it.","air",{smooth:true}],
+ ["That pocket drags the ball backward, like a hand pulling on it.","air",{smooth:true,drag:true}],
+ ["Dimples stir up a thin layer of air right next to the ball, and that layer clings to the surface for longer.","air",{dimple:true}],
+ ["So the pocket behind the ball gets much smaller, and the drag drops a lot.","air",{dimple:true,small:true}],
+ ["There's a bonus too. A golf ball spins backward, and with the dimples, that spin helps push it upward, like a wing.","lift",{}],
+ ["Put together, a dimpled ball can fly roughly twice as far as a smooth one.","compare",{}],
+ ["Most golf balls have somewhere between three hundred and five hundred dimples.","ball",{count:true}],
+ ["So those tiny dents aren't decoration. They're what turn a golf ball into a rocket.","ball",{end:true}]
+];
+const KEYS=['dents','half','smooth','feathers','gum','nicks','farther','hammering','dimples','air','peels','pressure','drag','clings','smaller','spins','upward','wing','twice','three','five','rocket'];
+
+function gball(cx,cy,r,dimp=true){x.fillStyle='#f6f6f2';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+ if(dimp){x.fillStyle='rgba(0,0,0,.12)';for(let i=0;i<70;i++){const a=i*2.399,d=Math.sqrt(i/70)*r*.88;const sx=cx+Math.cos(a)*d,sy=cy+Math.sin(a)*d;const sh=1-d/r*.5;x.beginPath();x.ellipse(sx,sy,r*.07*sh,r*.07,a,0,7);x.fill()}}
+ x.fillStyle='rgba(255,255,255,.5)';x.beginPath();x.arc(cx-r*.35,cy-r*.35,r*.18,0,7);x.fill()}
+function course(T){sky(0,0,W,1050,T);x.fillStyle='#5fae4a';x.fillRect(0,1000,W,920)}
+function sceneBall(T,p,o,dur,lt){
+ bgDiagram(T);gball(CX,740,260);
+ if(o.hammer){const k=Math.abs(Math.sin(T*6));x.save();x.translate(CX+260,560-k*60);x.rotate(-.6);x.fillStyle='#8a5a3a';x.fillRect(-12,0,24,220);x.fillStyle='#6a737c';x.fillRect(-60,-30,120,50);x.restore();label('DENTS ON PURPOSE',CX,240,Y,110);label('EARLY 1900s: DIMPLES',CX,1130,'#fff',76)}
+ if(o.q){label('WHY THE DIMPLES?',CX,250,Y,120)}
+ if(o.count){label('300-500',CX,270,Y,130);label('DIMPLES',CX,1130,'#fff',100)}
+ if(o.end){label('NOT DECORATION',CX,230,'#fff',100);label('ROCKET FUEL',CX,350,Y,120)}
+}
+function sceneOld(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#b5875a';x.beginPath();x.arc(330,740,170,0,7);x.fill();x.strokeStyle='#6b4a2a';x.lineWidth=6;x.beginPath();x.moveTo(170,700);x.quadraticCurveTo(330,640,490,700);x.stroke();
+ x.fillStyle='#3a2a1a';x.beginPath();x.arc(760,740,170,0,7);x.fill();
+ if(o.scuffed){x.strokeStyle='#8a7a6a';x.lineWidth=5;for(let i=0;i<14;i++){const a=i*1.3;x.beginPath();x.moveTo(760+Math.cos(a)*60,740+Math.sin(a)*90);x.lineTo(760+Math.cos(a)*60+30,740+Math.sin(a)*90+12);x.stroke()}label('BEAT-UP BALLS',CX,230,'#fff',110);label('FLEW FARTHER',CX,350,Y,110)}
+ else{label('SMOOTH BALLS',CX,240,Y,120);label('FEATHERS',330,990,'#fff',60);label('TREE GUM',760,990,'#fff',60)}
+}
+function sceneAir(T,p,o,dur,lt){
+ bgDiagram(T);const cx=380,cy=740,r=130;
+ for(let i=0;i<9;i++){const y0=cy-320+i*80;x.strokeStyle='rgba(111,182,230,.7)';x.lineWidth=5;x.beginPath();const sep=o.dimple?1.9:1.2;
+  for(let xx=-40;xx<=1080;xx+=20){let y=y0;const dx=xx-cx,dy=y0-cy;const d=Math.hypot(dx,dy);if(xx<cx+r*sep)y=y0+(dy>0?1:-1)*Math.max(0,(r+40)-Math.abs(dy))*Math.exp(-((dx)*(dx))/(2*r*r))*1.1;xx===-40?x.moveTo(xx,y):x.lineTo(xx,y)}x.stroke()}
+ const wake=o.dimple?(o.small?Math.max(.45,1-lt*.3):.6):1;x.fillStyle='rgba(230,59,46,.35)';x.beginPath();x.ellipse(cx+r+180*wake,cy,240*wake,r*wake*1.05,0,0,7);x.fill();
+ for(let i=0;i<10;i++){const a=(T*.8+i/10)%1;x.strokeStyle=`rgba(255,255,255,${.6-a*.5})`;x.lineWidth=4;x.beginPath();x.arc(cx+r+40+a*380*wake,cy+Math.sin(i*3+T*4)*90*wake,16+a*20,0,6);x.stroke()}
+ gball(cx,cy,r,!!o.dimple);
+ if(o.intro){label("IT'S ALL ABOUT AIR",CX,250,Y,110)}
+ else if(o.drag){label('DRAG PULLS BACK',CX,230,RED,110);label('SMOOTH BALL',CX,350,'#fff',86)}
+ else if(o.small){label('SMALLER WAKE',CX,230,Y,110);label('= LESS DRAG',CX,350,'#fff',96)}
+ else if(o.dimple){label('AIR CLINGS LONGER',CX,240,Y,100)}
+ else{label('BIG LOW-PRESSURE WAKE',CX,240,'#fff',90)}
+}
+function sceneLift(T,p,o,dur,lt){
+ course(T);const k=(lt%3)/3;const bx=120+k*840,by=950-Math.sin(k*Math.PI)*560;
+ x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=6;x.setLineDash([14,12]);x.beginPath();for(let i=0;i<=40;i++){const kk=i/40*k;const px=120+kk*840,py=950-Math.sin(kk*Math.PI)*560;i?x.lineTo(px,py):x.moveTo(px,py)}x.stroke();x.setLineDash([]);
+ gball(bx,by,40);x.strokeStyle=Y;x.lineWidth=6;x.beginPath();x.arc(bx,by,60,T*-6,T*-6+4);x.stroke();
+ x.fillStyle=Y;x.beginPath();x.moveTo(bx,by-80);x.lineTo(bx-20,by-50);x.lineTo(bx+20,by-50);x.fill();
+ label('BACKSPIN = LIFT',CX,230,Y,110);label('LIKE A WING',CX,350,'#fff',96);
+}
+function sceneCompare(T,p,o,dur,lt){
+ course(T);const k=Math.min(1,lt/3);
+ x.fillStyle='#4a9a3a';x.fillRect(60,700,960,10);x.fillRect(60,940,960,10);
+ gball(80+380*k,660,34,false);gball(80+860*k,900,34,true);
+ label('SMOOTH',230,600,'#fff',60);label('DIMPLED',230,840,Y,60);
+ label('~2X THE DISTANCE',CX,250,Y,110);
+}
+const DRAW={ball:sceneBall,old:sceneOld,air:sceneAir,lift:sceneLift,compare:sceneCompare};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

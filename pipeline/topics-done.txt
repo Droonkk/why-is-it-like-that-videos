@@ -40,3 +40,7 @@
 41-why-the-tower-of-pisa-leans
 42-why-zebras-have-stripes
 43-why-we-have-leap-years
+44-why-golf-balls-have-dimples
+45-why-bananas-are-curved
+46-why-brain-freeze-happens
+47-can-you-see-the-great-wall-from-space
