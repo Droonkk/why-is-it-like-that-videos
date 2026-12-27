@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["A tiny hard kernel goes in the pan. A few minutes later, it explodes into a fluffy white cloud. Here's what's going on inside.","kernel",{q:true}],
+ ["Popcorn is a special kind of corn. Regular sweet corn won't pop the same way.","kernel",{types:true}],
+ ["Each kernel has a tough, waterproof shell called the hull. Inside is starch, and a tiny drop of water.","inside",{}],
+ ["About fourteen percent of the kernel is water. That's the secret ingredient.","inside",{water:true}],
+ ["When you heat the kernel, that water turns into steam.","inside",{steam:true}],
+ ["But the hull is so strong, the steam can't escape. So the pressure keeps building.","inside",{steam:true,pressure:true}],
+ ["At around a hundred and eighty degrees Celsius, the pressure gets to about nine times normal air pressure.","gauge",{}],
+ ["Then the hull suddenly bursts. The hot starch puffs out into a foam, and cools almost instantly into that crunchy shape.","pop",{}],
+ ["The kernel basically turns itself inside out, and can grow dozens of times bigger.","pop",{grow:true}],
+ ["And the popping sound? Scientists found it comes from the steam rushing out.","pop",{sound:true}],
+ ["Those leftover kernels that never pop usually have a cracked or too-dry hull, so the steam just leaks away.","duds",{}],
+ ["People have been eating popcorn for thousands of years. Archaeologists found ancient popcorn in Peru that's about six thousand years old.","peru",{}],
+ ["So every piece of popcorn is a tiny steam explosion you can eat.","kernel",{end:true}]
+];
+const KEYS=['explodes','fluffy','special','sweet','hull','starch','water','fourteen','steam','escape','pressure','hundred','eighty','nine','bursts','foam','inside','dozens','sound','cracked','dry','thousands','peru','six','explosion'];
+
+function kern(cx,cy,s,popped=0){x.save();x.translate(cx,cy);x.scale(s,s);
+ if(popped){x.fillStyle='#fff8e6';for(let i=0;i<7;i++){const a=i*.9;x.beginPath();x.arc(Math.cos(a)*55*popped,Math.sin(a)*50*popped,55*popped,0,7);x.fill()}x.fillStyle='#e8b040';x.beginPath();x.ellipse(0,40,26,18,0,0,7);x.fill()}
+ else{x.fillStyle='#e8a030';x.beginPath();x.moveTo(0,-80);x.bezierCurveTo(70,-70,75,50,0,80);x.bezierCurveTo(-75,50,-70,-70,0,-80);x.fill();x.fillStyle='#f6d690';x.beginPath();x.ellipse(-8,30,22,36,0,0,7);x.fill();x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(-22,-30,12,26,-.3,0,7);x.fill()}
+ x.restore()}
+function sceneKernel(T,p,o,dur,lt){
+ bgDiagram(T);
+ if(o.types){kern(320,720,2.2);x.fillStyle='#f5d33a';x.beginPath();x.ellipse(770,720,110,250,0,0,7);x.fill();x.fillStyle='#e9b81a';for(let i=0;i<30;i++)x.fillRect(700+(i%4)*36,520+Math.floor(i/4)*52,28,40);label('POPCORN',320,1000,Y,66);label('SWEET CORN',770,1000,'#fff',66);label('SPECIAL CORN',CX,250,'#fff',110)}
+ else{kern(CX-200,740,2);kern(CX+200,740,1.4,1);x.fillStyle=Y;x.font='120px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText('→',CX,740)}
+ if(o.q){label('HOW DOES IT POP?',CX,250,Y,110)}
+ if(o.end){label('A STEAM EXPLOSION',CX,230,Y,100);label('YOU CAN EAT',CX,350,'#fff',100)}
+}
+function sceneInside(T,p,o,dur,lt){
+ bgDiagram(T);const pr=o.pressure?Math.min(1,lt/3):0;const sh=1+pr*.06+pr*Math.sin(T*30)*.01;
+ x.save();x.translate(CX,740);x.scale(sh,sh);x.fillStyle='#c9802a';x.beginPath();x.moveTo(0,-330);x.bezierCurveTo(290,-290,300,200,0,330);x.bezierCurveTo(-300,200,-290,-290,0,-330);x.fill();
+ x.fillStyle='#f6e6b0';x.beginPath();x.moveTo(0,-290);x.bezierCurveTo(250,-250,260,180,0,290);x.bezierCurveTo(-260,180,-250,-250,0,-290);x.fill();
+ for(let i=0;i<18;i++){const a=i*2.399,d=Math.sqrt(i/18)*200;const bx=Math.cos(a)*d*.85,by=Math.sin(a)*d;
+  if(o.steam){const r=14+pr*10+Math.sin(T*8+i)*3;x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(bx,by,r,0,7);x.fill()}else if(o.water){x.fillStyle='#6fb6e6';x.beginPath();x.arc(bx,by,12,0,7);x.fill()}}
+ x.restore();
+ if(!o.water&&!o.steam){label('HULL',CX+300,450,'#fff',60);label('STARCH',CX,740,'#5a3a1a',0);label('HARD HULL + STARCH',CX,250,'#fff',96)}
+ if(o.water&&!o.steam){label('~14% WATER',CX,250,'#6fb6e6',120)}
+ if(o.steam&&!o.pressure){label('WATER → STEAM',CX,250,'#fff',110)}
+ if(o.pressure){label('PRESSURE BUILDS',CX,250,RED,110)}
+}
+function sceneGauge(T,p,o,dur,lt){
+ bgDiagram(T);const k=Math.min(1,lt/3);x.fillStyle='#f3efe6';x.beginPath();x.arc(CX,760,280,Math.PI,0);x.fill();
+ const C=['#7fbf3a','#e0d02a','#f0a21f','#e63b2e'];C.forEach((c,i)=>{x.strokeStyle=c;x.lineWidth=40;x.beginPath();x.arc(CX,760,230,Math.PI+i*.785,Math.PI+(i+1)*.785);x.stroke()});
+ const a=Math.PI+k*Math.PI*.95;x.strokeStyle='#1d1d1f';x.lineWidth=14;x.beginPath();x.moveTo(CX,760);x.lineTo(CX+Math.cos(a)*200,760+Math.sin(a)*200);x.stroke();x.fillStyle='#1d1d1f';x.beginPath();x.arc(CX,760,24,0,7);x.fill();
+ label('~180°C',CX,265,Y,120);label('~9X AIR PRESSURE',CX,880,'#fff',90);
+}
+function scenePop(T,p,o,dur,lt){
+ bgDiagram(T);const k=Math.min(1,lt/.5);
+ if(!o.grow&&!o.sound){for(let i=0;i<12;i++){const a=i*.5236;x.strokeStyle=Y;x.lineWidth=10;x.beginPath();x.moveTo(CX+Math.cos(a)*(150+k*100),740+Math.sin(a)*(150+k*100));x.lineTo(CX+Math.cos(a)*(220+k*140),740+Math.sin(a)*(220+k*140));x.stroke()}}
+ kern(CX,740,o.grow?1.2+Math.min(1,lt/2)*1.8:2.2,1);
+ if(o.sound){for(let i=0;i<4;i++){const r=((T*200)+i*80)%320+100;x.strokeStyle=`rgba(255,255,255,${1-r/420})`;x.lineWidth=6;x.beginPath();x.arc(CX,740,r,0,7);x.stroke()}label('THE POP = STEAM',CX,230,Y,110);label('RUSHING OUT',CX,350,'#fff',96)}
+ else if(o.grow){label('INSIDE OUT',CX,230,Y,120);label('DOZENS OF TIMES BIGGER',CX,350,'#fff',76)}
+ else{label('POP!',CX,250,Y,170)}
+}
+function sceneDuds(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#c9ced6';x.beginPath();x.ellipse(CX,880,340,120,0,0,Math.PI);x.fill();x.fillRect(CX-340,760,680,120);
+ kern(CX-130,800,.9);kern(CX+40,810,.9);kern(CX+180,790,.9);
+ x.strokeStyle='#5a3a1a';x.lineWidth=5;x.beginPath();x.moveTo(CX-150,760);x.lineTo(CX-120,800);x.lineTo(CX-140,830);x.stroke();
+ for(let i=0;i<5;i++){const a=(T*.6+i/5)%1;x.fillStyle=`rgba(255,255,255,${.7-a*.6})`;x.beginPath();x.arc(CX-130+Math.sin(i+T)*20,740-a*200,12+a*14,0,7);x.fill()}
+ label('THE DUDS',CX,240,'#fff',120);label('CRACKED OR TOO DRY',CX,1150,Y,80);
+}
+function scenePeru(T,p,o,dur,lt){
+ sky(0,0,W,1100,T);x.fillStyle='#8a6a4a';x.beginPath();x.moveTo(0,1100);x.lineTo(0,700);x.lineTo(300,480);x.lineTo(560,640);x.lineTo(820,420);x.lineTo(1080,640);x.lineTo(1080,1100);x.fill();x.fillStyle='#c9a46a';x.fillRect(0,1000,W,920);
+ x.fillStyle='#8a5a2a';x.beginPath();x.ellipse(CX,950,140,70,0,0,Math.PI);x.fill();x.fillRect(CX-140,900,280,50);kern(CX-50,890,.45,1);kern(CX+40,895,.4,1);
+ label('ANCIENT PERU',CX,230,'#fff',110);label('~6,000 YEARS OLD',CX,350,Y,100);
+}
+const DRAW={kernel:sceneKernel,inside:sceneInside,gauge:sceneGauge,pop:scenePop,duds:sceneDuds,peru:scenePeru};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

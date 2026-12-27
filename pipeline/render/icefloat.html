@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Drop an ice cube in a glass, and it floats. That seems normal. But it's actually really weird.","glass",{q:true}],
+ ["For almost every other substance, the solid form is heavier than the liquid. Solid wax or metal sinks in its own melted version.","wax",{}],
+ ["Water does the opposite. When it freezes, it expands, and takes up about nine percent more space.","glass",{expand:true}],
+ ["The reason is the shape of the water molecule, and the way the molecules grab onto each other.","molecule",{}],
+ ["In liquid water, the molecules tumble around, packed close together.","molecule",{liquid:true}],
+ ["But when water freezes, they lock into a neat six-sided pattern, with lots of empty space in the middle.","molecule",{lattice:true}],
+ ["More space for the same stuff means ice is less dense. So it floats.","glass",{float:true}],
+ ["That's why roughly ninety percent of an iceberg hides underwater, with just the tip poking out.","iceberg",{}],
+ ["And it matters for life on Earth. Lakes freeze from the top down, not the bottom up.","lake",{}],
+ ["That layer of ice acts like a blanket, so the water underneath stays liquid, and fish can survive the winter.","lake",{fish:true}],
+ ["The expanding ice can also be destructive. It's why frozen pipes can burst.","pipe",{}],
+ ["And why roads crack into potholes, after water seeps in and freezes again and again.","pipe",{road:true}],
+ ["So the next time an ice cube floats in your drink, remember: it's breaking the usual rules.","glass",{end:true}]
+];
+const KEYS=['floats','weird','solid','heavier','sinks','opposite','expands','nine','molecule','grab','tumble','six-sided','empty','dense','ninety','iceberg','top','blanket','fish','pipes','burst','potholes','rules'];
+
+function glass(cx,cy,iceY){x.fillStyle='rgba(255,255,255,.15)';x.beginPath();x.moveTo(cx-200,cy-300);x.lineTo(cx+200,cy-300);x.lineTo(cx+160,cy+300);x.lineTo(cx-160,cy+300);x.fill();
+ x.fillStyle='rgba(111,182,230,.55)';x.beginPath();x.moveTo(cx-188,cy-180);x.lineTo(cx+188,cy-180);x.lineTo(cx+160,cy+300);x.lineTo(cx-160,cy+300);x.fill()}
+function cube(cx,cy,s){x.fillStyle='rgba(225,245,255,.9)';rr(cx-s/2,cy-s/2,s,s,s*.18);x.fill();x.fillStyle='rgba(255,255,255,.8)';x.fillRect(cx-s*.3,cy-s*.3,s*.18,s*.3)}
+function sceneGlass(T,p,o,dur,lt){
+ bgDiagram(T);glass(CX,780);const bob=Math.sin(T*2)*6;cube(CX-50,540+bob,130);cube(CX+70,560-bob,110);
+ if(o.q){label('ICE FLOATS',CX,230,'#fff',110);label("THAT'S WEIRD",CX,350,Y,110)}
+ if(o.expand){label('WATER EXPANDS',CX,230,Y,110);label('~9% WHEN FROZEN',CX,350,'#fff',96)}
+ if(o.float){label('LESS DENSE',CX,230,Y,120);label('SO IT FLOATS',CX,350,'#fff',100)}
+ if(o.end){label('BREAKING',CX,230,'#fff',110);label('THE RULES',CX,350,Y,120)}
+}
+function sceneWax(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='rgba(240,200,120,.6)';x.fillRect(200,560,300,440);x.fillStyle='#e8b860';const k=Math.min(1,lt/2);rr(280,560+k*340,140,100,14);x.fill();
+ glass(780,780);cube(780,560+Math.sin(T*2)*6,120);
+ label('WAX: SINKS',350,1100,'#fff',66);label('ICE: FLOATS',780,1100,Y,66);label('SOLIDS USUALLY SINK',CX,250,'#fff',96);
+}
+function h2o(cx,cy,a,s=1){x.save();x.translate(cx,cy);x.rotate(a);x.scale(s,s);x.fillStyle='#e63b2e';x.beginPath();x.arc(0,0,34,0,7);x.fill();x.fillStyle='#f3f3f3';x.beginPath();x.arc(-30,26,20,0,7);x.arc(30,26,20,0,7);x.fill();x.restore()}
+function sceneMolecule(T,p,o,dur,lt){
+ bgDiagram(T);
+ if(o.lattice){for(let r=0;r<4;r++)for(let c=0;c<4;c++){const cx=280+c*170+(r%2)*85,cy=470+r*150;x.strokeStyle='rgba(111,182,230,.5)';x.lineWidth=4;x.beginPath();for(let k=0;k<6;k++){const a=k*1.047;x.lineTo(cx+Math.cos(a)*80,cy+Math.sin(a)*80)}x.closePath();x.stroke();h2o(cx+80,cy,0,.7)}
+  label('SIX-SIDED PATTERN',CX,230,Y,100);label('LOTS OF EMPTY SPACE',CX,350,'#fff',80)}
+ else if(o.liquid){for(let i=0;i<26;i++){const cx=220+(i*137)%640+Math.sin(T*2+i)*20,cy=460+(i*89)%560+Math.cos(T*2+i)*20;h2o(cx,cy,T+i,.75)}label('LIQUID',CX,230,'#6fb6e6',120);label('PACKED CLOSE',CX,350,'#fff',96)}
+ else{h2o(CX,740,0,4);label('H₂O',CX,1080,'#fff',100);label('THE WATER MOLECULE',CX,250,Y,100)}
+}
+function sceneIceberg(T,p,o,dur,lt){
+ sky(0,0,W,620,T);x.fillStyle='#1f5a86';x.fillRect(0,600,W,1320);
+ x.fillStyle='#e9f6ff';x.beginPath();x.moveTo(420,600);x.lineTo(500,440);x.lineTo(600,480);x.lineTo(660,600);x.fill();
+ x.fillStyle='rgba(200,235,255,.55)';x.beginPath();x.moveTo(420,600);x.lineTo(260,800);x.lineTo(300,1060);x.lineTo(800,1100);x.lineTo(860,820);x.lineTo(660,600);x.fill();
+ label('~10% ABOVE',820,520,'#fff',56);label('~90% HIDDEN',CX,880,'#fff',80);label('THE TIP OF THE ICEBERG',CX,250,Y,90);
+}
+function sceneLake(T,p,o,dur,lt){
+ sky(0,0,W,520,T);x.fillStyle='#e9eef2';x.fillRect(0,500,W,1420);x.fillStyle='#1f5a86';x.fillRect(80,560,920,560);x.fillStyle='#dff2ff';x.fillRect(80,560,920,60);
+ if(o.fish){for(let i=0;i<3;i++){const fx=200+((T*80+i*300)%700),fy=780+i*90;x.fillStyle='#f0a21f';x.beginPath();x.ellipse(fx,fy,50,24,0,0,7);x.fill();x.beginPath();x.moveTo(fx-45,fy);x.lineTo(fx-80,fy-22);x.lineTo(fx-80,fy+22);x.fill()}label('ICE = A BLANKET',CX,230,Y,110);label('FISH STAY ALIVE',CX,350,'#fff',96)}
+ else{label('LAKES FREEZE',CX,230,'#fff',110);label('TOP DOWN',CX,350,Y,120)}
+}
+function scenePipe(T,p,o,dur,lt){
+ bgDiagram(T);
+ if(o.road){x.fillStyle='#3a3d44';x.fillRect(80,600,920,400);x.fillStyle='#fff';for(let i=0;i<5;i++)x.fillRect(120+i*200,790,110,16);x.fillStyle='#1d1f24';x.beginPath();x.ellipse(CX,880,200,70,0,0,7);x.fill();x.fillStyle='#bfe3ff';x.beginPath();x.ellipse(CX,880,120,36,0,0,7);x.fill();
+  label('POTHOLES',CX,240,Y,130);label('FREEZE, THAW, REPEAT',CX,1150,'#fff',80)}
+ else{x.fillStyle='#8a929c';x.fillRect(100,680,880,140);x.fillStyle='#dff2ff';x.fillRect(100,700,880,100);const k=Math.min(1,lt/1.5);x.strokeStyle=RED;x.lineWidth=10;x.beginPath();x.moveTo(520,680);x.lineTo(540,640-k*40);x.moveTo(560,820);x.lineTo(540,860+k*40);x.stroke();
+  for(let i=0;i<6;i++){const a=(T+i/6)%1;x.fillStyle='#6fb6e6';x.beginPath();x.arc(545+Math.sin(i)*30,860+a*240,12,0,7);x.fill()}label('PIPES BURST',CX,240,RED,120)}
+}
+const DRAW={glass:sceneGlass,wax:sceneWax,molecule:sceneMolecule,iceberg:sceneIceberg,lake:sceneLake,pipe:scenePipe};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

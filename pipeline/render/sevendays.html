@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Days come from Earth spinning. Months roughly come from the Moon. Years come from orbiting the Sun. But a week? Nothing in space takes exactly seven days.","sky",{q:true}],
+ ["Most historians trace the seven-day week back thousands of years, to ancient Babylon.","babylon",{}],
+ ["The Babylonians watched the sky closely, and could see seven moving objects with the naked eye.","planets",{}],
+ ["The Sun, the Moon, and five planets: Mercury, Venus, Mars, Jupiter, and Saturn.","planets",{names:true}],
+ ["Seven also roughly matches the Moon's phases. Each quarter, from new moon to half moon and so on, lasts a little over seven days.","moon",{}],
+ ["The seven-day week was also central to Jewish tradition, with a day of rest every seventh day.","rest",{}],
+ ["Then in the year 321, the Roman Emperor Constantine made the seven-day week official across the Roman Empire.","rome",{}],
+ ["Our day names still carry those old sky gods. Sunday is the Sun's day, Monday is the Moon's day, and Saturday is Saturn's day.","names",{n:0}],
+ ["The others come from Norse gods: Tuesday from Tyr, Wednesday from Odin, Thursday from Thor, and Friday from Frigg.","names",{n:1}],
+ ["Some countries tried to change it. During the French Revolution, France switched to a ten-day week.","alt",{fr:true}],
+ ["People hated losing their day off, and it was dropped after about twelve years.","alt",{fr:true,dropped:true}],
+ ["The Soviet Union also tried five-day and six-day weeks, and those didn't last either.","alt",{ussr:true}],
+ ["So your week isn't set by nature. It's a habit humans have kept for thousands of years.","week",{}]
+];
+const KEYS=['spinning','moon','sun','seven','babylon','naked','mercury','venus','mars','jupiter','saturn','quarter','jewish','rest','321','constantine','official','sunday','monday','saturday','norse','tyr','odin','thor','frigg','ten-day','twelve','soviet','habit'];
+window.PRON={"Tyr":"Teer","Frigg":"Frig"};
+
+function stars(){x.fillStyle='#070a14';x.fillRect(0,0,W,1920);x.fillStyle='#fff';for(let i=0;i<90;i++){x.fillRect((i*197)%W,(i*131)%1300,3,3)}}
+function sceneSky(T,p,o,dur,lt){
+ stars();x.fillStyle='#ffd86b';x.beginPath();x.arc(250,700,90,0,7);x.fill();x.fillStyle='#3a8ad6';x.beginPath();x.arc(560,720,60,0,7);x.fill();x.fillStyle='#cfcfcf';x.beginPath();x.arc(560+Math.cos(T)*120,720+Math.sin(T)*120,24,0,7);x.fill();
+ x.fillStyle='#232c3b';rr(720,600,280,260,20);x.fill();label('7 DAYS',860,730,Y,80);label('= ?',860,820,'#fff',60);
+ label('DAY · MONTH · YEAR',CX,230,'#fff',90);label('BUT THE WEEK?',CX,350,Y,110);
+}
+function sceneBabylon(T,p,o,dur,lt){
+ sky(0,0,W,1100,T);x.fillStyle='#d9c28a';x.fillRect(0,1050,W,870);
+ x.fillStyle='#c9a46a';for(let i=0;i<5;i++){x.fillRect(240+i*40,1050-(5-i)*110,600-i*80,110)}x.fillStyle='#a07a46';x.fillRect(500,450,80,600);
+ label('ANCIENT BABYLON',CX,240,Y,110);
+}
+function sceneplanets(T,p,o,dur,lt){
+ stars();const P=[['SUN','#ffd86b',60],['MOON','#cfcfcf',40],['MERCURY','#a09080',22],['VENUS','#f0d8a0',30],['MARS','#d0603a',26],['JUPITER','#d9b48a',50],['SATURN','#e0c890',42]];
+ P.forEach(([n,c,r],i)=>{const a=Math.min(1,(lt-i*.35)/.3);if(a<=0&&o.names)return;x.globalAlpha=o.names?a:1;const cx=200+(i%4)*230,cy=560+Math.floor(i/4)*300;x.fillStyle=c;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();if(n==='SATURN'){x.strokeStyle=c;x.lineWidth=6;x.beginPath();x.ellipse(cx,cy,r*1.7,r*.5,-.3,0,7);x.stroke()}
+  if(o.names)label(n,cx,cy+r+50,'#fff',46);x.globalAlpha=1});
+ label('7 MOVING LIGHTS',CX,240,Y,110);
+}
+function sceneMoon(T,p,o,dur,lt){
+ stars();const ph=['NEW','HALF','FULL','HALF'];for(let i=0;i<4;i++){const cx=190+i*235,cy=720;x.fillStyle='#2a2e38';x.beginPath();x.arc(cx,cy,80,0,7);x.fill();x.fillStyle='#e9e9e9';
+  if(i===2){x.beginPath();x.arc(cx,cy,80,0,7);x.fill()}else if(i===1){x.beginPath();x.arc(cx,cy,80,-1.57,1.57);x.fill()}else if(i===3){x.beginPath();x.arc(cx,cy,80,1.57,4.71);x.fill()}label(ph[i],cx,cy+130,'#fff',46)}
+ label('~7.4 DAYS EACH',CX,240,Y,110);label('29.5 ÷ 4',CX,1080,'#fff',80);
+}
+function sceneRest(T,p,o,dur,lt){
+ bgDiagram(T);for(let i=0;i<7;i++){const cx=140+i*134;x.fillStyle=i===6?Y:'#232c3b';rr(cx-58,640,116,200,16);x.fill();label(String(i+1),cx,740,i===6?'#1d1d1f':'#cfd6e0',70)}
+ label('A DAY OF REST',CX,240,Y,110);label('EVERY 7TH DAY',CX,1000,'#fff',90);
+}
+function sceneRome(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e9dfc6';x.beginPath();x.arc(CX,640,150,0,7);x.fill();x.fillStyle=Y;for(let i=0;i<9;i++){const a=Math.PI*1.1+i*.12;x.beginPath();x.moveTo(CX+Math.cos(a)*150,640+Math.sin(a)*150);x.lineTo(CX+Math.cos(a)*210,640+Math.sin(a)*210);x.lineTo(CX+Math.cos(a+.05)*150,640+Math.sin(a+.05)*150);x.fill()}
+ x.fillStyle='#8a3a5a';x.beginPath();x.moveTo(CX-200,1060);x.lineTo(CX-140,790);x.lineTo(CX+140,790);x.lineTo(CX+200,1060);x.fill();
+ label('321 AD',CX,230,Y,130);label('EMPEROR CONSTANTINE',CX,350,'#fff',80);
+}
+function sceneNames(T,p,o,dur,lt){
+ bgDiagram(T);const D=o.n===0?[['SUNDAY','SUN'],['MONDAY','MOON'],['SATURDAY','SATURN']]:[['TUESDAY','TYR'],['WEDNESDAY','ODIN'],['THURSDAY','THOR'],['FRIDAY','FRIGG']];
+ D.forEach(([d,g],i)=>{const a=Math.min(1,(lt-i*.6)/.3);if(a<=0)return;x.globalAlpha=a;const y=430+i*170;x.fillStyle='#232c3b';rr(110,y,860,140,20);x.fill();label(d,360,y+70,'#fff',64);label('= '+g,760,y+70,Y,64);x.globalAlpha=1});
+ label(o.n===0?'SKY GODS':'NORSE GODS',CX,250,Y,120);
+}
+function sceneAlt(T,p,o,dur,lt){
+ bgDiagram(T);const n=o.ussr?5:10;const cols=o.ussr?['#e63b2e','#f0a21f','#3d8a4a','#3a6ea5','#8a3a8a']:null;
+ for(let i=0;i<n;i++){const cx=CX-(n-1)*45+i*90;x.fillStyle=o.ussr?cols[i]:'#3a6ea5';rr(cx-38,640,76,170,12);x.fill();label(String(i+1),cx,725,'#fff',50)}
+ if(o.dropped){x.strokeStyle=RED;x.lineWidth=18;x.beginPath();x.moveTo(140,560);x.lineTo(940,900);x.stroke();label('DROPPED',CX,1040,RED,100)}
+ if(o.fr){label('FRANCE: 10-DAY WEEK',CX,240,'#fff',96)}else{label('USSR: 5 + 6-DAY WEEKS',CX,240,'#fff',90);label("DIDN'T LAST",CX,1040,Y,96)}
+}
+function sceneWeek(T,p,o,dur,lt){
+ bgDiagram(T);const D=['M','T','W','T','F','S','S'];D.forEach((d,i)=>{const cx=150+i*130;const on=Math.floor(T*1.5)%7===i;x.fillStyle=on?Y:'#232c3b';rr(cx-55,640,110,160,16);x.fill();label(d,cx,720,on?'#1d1d1f':'#fff',70)});
+ label('NOT NATURE',CX,230,'#fff',110);label('A HUMAN HABIT',CX,350,Y,110);
+}
+const DRAW={sky:sceneSky,babylon:sceneBabylon,planets:sceneplanets,moon:sceneMoon,rest:sceneRest,rome:sceneRome,names:sceneNames,alt:sceneAlt,week:sceneWeek};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["You step into the cold, or hear an amazing song, and suddenly your skin is covered in tiny bumps. Those are goosebumps, and they're left over from our furry ancestors.","arm",{q:true}],
+ ["Every hair on your body grows out of a tiny pocket in your skin, called a follicle.","skin",{}],
+ ["Attached to each one is a tiny muscle, called the arrector pili.","skin",{muscle:true}],
+ ["When that muscle tightens, it pulls the hair straight up, and pushes up a little bump of skin around it.","skin",{muscle:true,pull:true}],
+ ["Those muscles are controlled by your fight-or-flight system, the same one that makes your heart race.","arm",{alarm:true}],
+ ["So what's the point? For animals with thick fur, raising it traps a layer of warm air next to the skin, like a puffy jacket.","fur",{}],
+ ["Fluffing up also makes an animal look bigger and scarier. Think of an angry cat, or a porcupine raising its quills.","cat",{}],
+ ["Humans lost most of our thick body hair long ago. But we kept the reflex.","arm",{lost:true}],
+ ["So when we get cold or scared, our bodies still try to fluff up fur that isn't really there anymore.","arm",{cold:true}],
+ ["Goosebumps can also come from strong emotions, like a chilling movie scene, or a song that hits just right.","music",{}],
+ ["Some research suggests they're not totally useless. A 2020 study in mice found the same nerves and muscles help hair grow back in the cold.","mouse",{}],
+ ["And the name? Our bumpy skin looks like the skin of a plucked goose.","goose",{}],
+ ["So every goosebump is a tiny echo of the hairy animals we used to be.","arm",{end:true}]
+];
+const KEYS=['cold','song','bumps','goosebumps','furry','ancestors','follicle','muscle','arrector','pili','straight','fight-or-flight','heart','warm','jacket','bigger','scarier','cat','porcupine','reflex','emotions','2020','mice','goose','echo'];
+window.PRON={"arrector pili":"a-rek-tor pie-lie"};
+
+function arm(T,bumps){x.fillStyle='#e8b08a';rr(-60,620,1200,300,150);x.fill();
+ if(bumps){for(let i=0;i<60;i++){const bx=40+(i*97)%1000,by=650+(i*53)%240;x.fillStyle='rgba(180,110,80,.45)';x.beginPath();x.arc(bx,by,9*bumps,0,7);x.fill();x.strokeStyle='#6a4a3a';x.lineWidth=3;x.beginPath();x.moveTo(bx,by);x.lineTo(bx+(1-bumps)*14,by-18-bumps*10);x.stroke()}}
+ else{x.strokeStyle='#8a6a5a';x.lineWidth=3;for(let i=0;i<60;i++){const bx=40+(i*97)%1000,by=650+(i*53)%240;x.beginPath();x.moveTo(bx,by);x.lineTo(bx+16,by-6);x.stroke()}}}
+function sceneArm(T,p,o,dur,lt){
+ bgDiagram(T);const b=o.lost?0:Math.min(1,lt/1.2);arm(T,o.lost?0:b);
+ if(o.q){label('GOOSEBUMPS',CX,230,Y,130);label('WHY DO WE GET THEM?',CX,350,'#fff',80)}
+ if(o.alarm){label('FIGHT-OR-FLIGHT',CX,230,RED,110);label('SYSTEM',CX,350,'#fff',96)}
+ if(o.lost){label('LOST THE FUR',CX,230,'#fff',110);label('KEPT THE REFLEX',CX,350,Y,110)}
+ if(o.cold){for(let i=0;i<20;i++){const sx=(i*173+T*40)%W,sy=(i*97+T*80)%560;x.fillStyle='rgba(255,255,255,.8)';x.beginPath();x.arc(sx,sy,6,0,7);x.fill()}label('FLUFFING UP',CX,240,Y,110);label('FUR THAT ISN\u2019T THERE',CX,360,'#fff',76)}
+ if(o.end){label('A TINY ECHO',CX,230,Y,110);label('OF OUR HAIRY PAST',CX,350,'#fff',90)}
+}
+function sceneSkin(T,p,o,dur,lt){
+ bgDiagram(T);const k=o.pull?Math.min(1,lt/1.2):0;
+ x.fillStyle='#e8b08a';x.beginPath();x.moveTo(80,700);x.lineTo(420,700);x.quadraticCurveTo(CX,700-60*k,660,700);x.lineTo(1000,700);x.lineTo(1000,1100);x.lineTo(80,1100);x.fill();
+ x.fillStyle='#d9907a';x.fillRect(80,760,920,340);
+ x.fillStyle='#b5605a';x.beginPath();x.ellipse(CX,880,36,120,0,0,7);x.fill();
+ const ang=-1.1+k*1.1;x.strokeStyle='#3a2a1a';x.lineWidth=12;x.beginPath();x.moveTo(CX,960);x.lineTo(CX+Math.sin(ang)*0,700-60*k);x.lineTo(CX+Math.sin(ang)*220,700-60*k-Math.cos(ang)*220);x.stroke();
+ if(o.muscle){x.strokeStyle=RED;x.lineWidth=18-4*k;x.beginPath();x.moveTo(CX+20,900);x.lineTo(CX+220-60*k,760);x.stroke()}
+ if(o.pull){label('MUSCLE TIGHTENS',CX,230,Y,110);label('HAIR STANDS UP',CX,350,'#fff',96)}
+ else if(o.muscle){label('ARRECTOR PILI',CX,240,Y,110);label('A TINY MUSCLE',CX,1170,'#fff',80)}
+ else{label('HAIR FOLLICLE',CX,240,'#fff',110)}
+}
+function sceneFur(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#8a6a4a';rr(140,780,800,240,40);x.fill();x.strokeStyle='#6a4a2a';x.lineWidth=8;for(let i=0;i<40;i++){x.beginPath();x.moveTo(160+i*20,780);x.lineTo(160+i*20+Math.sin(T*2+i)*6,620);x.stroke()}
+ x.fillStyle='rgba(240,160,60,.35)';x.fillRect(140,620,800,160);
+ label('TRAPPED WARM AIR',CX,540,Y,70);label('A PUFFY JACKET',CX,250,'#fff',110);
+}
+function sceneCat(T,p,o,dur,lt){
+ bgDiagram(T);const cx=CX,cy=760;x.fillStyle='#7a7a84';x.beginPath();x.arc(cx,cy,190,Math.PI,0);x.fill();
+ for(let i=0;i<40;i++){const a=Math.PI+i/39*Math.PI;x.strokeStyle='#7a7a84';x.lineWidth=10;x.beginPath();x.moveTo(cx+Math.cos(a)*180,cy+Math.sin(a)*180);x.lineTo(cx+Math.cos(a)*(230+Math.sin(T*6+i)*8),cy+Math.sin(a)*(230+Math.sin(T*6+i)*8));x.stroke()}
+ x.fillStyle='#7a7a84';for(const lx of[-120,-50,60,130])x.fillRect(cx+lx-15,cy,30,200);x.beginPath();x.arc(cx+230,cy-80,70,0,7);x.fill();x.beginPath();x.moveTo(cx+190,cy-130);x.lineTo(cx+200,cy-190);x.lineTo(cx+230,cy-140);x.fill();x.beginPath();x.moveTo(cx+250,cy-140);x.lineTo(cx+280,cy-190);x.lineTo(cx+285,cy-120);x.fill();
+ x.fillStyle=Y;x.beginPath();x.arc(cx+250,cy-90,9,0,7);x.fill();x.strokeStyle='#7a7a84';x.lineWidth=20;x.beginPath();x.moveTo(cx-180,cy);x.lineTo(cx-230,cy-200);x.stroke();
+ label('LOOK BIGGER',CX,230,Y,120);label('+ SCARIER',CX,350,'#fff',100);
+}
+function sceneMusic(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#3a3a3a';x.beginPath();x.arc(CX,700,260,Math.PI,0);x.lineWidth=40;x.strokeStyle='#3a3a3a';x.stroke();x.fillStyle='#e63b2e';rr(CX-300,660,120,200,40);x.fill();rr(CX+180,660,120,200,40);x.fill();
+ for(let i=0;i<5;i++){const a=(T*.5+i/5)%1;x.fillStyle=Y;x.font='80px Anton';x.textAlign='center';x.globalAlpha=1-a;x.fillText('♪',CX-200+i*100,1000-a*500);x.globalAlpha=1}
+ label('STRONG EMOTIONS',CX,240,Y,110);
+}
+function sceneMouse(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#c9c9c9';x.beginPath();x.ellipse(CX,780,220,140,0,0,7);x.fill();x.beginPath();x.arc(CX+200,700,90,0,7);x.fill();x.fillStyle='#e8a0a0';x.beginPath();x.arc(CX+170,610,46,0,7);x.arc(CX+260,620,40,0,7);x.fill();
+ x.fillStyle='#1d1d1f';x.beginPath();x.arc(CX+240,690,10,0,7);x.fill();x.strokeStyle='#e8a0a0';x.lineWidth=10;x.beginPath();x.moveTo(CX-210,800);x.quadraticCurveTo(CX-360,880,CX-300,1000);x.stroke();
+ label('2020 MOUSE STUDY',CX,230,Y,110);label('HELPS HAIR REGROW',CX,1100,'#fff',80);
+}
+function sceneGoose(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';x.beginPath();x.ellipse(CX-40,820,240,150,0,0,7);x.fill();x.strokeStyle='#f3efe6';x.lineWidth=60;x.lineCap='round';x.beginPath();x.moveTo(CX+150,740);x.quadraticCurveTo(CX+260,560,CX+200,460);x.stroke();x.lineCap='butt';
+ x.fillStyle='#f3efe6';x.beginPath();x.arc(CX+200,450,50,0,7);x.fill();x.fillStyle='#f0a21f';x.beginPath();x.moveTo(CX+240,440);x.lineTo(CX+310,460);x.lineTo(CX+240,475);x.fill();x.fillStyle='#1d1d1f';x.beginPath();x.arc(CX+210,435,8,0,7);x.fill();
+ label('GOOSE',CX,240,Y,140);label('+ BUMPS',CX,1100,'#fff',100);
+}
+const DRAW={arm:sceneArm,skin:sceneSkin,fur:sceneFur,cat:sceneCat,music:sceneMusic,mouse:sceneMouse,goose:sceneGoose};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>
