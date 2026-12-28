@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Hic. Hic. Hiccups seem totally pointless. So why does your body do them?","face",{q:true}],
+ ["Under your lungs is a big dome-shaped muscle called the diaphragm. It pulls down every time you breathe in.","body",{}],
+ ["A hiccup happens when the diaphragm suddenly twitches, all on its own, and yanks air into your lungs.","body",{twitch:true}],
+ ["A split second later, your vocal cords snap shut, and that slam is the hic sound.","throat",{}],
+ ["Common triggers include eating too fast, fizzy drinks, a very full stomach, or even excitement.","triggers",{}],
+ ["Here's the strange part: babies hiccup before they're even born, while they're still in the womb.","baby",{}],
+ ["Some scientists think hiccups are a leftover from our distant ancestors, like a breathing reflex in tadpoles.","tadpole",{}],
+ ["Another idea is that hiccups help babies push swallowed air out of their stomachs while they're feeding.","baby",{milk:true}],
+ ["Nobody knows for sure. And most famous cures, like holding your breath, or sipping cold water, haven't been well tested.","cures",{}],
+ ["They might work by resetting your breathing, or calming the nerves that control the diaphragm.","cures",{why:true}],
+ ["Most hiccups stop on their own within a few minutes.","timer",{}],
+ ["But the world record belongs to an American man named Charles Osborne, who hiccupped for about sixty-eight years.","record",{}],
+ ["So hiccups might be a glitch from millions of years ago, that your body never deleted.","face",{end:true}]
+];
+const KEYS=['hic','pointless','diaphragm','muscle','twitches','yanks','vocal','cords','snap','fast','fizzy','full','excitement','babies','born','womb','ancestors','tadpoles','swallowed','sure','holding','cold','nerves','minutes','record','osborne','sixty-eight','glitch'];
+window.PRON={"Hic. Hic.":"Hick! Hick!","hic sound":"hick sound"};
+
+function face(cx,cy,s,T){x.save();x.translate(cx,cy);x.scale(s,s);const j=Math.max(0,Math.sin(T*4))**20*16;x.translate(0,-j);
+ x.fillStyle='#f2c79a';x.beginPath();x.arc(0,0,200,0,7);x.fill();x.fillStyle='#1d1d1f';x.beginPath();x.arc(-70,-30,16+j*.6,0,7);x.arc(70,-30,16+j*.6,0,7);x.fill();
+ x.beginPath();x.ellipse(0,80,30,10+j*1.5,0,0,7);x.fill();x.restore();
+ if(Math.sin(T*4)>.8){label('HIC!',cx+260*s,cy-200*s,Y,90)}}
+function sceneFace(T,p,o,dur,lt){
+ bgDiagram(T);face(CX,760,1.2,T);
+ if(o.q){label('WHY DO WE HICCUP?',CX,250,'#fff',100)}
+ if(o.end){label('AN ANCIENT GLITCH',CX,230,Y,100);label('NEVER DELETED',CX,350,'#fff',96)}
+}
+function torso(T,tw){x.fillStyle='#f2c79a';rr(260,420,560,760,140);x.fill();x.fillStyle='#e8a0a8';x.beginPath();x.ellipse(430,700,110,190,0,0,7);x.ellipse(650,700,110,190,0,0,7);x.fill();
+ const d=tw?Math.max(0,Math.sin(T*5))**12*60:Math.sin(T*1.5)*20;x.strokeStyle='#c0303a';x.lineWidth=20;x.beginPath();x.moveTo(300,920+d*.3);x.quadraticCurveTo(CX,820+d,780,920+d*.3);x.stroke()}
+function sceneBody(T,p,o,dur,lt){
+ bgDiagram(T);torso(T,o.twitch);
+ if(o.twitch){for(let i=0;i<5;i++){const a=(T*1.2+i/5)%1;x.fillStyle='rgba(111,182,230,.8)';x.beginPath();x.arc(CX-40+i*20,380+a*200,12,0,7);x.fill()}label('SUDDEN TWITCH',CX,240,RED,110)}
+ else{label('THE DIAPHRAGM',CX,240,Y,110);label('UNDER YOUR LUNGS',CX,1250-60,'#fff',0)}
+}
+function sceneThroat(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e8a0a8';rr(CX-140,420,280,700,60);x.fill();const c=Math.sin(T*4)>.6;
+ x.fillStyle='#b5505a';x.beginPath();x.moveTo(CX-120,760);x.lineTo(CX-(c?4:60),720);x.lineTo(CX-(c?4:60),800);x.fill();x.beginPath();x.moveTo(CX+120,760);x.lineTo(CX+(c?4:60),720);x.lineTo(CX+(c?4:60),800);x.fill();
+ if(c)label('HIC!',CX+300,700,Y,100);label('VOCAL CORDS SNAP SHUT',CX,240,'#fff',90);
+}
+function sceneTriggers(T,p,o,dur,lt){
+ bgDiagram(T);const I=[['EATING FAST','#f0a21f'],['FIZZY DRINKS','#6fb6e6'],['FULL STOMACH','#e88a8a'],['EXCITEMENT',Y]];
+ I.forEach(([t,c],i)=>{const a=Math.min(1,(lt-i*.6)/.3);if(a<=0)return;x.globalAlpha=a;const y=440+i*170;x.fillStyle='#232c3b';rr(140,y,800,140,20);x.fill();x.fillStyle=c;x.beginPath();x.arc(230,y+70,40,0,7);x.fill();label(t,600,y+70,'#fff',70);x.globalAlpha=1});
+ label('COMMON TRIGGERS',CX,250,Y,110);
+}
+function sceneBaby(T,p,o,dur,lt){
+ bgDiagram(T);if(o.milk){x.fillStyle='#f2c79a';x.beginPath();x.arc(CX-80,760,140,0,7);x.fill();x.fillStyle='#f3f3f3';rr(CX+60,680,200,90,40);x.fill();x.fillStyle='#e8a0a8';x.beginPath();x.arc(CX+60,725,30,0,7);x.fill();
+  for(let i=0;i<4;i++){const a=(T*.8+i/4)%1;x.strokeStyle=`rgba(255,255,255,${1-a})`;x.lineWidth=5;x.beginPath();x.arc(CX-80,600-a*150,18,0,7);x.stroke()}label('PUSHING OUT AIR?',CX,240,Y,110)}
+ else{x.fillStyle='rgba(232,160,168,.4)';x.beginPath();x.arc(CX,760,300,0,7);x.fill();x.fillStyle='#f2c79a';x.beginPath();x.arc(CX+40,680,100,0,7);x.fill();x.beginPath();x.ellipse(CX-40,840,150,110,.4,0,7);x.fill();
+  label('HICCUPS IN THE WOMB',CX,240,Y,100)}
+}
+function sceneTadpole(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,1300);g.addColorStop(0,'#2a6a5a');g.addColorStop(1,'#0f2a24');x.fillStyle=g;x.fillRect(0,0,W,1920);
+ for(let i=0;i<4;i++){const tx=200+((T*70+i*240)%800),ty=600+i*110;x.fillStyle='#d9d0a0';x.beginPath();x.ellipse(tx,ty,50,38,0,0,7);x.fill();x.strokeStyle='#d9d0a0';x.lineWidth=14;x.beginPath();x.moveTo(tx-40,ty);x.quadraticCurveTo(tx-90,ty+Math.sin(T*8+i)*30,tx-130,ty);x.stroke()}
+ label('A TADPOLE LEFTOVER?',CX,240,Y,100);
+}
+function sceneCures(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='rgba(255,255,255,.15)';x.fillRect(200,540,220,380);x.fillStyle='#6fb6e6';x.fillRect(210,620,200,290);
+ x.fillStyle='#f2c79a';x.beginPath();x.arc(760,730,140,0,7);x.fill();x.fillStyle='#1d1d1f';x.beginPath();x.arc(715,700,12,0,7);x.arc(805,700,12,0,7);x.fill();x.fillStyle='#e8a0a8';x.beginPath();x.arc(760,790,30,0,7);x.fill();
+ label('COLD WATER',310,1000,'#fff',56);label('HOLD YOUR BREATH',760,1000,'#fff',56);
+ if(o.why){label('RESET BREATHING?',CX,230,Y,110);label('CALM THE NERVES?',CX,350,'#fff',96)}else{label('NOT WELL TESTED',CX,240,Y,110)}
+}
+function sceneTimer(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';x.beginPath();x.arc(CX,760,260,0,7);x.fill();const k=(lt%5)/5;x.fillStyle='#3d8a4a';x.beginPath();x.moveTo(CX,760);x.arc(CX,760,230,-1.57,-1.57+k*6.283);x.fill();
+ label('USUALLY GONE',CX,230,'#fff',110);label('IN MINUTES',CX,350,Y,110);
+}
+function sceneRecord(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3c040';x.beginPath();x.moveTo(CX-180,520);x.lineTo(CX+180,520);x.quadraticCurveTo(CX+170,820,CX,860);x.quadraticCurveTo(CX-170,820,CX-180,520);x.fill();x.fillRect(CX-30,860,60,120);x.fillRect(CX-130,980,260,50);
+ x.strokeStyle='#f3c040';x.lineWidth=24;x.beginPath();x.arc(CX-190,620,60,1.6,4.7);x.stroke();x.beginPath();x.arc(CX+190,620,60,-1.6,1.6);x.stroke();
+ label('~68 YEARS',CX,680,'#1d1d1f',0);label('CHARLES OSBORNE',CX,230,'#fff',100);label('~68 YEARS OF HICCUPS',CX,350,Y,86);
+}
+const DRAW={face:sceneFace,body:sceneBody,throat:sceneThroat,triggers:sceneTriggers,baby:sceneBaby,tadpole:sceneTadpole,cures:sceneCures,timer:sceneTimer,record:sceneRecord};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

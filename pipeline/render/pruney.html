@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Stay in the bath long enough, and your fingers turn wrinkly, like raisins. But it's not just because your skin soaks up water.","hand",{q:true}],
+ ["For a long time, that's what people thought: the outer layer of skin absorbs water, swells up, and buckles.","skin",{swell:true}],
+ ["But doctors noticed something odd. When the nerves to a finger were damaged, that finger didn't wrinkle at all.","hand",{nerve:true}],
+ ["That means the wrinkles are controlled by your nervous system. Your body is doing it on purpose.","hand",{brain:true}],
+ ["Here's how it works. After a few minutes in water, the blood vessels under the skin of your fingertips tighten up.","skin",{vessels:true}],
+ ["The soft tissue underneath shrinks a little, and the skin on top folds into ridges and valleys.","skin",{vessels:true,fold:true}],
+ ["It only happens on your fingers and toes, where the skin is thick and tightly attached underneath.","hand",{where:true}],
+ ["So why would your body bother? One popular idea is grip.","tread",{}],
+ ["The wrinkles might work like the treads on a tire, channeling water away so you can hold wet things better.","tread",{tire:true}],
+ ["In a 2013 experiment, people with wrinkly fingers moved wet marbles faster than people with smooth fingers.","marble",{}],
+ ["But not every study has found the same result, so scientists are still debating it.","marble",{debate:true}],
+ ["Either way, it's harmless, and your fingers go back to normal soon after they dry off.","hand",{dry:true}],
+ ["So pruney fingers aren't soggy skin. They might be your body's built-in rain treads.","hand",{end:true}]
+];
+const KEYS=['wrinkly','raisins','soaks','swells','buckles','nerves','damaged','nervous','purpose','vessels','tighten','shrinks','ridges','fingers','toes','thick','grip','treads','tire','2013','marbles','faster','debating','harmless','normal','rain'];
+
+function hand(cx,cy,s,wr,col='#f2c79a'){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=col;rr(-170,0,340,300,80);x.fill();
+ [[-150,-260,70],[-70,-330,72],[10,-350,72],[90,-310,70]].forEach(([fx,fy,w])=>{rr(fx,fy,w,fy*-1+40,35);x.fill()});x.save();x.translate(150,60);x.rotate(.7);rr(-35,-200,70,220,35);x.fill();x.restore();
+ if(wr>0){x.strokeStyle=`rgba(160,100,70,${wr})`;x.lineWidth=4;[[-150,-260,70],[-70,-330,72],[10,-350,72],[90,-310,70]].forEach(([fx,fy,w])=>{for(let i=0;i<5;i++){x.beginPath();x.moveTo(fx+10,fy+30+i*16);x.quadraticCurveTo(fx+w/2,fy+22+i*16+Math.sin(i)*8,fx+w-10,fy+30+i*16);x.stroke()}})}
+ x.restore()}
+function sceneHand(T,p,o,dur,lt){
+ bgDiagram(T);const wr=o.dry?Math.max(0,1-lt/3):o.nerve||o.where||o.brain||o.q||o.end?1:0;
+ if(o.nerve){hand(CX,840,1.1,1);x.fillStyle='rgba(30,40,60,.75)';rr(CX-75-6,840-330*1.1-10,90,170,30);x.fill();label('NO WRINKLES',CX-20,470,Y,0);label('DAMAGED NERVE',CX,240,RED,100);label('= NO WRINKLES',CX,360,'#fff',90)}
+ else hand(CX,840,1.1,wr);
+ if(o.q){for(let i=0;i<14;i++){const a=(T*.5+i/14)%1;x.fillStyle='rgba(111,182,230,.7)';x.beginPath();x.arc(180+i*55,1100-a*60,10,0,7);x.fill()}label('PRUNEY FINGERS',CX,230,Y,110);label('WHY?',CX,350,'#fff',110)}
+ if(o.brain){label('YOUR NERVES',CX,230,'#fff',110);label('DO IT ON PURPOSE',CX,350,Y,96)}
+ if(o.where){label('FINGERS + TOES',CX,230,Y,110);label('ONLY',CX,350,'#fff',100)}
+ if(o.dry){label('HARMLESS',CX,230,Y,120);label('GONE WHEN DRY',CX,350,'#fff',96)}
+ if(o.end){label('BUILT-IN',CX,230,'#fff',110);label('RAIN TREADS',CX,350,Y,120)}
+}
+function sceneSkin(T,p,o,dur,lt){
+ bgDiagram(T);const k=o.fold?Math.min(1,lt/2):0,sw=o.swell?Math.min(1,lt/2):0;
+ x.fillStyle='#f2c79a';x.beginPath();x.moveTo(80,700);for(let xx=80;xx<=1000;xx+=10){x.lineTo(xx,700-sw*30+Math.sin(xx/40)*k*40)}x.lineTo(1000,800);x.lineTo(80,800);x.fill();
+ x.fillStyle='#e8a08a';x.fillRect(80,800,920,300-k*40);
+ if(o.vessels){const w=22-(o.fold?14:Math.min(1,lt/1.5)*14);x.strokeStyle='#c0303a';x.lineWidth=w;x.beginPath();x.moveTo(80,960);x.bezierCurveTo(400,900,700,1020,1000,940);x.stroke()}
+ if(o.swell){for(let i=0;i<10;i++){const a=(T*.6+i/10)%1;x.fillStyle='#6fb6e6';x.beginPath();x.arc(120+i*90,560+a*130,10,0,7);x.fill()}label('SKIN SOAKS UP WATER?',CX,240,'#fff',96);label('THE OLD IDEA',CX,1180,Y,80)}
+ else if(o.fold){label('SKIN FOLDS',CX,230,Y,120);label('INTO RIDGES',CX,350,'#fff',100)}
+ else{label('VESSELS TIGHTEN',CX,240,RED,110)}
+}
+function sceneTread(T,p,o,dur,lt){
+ bgDiagram(T);if(o.tire){x.fillStyle='#2a2a2e';x.beginPath();x.arc(CX,760,300,0,7);x.fill();x.fillStyle='#8a929c';x.beginPath();x.arc(CX,760,140,0,7);x.fill();x.save();x.translate(CX,760);x.rotate(T*.5);x.strokeStyle='#4a4a52';x.lineWidth=14;for(let i=0;i<24;i++){x.rotate(.2618);x.beginPath();x.moveTo(0,-290);x.lineTo(30,-220);x.stroke()}x.restore();
+  label('LIKE TIRE TREADS',CX,230,Y,110);label('CHANNEL WATER AWAY',CX,350,'#fff',80)}
+ else{hand(CX,840,1.1,1);label('THE GRIP IDEA',CX,240,Y,120)}
+}
+function sceneMarble(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#3a6ea5';rr(140,720,320,240,20);x.fill();x.fillStyle='#232c3b';rr(620,720,320,240,20);x.fill();
+ const C=['#e63b2e','#f0a21f','#3d8a4a','#9a5ad6'];for(let i=0;i<6;i++){const k=((lt*.5)+i*.15)%1;const mx=200+k*640,my=840-Math.sin(k*Math.PI)*260;x.fillStyle=C[i%4];x.beginPath();x.arc(mx,my,22,0,7);x.fill()}
+ if(o.debate){label('STILL DEBATED',CX,240,Y,120);label('MIXED RESULTS',CX,1120,'#fff',86)}else{label('2013 EXPERIMENT',CX,230,Y,110);label('WET MARBLES',CX,350,'#fff',96)}
+}
+const DRAW={hand:sceneHand,skin:sceneSkin,tread:sceneTread,marble:sceneMarble};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

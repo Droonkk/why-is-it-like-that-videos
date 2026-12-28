@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Sometimes the Moon rises looking absolutely huge. Then a few hours later, high in the sky, it looks small again. But it never actually changed size.","rise",{q:true}],
+ ["If you take a photo of the Moon low on the horizon, and another when it's high up, it's the same size in both.","photo",{}],
+ ["In fact, the Moon is slightly farther away from you when it's on the horizon, so it's technically a tiny bit smaller.","dist",{}],
+ ["This is called the Moon illusion. The trick is happening inside your brain, not in the sky.","brain",{}],
+ ["Here's a test. Next time the Moon looks huge, hold your arm out, and cover it with your thumbnail or a pencil eraser.","thumb",{low:true}],
+ ["Try it again later when it's high up. It'll cover about the same amount.","thumb",{}],
+ ["People have argued about this for over two thousand years. Even ancient Greek thinkers wrote about it.","greek",{}],
+ ["One idea is that your brain treats the sky like a flattened dome, so things near the horizon seem farther away.","dome",{}],
+ ["And if your brain thinks something is farther away, but it looks the same size, it decides it must be bigger.","dome",{bigger:true}],
+ ["Another idea is comparison. Near the horizon, you see the Moon next to trees and buildings, which makes it seem large.","compare",{}],
+ ["High in the empty sky, there's nothing to compare it to.","compare",{empty:true}],
+ ["The honest answer? Scientists still don't fully agree on why it happens.","rise",{debate:true}],
+ ["So the giant Moon is real in your mind, but not in the sky.","rise",{end:true}]
+];
+const KEYS=['huge','small','size','photo','same','farther','smaller','illusion','brain','thumbnail','eraser','two','thousand','greek','dome','horizon','bigger','comparison','trees','buildings','empty','agree','mind'];
+
+function night(T){const g=x.createLinearGradient(0,0,0,1200);g.addColorStop(0,'#0b1430');g.addColorStop(1,'#2a3a6a');x.fillStyle=g;x.fillRect(0,0,W,1920);x.fillStyle='#fff';for(let i=0;i<70;i++)x.fillRect((i*197)%W,(i*131)%900,3,3)}
+function city(){x.fillStyle='#141824';const B=[[0,180],[90,260],[200,150],[300,320],[420,200],[520,280],[640,170],[740,240],[860,300],[960,190]];B.forEach(([bx,h])=>x.fillRect(bx,1100-h,100,h));x.fillRect(0,1100,W,820);
+ x.fillStyle='#ffd86b';for(let i=0;i<40;i++)x.fillRect((i*67)%1040+10,900+(i*41)%180,10,14)}
+function moon(cx,cy,r,col='#f3e6c0'){x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.fillStyle='rgba(0,0,0,.1)';x.beginPath();x.arc(cx-r*.3,cy-r*.2,r*.2,0,7);x.arc(cx+r*.25,cy+r*.3,r*.14,0,7);x.fill()}
+function sceneRise(T,p,o,dur,lt){
+ night(T);moon(760,880,170,'#f6c98a');city();
+ if(o.q){label('THE GIANT MOON',CX,230,Y,110);label("ISN'T REALLY BIGGER",CX,350,'#fff',86)}
+ if(o.debate){label('STILL NOT SETTLED',CX,240,Y,110)}
+ if(o.end){label('BIG IN YOUR MIND',CX,230,Y,110);label('NOT IN THE SKY',CX,350,'#fff',96)}
+}
+function scenePhoto(T,p,o,dur,lt){
+ bgDiagram(T);for(const [cx,low] of [[320,true],[760,false]]){x.fillStyle='#f3efe6';rr(cx-180,460,360,500,14);x.fill();x.fillStyle='#16203a';x.fillRect(cx-160,480,320,400);moon(cx,low?800:560,40,low?'#f6c98a':'#f3e6c0');if(low){x.fillStyle='#0a0d16';x.fillRect(cx-160,830,320,50)}}
+ label('LOW',320,1020,'#fff',60);label('HIGH',760,1020,'#fff',60);label('SAME SIZE',CX,250,Y,130);
+}
+function sceneDist(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#3a8ad6';x.beginPath();x.arc(320,1000,260,0,7);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(320,740,14,0,7);x.fill();x.beginPath();x.arc(580,1000,14,0,7);x.fill();
+ moon(860,420,50);x.strokeStyle=Y;x.lineWidth=5;x.setLineDash([12,10]);x.beginPath();x.moveTo(320,740);x.lineTo(830,440);x.moveTo(580,1000);x.lineTo(840,460);x.stroke();x.setLineDash([]);
+ label('MOON OVERHEAD',380,690,'#fff',44);label('MOON ON HORIZON',560,1070,'#fff',44);
+ label('SLIGHTLY FARTHER',CX,230,Y,100);label('AT THE HORIZON',CX,350,'#fff',90);
+}
+function sceneBrain(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e8a0b0';x.beginPath();x.ellipse(CX,760,280,210,0,0,7);x.fill();x.strokeStyle='#c07088';x.lineWidth=8;for(let i=0;i<6;i++){x.beginPath();x.arc(CX-200+i*80,760+Math.sin(i)*40,60,0,3);x.stroke()}x.beginPath();x.moveTo(CX,560);x.lineTo(CX,960);x.stroke();
+ moon(CX+260,500,60);label('THE MOON ILLUSION',CX,240,Y,100);label("IT'S IN YOUR BRAIN",CX,1110,'#fff',80);
+}
+function sceneThumb(T,p,o,dur,lt){
+ night(T);if(o.low){moon(CX,860,150,'#f6c98a');city()}else{moon(CX,420,150);x.fillStyle='#141824';x.fillRect(0,1100,W,820)}
+ const ty=o.low?860:420;x.fillStyle='#e0b08a';rr(CX-60,ty-60,120,600,50);x.fill();x.fillStyle='#f3d6c0';rr(CX-44,ty-50,88,90,30);x.fill();
+ label(o.low?'COVER IT WITH YOUR THUMB':'SAME AMOUNT COVERED',CX,240,o.low?Y:'#fff',80);
+}
+function sceneGreek(T,p,o,dur,lt){
+ night(T);x.fillStyle='#e9dfc6';x.fillRect(200,700,680,40);for(let i=0;i<6;i++)x.fillRect(220+i*120,740,50,320);x.beginPath();x.moveTo(180,700);x.lineTo(CX,580);x.lineTo(900,700);x.fill();x.fillRect(180,1060,720,40);moon(860,320,70);
+ label('2,000+ YEARS',CX,230,Y,120);label('OF ARGUING',CX,350,'#fff',100);
+}
+function sceneDome(T,p,o,dur,lt){
+ night(T);x.fillStyle='#141824';x.fillRect(0,1060,W,860);x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=6;x.setLineDash([16,12]);x.beginPath();x.ellipse(CX,1060,480,300,0,Math.PI,0);x.stroke();x.setLineDash([]);
+ x.fillStyle='#fff';x.beginPath();x.arc(CX,1060,16,0,7);x.fill();moon(CX,760,34);const b=o.bigger?1+Math.min(1,lt/2)*.8:1;moon(CX+460,1000,34*b,'#f6c98a');
+ if(o.bigger){label('FARTHER + SAME SIZE',CX,230,'#fff',90);label('= MUST BE BIGGER',CX,350,Y,96)}else{label('A FLATTENED DOME',CX,240,Y,110)}
+}
+function sceneCompare(T,p,o,dur,lt){
+ night(T);if(o.empty){moon(CX,560,80);x.fillStyle='#141824';x.fillRect(0,1100,W,820);label('NOTHING TO COMPARE',CX,240,'#fff',96)}
+ else{moon(CX,960,80,'#f6c98a');x.fillStyle='#141824';for(let i=0;i<5;i++){x.beginPath();x.moveTo(100+i*220,1100);x.lineTo(160+i*220,880);x.lineTo(220+i*220,1100);x.fill()}x.fillRect(0,1100,W,820);label('TREES + BUILDINGS',CX,230,Y,110);label('MAKE IT SEEM BIG',CX,350,'#fff',90)}
+}
+const DRAW={rise:sceneRise,photo:scenePhoto,dist:sceneDist,brain:sceneBrain,thumb:sceneThumb,greek:sceneGreek,dome:sceneDome,compare:sceneCompare};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

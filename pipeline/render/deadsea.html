@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["There's a lake where you can lie back and float like a pool toy, without even trying. It's called the Dead Sea.","float",{q:true}],
+ ["It sits between Jordan, Israel and the West Bank, and its shore is the lowest land on Earth, more than four hundred meters below sea level.","map",{}],
+ ["Its water is around a third salt. That's almost ten times saltier than the ocean.","glass",{}],
+ ["So how did it get so salty? Water flows in, mostly from the Jordan River. But there's no river flowing out.","flow",{}],
+ ["The only way out is up. In the hot desert sun, the water evaporates, and leaves its salt and minerals behind.","flow",{evap:true}],
+ ["Over thousands of years, that salt has piled up, making the water thicker and heavier.","flow",{build:true}],
+ ["All that dissolved salt makes the water much denser than your body. So it pushes you up, and you float high on the surface.","float",{dense:true}],
+ ["It's so salty that fish can't live in it. That's where the name Dead Sea comes from.","nofish",{}],
+ ["Though it's not totally lifeless. Tiny microbes that love salt still survive there.","nofish",{microbes:true}],
+ ["Visitors are warned not to splash, and never to get the water in their eyes. It really stings.","warn",{}],
+ ["And the Dead Sea is shrinking. Its level drops more than a meter every year.","shrink",{}],
+ ["That's because much of the river water that used to fill it now gets used by farms and towns, and the minerals are also mined.","shrink",{why:true}],
+ ["So the Dead Sea floats you up because the desert has been boiling it down for thousands of years.","float",{end:true}]
+];
+const KEYS=['float','dead','lowest','four','hundred','below','third','ten','saltier','jordan','out','evaporates','minerals','thousands','denser','fish','microbes','splash','eyes','stings','shrinking','meter','farms','mined','desert'];
+
+function desert(T){sky(0,0,W,900,T);x.fillStyle='#d9b87a';x.fillRect(0,880,W,1040);x.beginPath();x.moveTo(0,900);x.lineTo(0,640);x.lineTo(260,560);x.lineTo(520,640);x.lineTo(800,540);x.lineTo(1080,620);x.lineTo(1080,900);x.fill()}
+function sea(T){x.fillStyle='#4aa0b8';x.fillRect(0,880,W,1040);x.fillStyle='rgba(255,255,255,.25)';for(let i=0;i<8;i++)x.fillRect((i*160+T*30)%W,900+i*30,120,6)}
+function person(cx,cy,T){x.save();x.translate(cx,cy+Math.sin(T*1.5)*6);x.fillStyle='#e0b08a';rr(-160,-30,300,60,30);x.fill();x.beginPath();x.arc(170,-10,40,0,7);x.fill();x.fillStyle='#e63b2e';rr(-60,-32,90,64,20);x.fill();
+ x.fillStyle='#e0b08a';x.save();x.translate(-20,-20);x.rotate(-.8);rr(-14,-140,28,140,14);x.fill();x.restore();x.fillStyle='#3a3a6a';x.fillRect(70,-60,120,14);x.restore()}
+function sceneFloat(T,p,o,dur,lt){
+ desert(T);sea(T);person(CX,880,T);
+ if(o.dense){x.fillStyle=Y;for(let i=0;i<3;i++){const ax=CX-120+i*120;x.beginPath();x.moveTo(ax,960);x.lineTo(ax-24,1010);x.lineTo(ax+24,1010);x.fill();x.fillRect(ax-8,1010,16,60)}label('DENSER WATER',CX,230,Y,110);label('PUSHES YOU UP',CX,350,'#fff',96)}
+ if(o.q){label('FLOAT WITHOUT TRYING',CX,240,'#fff',90);label('THE DEAD SEA',CX,360,Y,110)}
+ if(o.end){label('BOILED DOWN',CX,230,'#fff',110);label('BY THE DESERT',CX,350,Y,110)}
+}
+function sceneMap(T,p,o,dur,lt){
+ desert(T);x.fillStyle='#4aa0b8';x.fillRect(0,1060,W,860);
+ x.strokeStyle=Y;x.lineWidth=6;x.setLineDash([16,12]);x.beginPath();x.moveTo(0,620);x.lineTo(W,620);x.stroke();x.setLineDash([]);label('SEA LEVEL',170,580,'#fff',50);
+ x.fillStyle=Y;x.beginPath();x.moveTo(900,1040);x.lineTo(870,990);x.lineTo(930,990);x.fill();x.fillRect(894,660,12,330);
+ label('-430 M',820,830,Y,80);label('LOWEST LAND ON EARTH',CX,240,'#fff',90);
+}
+function sceneGlass(T,p,o,dur,lt){
+ bgDiagram(T);const g=(cx,frac,lab,col)=>{x.fillStyle='rgba(255,255,255,.15)';x.fillRect(cx-120,480,240,520);x.fillStyle='#4aa0b8';x.fillRect(cx-110,560,220,430);x.fillStyle='#fff';x.fillRect(cx-110,990-430*frac,220,430*frac);label(lab,cx,1080,col,60)};
+ g(320,.035,'OCEAN ~3.5%','#fff');g(760,.34,'DEAD SEA ~34%',Y);label('~10X SALTIER',CX,250,Y,120);
+}
+function sceneFlow(T,p,o,dur,lt){
+ desert(T);x.fillStyle='#4aa0b8';x.beginPath();x.ellipse(CX+100,1000,360,140,0,0,7);x.fill();
+ x.strokeStyle='#5fa8de';x.lineWidth=40;x.lineCap='round';x.beginPath();x.moveTo(140,560);x.quadraticCurveTo(220,800,CX-220,960);x.stroke();x.lineCap='butt';
+ if(!o.evap&&!o.build){x.fillStyle=RED;x.font='140px Anton';x.textAlign='center';x.fillText('✗',CX+500-40,1040);label('IN: JORDAN RIVER',CX,230,'#fff',96);label('OUT: NOTHING',CX,350,Y,100)}
+ if(o.evap){x.fillStyle='#ffd86b';x.beginPath();x.arc(880,250,80,0,7);x.fill();for(let i=0;i<10;i++){const a=(T*.5+i/10)%1;x.fillStyle=`rgba(255,255,255,${1-a})`;x.beginPath();x.arc(CX-150+i*55,960-a*360,12,0,7);x.fill()}label('ONLY WAY OUT: UP',CX,230,Y,100);label('SALT STAYS',CX,1180,'#fff',80)}
+ if(o.build){const n=Math.floor(40+lt*20);for(let i=0;i<n;i++){x.fillStyle='#fff';x.fillRect(CX-220+(i*71)%640,920+(i*37)%150,9,9)}label('SALT PILES UP',CX,240,Y,110)}
+}
+function sceneNofish(T,p,o,dur,lt){
+ sea(T);x.fillStyle='#4aa0b8';x.fillRect(0,0,W,1920);
+ if(o.microbes){for(let i=0;i<30;i++){x.fillStyle=['#e88aa0','#f0c060'][i%2];x.beginPath();x.arc(140+(i*131)%800+Math.sin(T+i)*10,500+(i*97)%560,10+(i%3)*5,0,7);x.fill()}label('SALT-LOVING MICROBES',CX,240,'#fff',90)}
+ else{x.fillStyle='#f0a21f';x.beginPath();x.ellipse(CX,760,150,80,0,0,7);x.fill();x.beginPath();x.moveTo(CX-140,760);x.lineTo(CX-240,690);x.lineTo(CX-240,830);x.fill();x.strokeStyle=RED;x.lineWidth=20;x.beginPath();x.arc(CX,760,260,0,7);x.moveTo(CX-180,580);x.lineTo(CX+180,940);x.stroke();label('NO FISH',CX,240,RED,130)}
+}
+function sceneWarn(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#fff';x.beginPath();x.ellipse(CX,740,260,140,0,0,7);x.fill();x.fillStyle='#3a6ea5';x.beginPath();x.arc(CX,740,110,0,7);x.fill();x.fillStyle='#1d1d1f';x.beginPath();x.arc(CX,740,50,0,7);x.fill();
+ x.strokeStyle=RED;x.lineWidth=6;for(let i=0;i<6;i++){x.beginPath();x.moveTo(CX-240+i*20,700+i*10);x.lineTo(CX-180+i*20,720+i*8);x.stroke()}
+ label("DON'T SPLASH",CX,240,Y,120);label('IT REALLY STINGS',CX,1100,'#fff',86);
+}
+function sceneShrink(T,p,o,dur,lt){
+ desert(T);x.fillStyle='#e9dcb0';x.fillRect(0,880,W,1040);const k=Math.min(1,lt/3);x.fillStyle='#4aa0b8';x.fillRect(0,880+k*200,W,1040);
+ for(let i=0;i<4;i++){x.fillStyle='rgba(120,100,60,.6)';x.fillRect(0,900+i*50,W,4)}
+ if(o.why){x.fillStyle='#5f9e5a';for(let i=0;i<6;i++)x.fillRect(80+i*160,780,120,60);label('WATER USED UPSTREAM',CX,230,'#fff',90);label('+ MINERAL MINING',CX,350,Y,90)}
+ else{label('SHRINKING',CX,230,RED,120);label('1+ METER A YEAR',CX,350,'#fff',96)}
+}
+const DRAW={float:sceneFloat,map:sceneMap,glass:sceneGlass,flow:sceneFlow,nofish:sceneNofish,warn:sceneWarn,shrink:sceneShrink};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>
