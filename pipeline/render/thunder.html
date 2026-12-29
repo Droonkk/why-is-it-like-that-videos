@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Flash. Then a few seconds later, boom. Lightning and thunder happen at the same moment. So why do you always see the flash first?","storm",{q:true}],
+ ["A bolt of lightning is a giant electric spark, jumping between a cloud and the ground, or between clouds.","storm",{bolt:true}],
+ ["It heats the air around it to around thirty thousand degrees Celsius. That's hotter than the surface of the Sun.","heat",{}],
+ ["That super-heated air expands so fast, it creates a shock wave. And that shock wave is the thunder you hear.","heat",{boom:true}],
+ ["So the light and the sound start at the exact same time. But they travel at very different speeds.","race",{start:true}],
+ ["Light is ridiculously fast, about three hundred thousand kilometers every second. It reaches you almost instantly.","race",{light:true}],
+ ["Sound is much slower. It moves about three hundred and forty meters per second.","race",{sound:true}],
+ ["That's why there's a gap. And you can use it to work out how far away the storm is.","count",{}],
+ ["Count the seconds between the flash and the thunder. Divide by three to get the distance in kilometers, or by five for miles.","count",{math:true}],
+ ["Thunder rumbles instead of cracking once, because sound from different parts of the long bolt reaches you at different times.","rumble",{}],
+ ["If you can hear thunder at all, the storm is close enough for lightning to reach you.","safe",{}],
+ ["That's why safety experts say: when thunder roars, go indoors.","safe",{indoor:true}],
+ ["So every storm is a race between light and sound, and light wins every time.","storm",{end:true}]
+];
+const KEYS=['flash','boom','same','first','spark','thirty','thousand','hotter','sun','expands','shock','thunder','speeds','light','instantly','sound','slower','gap','far','count','three','five','rumbles','close','indoors','race','wins'];
+window.PRON={"Flash. Then":"Flash! Then","boom.":"boom!"};
+
+function stormSky(T,dark=1){const g=x.createLinearGradient(0,0,0,1200);g.addColorStop(0,'#1a1f2e');g.addColorStop(1,'#3a4256');x.fillStyle=g;x.fillRect(0,0,W,1920);
+ x.fillStyle='#2a3040';for(let i=0;i<6;i++){x.beginPath();x.ellipse(120+i*180,420+Math.sin(i)*30,170,90,0,0,7);x.fill()}x.fillStyle='#243a2a';x.fillRect(0,1080,W,840)}
+function bolt(x0,y0,y1,T,w=12){x.strokeStyle='#fff8c0';x.lineWidth=w;x.shadowColor='#fff';x.shadowBlur=30;x.beginPath();x.moveTo(x0,y0);let xx=x0;for(let y=y0;y<y1;y+=60){xx+=((y*7)%50)-25;x.lineTo(xx,y+60)}x.stroke();x.shadowBlur=0}
+function sceneStorm(T,p,o,dur,lt){
+ stormSky(T);const fl=(T%3)<.15;if(fl||o.bolt){x.fillStyle='rgba(255,255,255,.12)';x.fillRect(0,0,W,1920);bolt(560,480,1080,T)}
+ x.fillStyle='#141a14';x.fillRect(120,960,160,120);x.beginPath();x.moveTo(100,960);x.lineTo(200,880);x.lineTo(300,960);x.fill();
+ if(o.q){label('FLASH... BOOM',CX,230,Y,120);label('WHY THE GAP?',CX,350,'#fff',100)}
+ if(o.bolt){label('A GIANT SPARK',CX,240,Y,120)}
+ if(o.end){label('LIGHT VS SOUND',CX,230,'#fff',110);label('LIGHT ALWAYS WINS',CX,350,Y,96)}
+}
+function sceneHeat(T,p,o,dur,lt){
+ stormSky(T);bolt(CX,300,1080,T,18);
+ if(o.boom){for(let i=0;i<4;i++){const r=((T*300)+i*90)%420+40;x.strokeStyle=`rgba(255,255,255,${1-r/460})`;x.lineWidth=10;x.beginPath();x.arc(CX,700,r,0,7);x.stroke()}label('SHOCK WAVE',CX,230,Y,120);label('= THUNDER',CX,350,'#fff',110)}
+ else{x.fillStyle='rgba(255,160,60,.3)';x.beginPath();x.arc(CX,700,150,0,7);x.fill();label('~30,000°C',CX,230,RED,130);label('HOTTER THAN THE SUN',CX,350,'#fff',86)}
+}
+function sceneRace(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#232c3b';x.fillRect(80,580,920,120);x.fillRect(80,860,920,120);
+ const k=Math.min(1,lt/2.5);const lx=o.start?100:100+(o.light||o.sound?880:0)*(o.light?Math.min(1,lt*4):1);const sx=o.start?100:100+(o.sound?k*300:o.light?Math.min(1,lt/2.5)*40:0);
+ x.fillStyle=Y;x.beginPath();x.arc(Math.min(960,lx),640,40,0,7);x.fill();x.fillStyle='#6fb6e6';x.beginPath();x.arc(sx,920,40,0,7);x.fill();
+ x.fillStyle='#fff';x.fillRect(980,560,10,440);
+ label('LIGHT',200,540,Y,56);label('SOUND',200,820,'#6fb6e6',56);
+ if(o.start){label('SAME START',CX,240,'#fff',120)}
+ if(o.light){label('300,000 KM/S',CX,230,Y,120);label('ALMOST INSTANT',CX,350,'#fff',90)}
+ if(o.sound){label('~340 M/S',CX,230,'#6fb6e6',130);label('WAY SLOWER',CX,350,'#fff',100)}
+}
+function sceneCount(T,p,o,dur,lt){
+ bgDiagram(T);const n=Math.floor(lt)%10;x.fillStyle='#f3efe6';x.beginPath();x.arc(CX,700,200,0,7);x.fill();x.fillStyle='#1d1d1f';x.font='220px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(String(n),CX,710);
+ if(o.math){label('SECONDS ÷ 3 = KM',CX,1000,Y,90);label('SECONDS ÷ 5 = MILES',CX,1120,'#fff',80);label('COUNT THE GAP',CX,240,'#fff',110)}
+ else{label('HOW FAR AWAY?',CX,240,Y,120)}
+}
+function sceneRumble(T,p,o,dur,lt){
+ stormSky(T);bolt(300,300,1080,T,12);x.fillStyle='#fff';x.beginPath();x.arc(860,1040,24,0,7);x.fill();
+ [[300,360],[330,640],[290,940]].forEach(([bx,by],i)=>{x.strokeStyle=['#ffd21f','#f0a21f','#e63b2e'][i];x.lineWidth=6;x.setLineDash([14,10]);x.beginPath();x.moveTo(bx,by);x.lineTo(860,1040);x.stroke()});x.setLineDash([]);
+ label('DIFFERENT DISTANCES',CX,230,Y,100);label('= A LONG RUMBLE',CX,350,'#fff',96);
+}
+function sceneSafe(T,p,o,dur,lt){
+ stormSky(T);if(o.indoor){x.fillStyle='#8a6a4a';x.fillRect(320,700,440,380);x.fillStyle='#6b3a2a';x.beginPath();x.moveTo(290,700);x.lineTo(CX,520);x.lineTo(790,700);x.fill();x.fillStyle='#ffe9a0';x.fillRect(380,780,110,110);x.fillRect(590,780,110,110);
+  label('WHEN THUNDER ROARS',CX,230,'#fff',100);label('GO INDOORS',CX,350,Y,130)}
+ else{bolt(CX+200,400,1080,T,10);x.fillStyle='#2d3b55';x.beginPath();x.arc(CX-200,960,30,0,7);x.fill();rr(CX-230,990,60,90,20);x.fill();label('HEAR THUNDER?',CX,230,Y,110);label("YOU'RE IN RANGE",CX,350,'#fff',100)}
+}
+const DRAW={storm:sceneStorm,heat:sceneHeat,race:sceneRace,count:sceneCount,rumble:sceneRumble,safe:sceneSafe};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

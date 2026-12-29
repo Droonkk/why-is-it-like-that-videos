@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["A full circle is three hundred sixty degrees. Not one hundred, not a thousand. So who picked three sixty?","circle",{q:true}],
+ ["Most historians point to the ancient Babylonians, more than three thousand years ago.","babylon",{}],
+ ["Instead of counting in tens like us, they counted in sixties. And three sixty is six times sixty.","base",{}],
+ ["They were also expert sky-watchers. And a year is roughly three hundred sixty days.","sun",{}],
+ ["So every day, the Sun seems to shift about one step around the sky. One step per day, three hundred sixty steps a year.","sun",{step:true}],
+ ["But the biggest reason three sixty stuck is that it's incredibly easy to split up.","circle",{split:2}],
+ ["You can divide it evenly by two, three, four, five, six, eight, nine, ten, twelve, and lots more. Twenty-four numbers in total.","circle",{split:12}],
+ ["That makes halves, thirds, quarters, and sixths all come out as nice whole numbers.","circle",{split:3}],
+ ["Try that with one hundred. A third of a hundred is thirty-three point three three three, forever.","hundred",{}],
+ ["Three sixty also fits geometry nicely. Six equal triangles fit perfectly in a circle, at sixty degrees each.","hexagon",{}],
+ ["People have tried other systems. During the French Revolution, a circle was given four hundred grades.","grad",{}],
+ ["And mathematicians often use radians, where a full circle is two pi. But for everyday life, three sixty still wins.","grad",{rad:true}],
+ ["So your skateboard trick, the three-sixty, is named after Babylonian counting, from thousands of years ago.","circle",{end:true}]
+];
+const KEYS=['three','sixty','degrees','babylonians','thousand','sixties','six','sky-watchers','year','days','sun','step','split','divide','twenty-four','halves','thirds','quarters','hundred','forever','triangles','french','four','grades','radians','pi','skateboard'];
+
+function sceneCircle(T,p,o,dur,lt){
+ bgDiagram(T);const cx=CX,cy=740,r=300;x.fillStyle='#232c3b';x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+ if(o.split){const n=o.split;const C=['#e63b2e','#f0a21f','#ffd21f','#3d8a4a','#3a6ea5','#9a5ad6'];for(let i=0;i<n;i++){x.fillStyle=C[i%6];x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,r,i*6.283/n-1.57,(i+1)*6.283/n-1.57);x.closePath();x.fill();x.strokeStyle='#1d1d1f';x.lineWidth=4;x.stroke()}
+  if(n<=6)for(let i=0;i<n;i++){const a=(i+.5)*6.283/n-1.57;label(String(360/n)+'°',cx+Math.cos(a)*r*.6,cy+Math.sin(a)*r*.6,'#fff',60)}}
+ else{const k=o.q?Math.min(1,lt/2):1;x.strokeStyle=Y;x.lineWidth=20;x.beginPath();x.arc(cx,cy,r,-1.57,-1.57+k*6.283);x.stroke();label(String(Math.round(k*360))+'°',cx,cy,'#fff',140)}
+ if(o.q){label('WHY 360?',CX,250,Y,130)}
+ if(o.split===2){label('EASY TO SPLIT',CX,240,Y,120)}
+ if(o.split===12){label('24 DIVISORS',CX,240,Y,120)}
+ if(o.split===3){label('WHOLE NUMBERS',CX,240,Y,120)}
+ if(o.end){label('THE 360 TRICK',CX,230,'#fff',110);label('BABYLONIAN MATH',CX,350,Y,100)}
+}
+function sceneBabylon(T,p,o,dur,lt){
+ sky(0,0,W,1100,T);x.fillStyle='#d9c28a';x.fillRect(0,1050,W,870);x.fillStyle='#c9a46a';for(let i=0;i<5;i++)x.fillRect(240+i*40,1050-(5-i)*110,600-i*80,110);
+ label('ANCIENT BABYLON',CX,240,Y,110);label('3,000+ YEARS AGO',CX,360,'#fff',90);
+}
+function sceneBase(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#c9a46a';rr(180,460,720,520,20);x.fill();x.fillStyle='#5a3e26';
+ const mark=(mx,my,k)=>{for(let i=0;i<k;i++){x.beginPath();x.moveTo(mx+i*30,my);x.lineTo(mx+i*30+20,my);x.lineTo(mx+i*30+10,my+50);x.fill()}};mark(240,540,6);mark(240,660,6);mark(240,780,6);
+ x.font='90px Anton';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#3a2a1a';x.fillText('6 × 60 = 360',CX+120,880);
+ label('COUNTING IN 60s',CX,240,Y,120);
+}
+function sceneSun(T,p,o,dur,lt){
+ bgDiagram(T);const cx=CX,cy=760,r=320;x.strokeStyle='rgba(255,255,255,.3)';x.lineWidth=4;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+ for(let i=0;i<36;i++){const a=i/36*6.283;x.fillStyle='rgba(255,255,255,.4)';x.fillRect(cx+Math.cos(a)*r-3,cy+Math.sin(a)*r-3,6,6)}
+ const a=(o.step?Math.floor(T*2)/36:T*.2)*6.283;x.fillStyle='#ffd86b';x.beginPath();x.arc(cx+Math.cos(a)*r,cy+Math.sin(a)*r,44,0,7);x.fill();x.fillStyle='#3a8ad6';x.beginPath();x.arc(cx,cy,60,0,7);x.fill();
+ if(o.step){label('1 STEP PER DAY',CX,230,Y,110);label('~360 A YEAR',CX,350,'#fff',96)}else{label('A YEAR ≈ 360 DAYS',CX,240,Y,110)}
+}
+function sceneHundred(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#232c3b';rr(120,560,840,260,24);x.fill();x.font='100px Anton';x.textAlign='center';x.textBaseline='middle';x.fillStyle='#fff';x.fillText('100 ÷ 3 =',CX,640);x.fillStyle=RED;x.fillText('33.333...',CX,750);
+ label('MESSY',CX,240,RED,130);label('360 ÷ 3 = 120',CX,1000,Y,90);
+}
+function sceneHexagon(T,p,o,dur,lt){
+ bgDiagram(T);const cx=CX,cy=740,r=300;x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=5;x.beginPath();x.arc(cx,cy,r,0,7);x.stroke();
+ const C=['#e63b2e','#f0a21f','#ffd21f','#3d8a4a','#3a6ea5','#9a5ad6'];const n=Math.min(6,Math.floor(lt*2)+1);
+ for(let i=0;i<n;i++){const a0=i*1.047-1.57,a1=a0+1.047;x.fillStyle=C[i];x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a0)*r,cy+Math.sin(a0)*r);x.lineTo(cx+Math.cos(a1)*r,cy+Math.sin(a1)*r);x.closePath();x.fill()}
+ label('6 TRIANGLES × 60°',CX,240,Y,110);
+}
+function sceneGrad(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#232c3b';rr(260,440,560,680,40);x.fill();x.fillStyle='#9ab8a0';rr(300,480,480,160,14);x.fill();x.fillStyle='#1d1d1f';x.font='80px Anton';x.textAlign='right';x.textBaseline='middle';x.fillText(o.rad?'2π':'400',750,560);
+ const B=['DEG','RAD','GRAD'];B.forEach((b,i)=>{const on=(o.rad&&i===1)||(!o.rad&&i===2);x.fillStyle=on?Y:'#4a5568';rr(310+i*160,690,140,80,14);x.fill();label(b,380+i*160,730,on?'#1d1d1f':'#fff',40)});
+ for(let i=0;i<9;i++){x.fillStyle='#4a5568';rr(310+(i%3)*160,800+Math.floor(i/3)*100,140,80,14);x.fill()}
+ if(o.rad){label('RADIANS: 2π',CX,240,Y,110)}else{label('FRANCE: 400 GRADES',CX,240,'#fff',96)}
+}
+const DRAW={circle:sceneCircle,babylon:sceneBabylon,base:sceneBase,sun:sceneSun,hundred:sceneHundred,hexagon:sceneHexagon,grad:sceneGrad};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

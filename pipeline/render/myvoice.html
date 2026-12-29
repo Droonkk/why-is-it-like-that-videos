@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["You hear a recording of yourself and think: wait, is that really what I sound like? Sadly, yes. Here's why it sounds so strange.","phone",{q:true}],
+ ["When other people hear you, the sound of your voice travels to them through the air.","head",{air:true}],
+ ["But when you hear yourself talk, the sound reaches your inner ear in two ways at once.","head",{two:true}],
+ ["Some of it travels through the air, around your head and into your ears, just like for everyone else.","head",{air:true,self:true}],
+ ["But some of it travels straight through your skull. Your bones vibrate when you speak, and carry the sound directly inside.","head",{bone:true}],
+ ["Bone is great at carrying low, deep sounds. So inside your head, your voice sounds deeper and richer than it really is.","wave",{}],
+ ["A recording only catches the sound that travels through the air. None of the bone part.","wave",{rec:true}],
+ ["So the voice on the recording sounds thinner and higher than the one you're used to.","wave",{rec:true,thin:true}],
+ ["And that recording is much closer to how everyone else hears you all the time.","crowd",{}],
+ ["In one famous study from the 1960s, people rated recordings of their own voice more harshly than other listeners did.","study",{}],
+ ["Your brain has heard your inside voice your whole life. So the outside version feels wrong, even though it's normal.","brain",{}],
+ ["The good news? Other people are used to that voice. To them, it just sounds like you.","crowd",{fine:true}],
+ ["So you're not hearing a stranger on that recording. You're hearing the real you, minus your own skull.","phone",{end:true}]
+];
+const KEYS=['recording','strange','air','two','ears','skull','bones','vibrate','low','deep','deeper','richer','catches','thinner','higher','everyone','1960s','harshly','brain','whole','normal','real','skull'];
+
+function headP(cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle='#f2c79a';x.beginPath();x.ellipse(0,0,200,240,0,0,7);x.fill();x.beginPath();x.ellipse(-205,10,40,70,0,0,7);x.fill();
+ x.fillStyle='#3a2a1a';x.beginPath();x.ellipse(0,-160,210,110,0,Math.PI,0);x.fill();x.fillStyle='#1d1d1f';x.beginPath();x.arc(60,-30,14,0,7);x.fill();x.strokeStyle='#8a4a3a';x.lineWidth=10;x.beginPath();x.arc(80,90,40,.2,1.6);x.stroke();x.restore()}
+function waves(cx,cy,T,col,dir=1,n=4){for(let i=0;i<n;i++){const r=((T*120)+i*60)%240+30;x.strokeStyle=col;x.globalAlpha=1-r/280;x.lineWidth=8;x.beginPath();x.arc(cx,cy,r,dir>0?-.6:Math.PI-.6,dir>0?.6:Math.PI+.6);x.stroke()}x.globalAlpha=1}
+function scenePhone(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#232c3b';rr(CX-170,440,340,640,40);x.fill();x.fillStyle='#3a6ea5';rr(CX-145,480,290,540,20);x.fill();
+ for(let i=0;i<20;i++){const h=20+Math.abs(Math.sin(T*6+i*.8))*120;x.fillStyle='#fff';x.fillRect(CX-130+i*13.5,750-h/2,8,h)}
+ if(o.q){label('IS THAT MY VOICE?!',CX,250,Y,110)}
+ if(o.end){label('THE REAL YOU',CX,230,Y,120);label('MINUS YOUR SKULL',CX,350,'#fff',90)}
+}
+function sceneHead(T,p,o,dur,lt){
+ bgDiagram(T);headP(o.self||o.bone||o.two?CX:330,760,1);
+ if(o.air&&!o.self){waves(470,850,T,'#6fb6e6',1);headP(830,760,.6);label('THROUGH THE AIR',CX,240,'#6fb6e6',110)}
+ if(o.self){x.strokeStyle='#6fb6e6';x.lineWidth=10;x.setLineDash([16,12]);x.beginPath();x.moveTo(CX+90,850);x.quadraticCurveTo(CX+280,760,CX+150,560);x.quadraticCurveTo(CX-100,500,CX-200,760);x.stroke();x.setLineDash([]);label('AIR → YOUR EARS',CX,240,'#6fb6e6',100)}
+ if(o.bone){const r=.5+.5*Math.sin(T*12);x.strokeStyle=`rgba(255,210,31,${.4+.5*r})`;x.lineWidth=14;x.beginPath();x.ellipse(CX,760,200,240,0,0,7);x.stroke();x.beginPath();x.moveTo(CX+60,860);x.lineTo(CX-180,780);x.stroke();label('THROUGH YOUR BONES',CX,240,Y,100)}
+ if(o.two){label('TWO PATHS',CX,240,Y,130);label('AIR + BONE',CX,1160,'#fff',90)}
+}
+function sine(y,amp,freq,col,T,w=8){x.strokeStyle=col;x.lineWidth=w;x.beginPath();for(let xx=100;xx<=980;xx+=6){const yy=y+Math.sin((xx/880)*freq*6.283+T*4)*amp;xx===100?x.moveTo(xx,yy):x.lineTo(xx,yy)}x.stroke()}
+function sceneWave(T,p,o,dur,lt){
+ bgDiagram(T);
+ if(o.rec){sine(760,o.thin?60:90,o.thin?9:4,o.thin?'#6fb6e6':Y,T);if(!o.thin){x.fillStyle='rgba(30,40,60,.7)';x.fillRect(100,860,880,0)}
+  label(o.thin?'THINNER + HIGHER':'RECORDING = AIR ONLY',CX,240,o.thin?'#6fb6e6':'#fff',100)}
+ else{sine(620,70,4,'#6fb6e6',T);sine(900,110,2,Y,T,14);label('AIR',160,520,'#6fb6e6',56);label('BONE: DEEP',230,1040,Y,56);label('DEEPER INSIDE YOUR HEAD',CX,240,'#fff',84)}
+}
+function sceneCrowd(T,p,o,dur,lt){
+ bgDiagram(T);for(let i=0;i<5;i++){const cx=170+i*185;x.fillStyle=['#2d3b55','#5a3a2a','#3d6a4a','#7a4a6a','#3a6ea5'][i];x.beginPath();x.arc(cx,700,60,0,7);x.fill();rr(cx-70,770,140,260,50);x.fill();x.fillStyle='#f2c79a';x.beginPath();x.arc(cx,700,50,0,7);x.fill()}
+ if(o.fine){label('TO THEM',CX,230,'#fff',110);label("IT'S JUST YOU",CX,350,Y,110)}else{label('HOW EVERYONE',CX,230,'#fff',110);label('ELSE HEARS YOU',CX,350,Y,110)}
+}
+function sceneStudy(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';rr(220,440,640,600,16);x.fill();x.fillStyle='#1d1d1f';x.font='60px Anton';x.textAlign='center';x.fillText('1960s STUDY',CX,530);
+ x.fillStyle='#b8b0a0';for(let i=0;i<5;i++)x.fillRect(280,590+i*44,520,12);x.fillStyle=RED;x.fillRect(280,850,180,120);x.fillStyle='#3d8a4a';x.fillRect(600,800,180,170);
+ label('YOU',370,1010,'#1d1d1f',0);label('HARSHER ON THEMSELVES',CX,240,Y,90);
+}
+function sceneBrain(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e8a0b0';x.beginPath();x.ellipse(CX,760,280,210,0,0,7);x.fill();x.strokeStyle='#c07088';x.lineWidth=8;for(let i=0;i<6;i++){x.beginPath();x.arc(CX-200+i*80,760+Math.sin(i)*40,60,0,3);x.stroke()}
+ label('USED TO THE INSIDE VOICE',CX,240,'#fff',84);label('SO THE REAL ONE FEELS WRONG',CX,1110,Y,66);
+}
+const DRAW={phone:scenePhone,head:sceneHead,wave:sceneWave,crowd:sceneCrowd,study:sceneStudy,brain:sceneBrain};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

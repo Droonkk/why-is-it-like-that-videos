@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["A dozen is twelve. But a baker's dozen is thirteen. So why do bakers get an extra one?","loaves",{q:true,n:13}],
+ ["The most popular explanation goes back more than seven hundred years, to medieval England.","castle",{}],
+ ["Bread was the most important food for ordinary people, so the government kept a close eye on it.","loaves",{n:6}],
+ ["In the 1260s, a law called the Assize of Bread and Ale set the price of bread, and how much a loaf had to weigh.","law",{}],
+ ["Bakers who sold loaves that were too light could face big fines, or even punishment in public.","stocks",{}],
+ ["But baking by hand wasn't precise. Some loaves came out a little smaller than others.","loaves",{n:12,uneven:true}],
+ ["So to be safe, many bakers added one extra loaf to every twelve. That way, they could never be accused of cheating.","loaves",{n:13,extra:true}],
+ ["That bonus thirteenth loaf was sometimes called the vantage loaf.","loaves",{n:13,vantage:true}],
+ ["Another version of the story says it was about shop sellers.","seller",{}],
+ ["Street vendors would buy bread from bakers by the dozen, and get one extra as their profit.","seller",{profit:true}],
+ ["Historians aren't completely sure which story is the real origin, and it may be a bit of both.","seller",{unsure:true}],
+ ["Either way, the phrase baker's dozen has stuck around for centuries.","loaves",{n:13}],
+ ["So that extra loaf wasn't kindness. It was medieval insurance.","loaves",{n:13,end:true}]
+];
+const KEYS=['twelve','thirteen','extra','seven','hundred','medieval','england','bread','government','1260s','assize','price','weigh','light','fines','punishment','precise','smaller','safe','cheating','vantage','vendors','profit','sure','both','centuries','insurance'];
+window.PRON={"Assize":"A-size"};
+
+function loaf(cx,cy,s,col='#c98a3a'){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle=col;x.beginPath();x.ellipse(0,0,80,50,0,0,7);x.fill();x.strokeStyle='#a06a2a';x.lineWidth=6;for(let i=-1;i<=1;i++){x.beginPath();x.moveTo(i*30-14,-28);x.lineTo(i*30+14,-6);x.stroke()}x.restore()}
+function sceneLoaves(T,p,o,dur,lt){
+ bgDiagram(T);const n=o.n||12;for(let i=0;i<Math.min(n,12);i++){const cx=240+(i%4)*200,cy=520+Math.floor(i/4)*150;loaf(cx,cy,o.uneven?(.75+((i*37)%5)*.07):.9)}
+ if(n>12){const a=o.extra?Math.min(1,lt/1):1;x.globalAlpha=a;loaf(CX,1000,1.1,'#e0a040');x.globalAlpha=1;if(o.extra||o.vantage||o.q){x.strokeStyle=Y;x.lineWidth=8;x.beginPath();x.arc(CX,1000,120,0,7);x.stroke()}}
+ if(o.q){label("A BAKER'S DOZEN",CX,230,Y,110);label('= 13?',CX,350,'#fff',110)}
+ if(n===6){label('BREAD MATTERED',CX,240,'#fff',110)}
+ if(o.uneven){label('NOT ALL THE SAME',CX,240,'#fff',110)}
+ if(o.extra){label('+1 TO BE SAFE',CX,240,Y,120)}
+ if(o.vantage){label('THE VANTAGE LOAF',CX,240,Y,110)}
+ if(n===13&&!o.q&&!o.extra&&!o.vantage&&!o.end){label('STILL USED TODAY',CX,240,'#fff',110)}
+ if(o.end){label('NOT KINDNESS',CX,230,'#fff',110);label('MEDIEVAL INSURANCE',CX,350,Y,96)}
+}
+function sceneCastle(T,p,o,dur,lt){
+ sky(0,0,W,1100,T);x.fillStyle='#5f9e5a';x.fillRect(0,1000,W,920);x.fillStyle='#9a9286';x.fillRect(260,560,560,440);for(let i=0;i<7;i++)x.fillRect(260+i*85,520,50,50);x.fillRect(200,460,120,540);x.fillRect(760,460,120,540);
+ x.fillStyle='#3a2a1a';x.beginPath();x.moveTo(480,1000);x.lineTo(480,860);x.arc(CX,860,60,Math.PI,0);x.lineTo(600,1000);x.fill();
+ label('MEDIEVAL ENGLAND',CX,240,Y,100);label('700+ YEARS AGO',CX,360,'#fff',90);
+}
+function sceneLaw(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#ece3c8';rr(220,420,640,640,10);x.fill();x.fillStyle='#5a4a3a';x.font='54px Anton';x.textAlign='center';x.fillText('ASSIZE OF',CX,510);x.fillText('BREAD AND ALE',CX,570);
+ x.fillStyle='#b8ab8a';for(let i=0;i<6;i++)x.fillRect(280,630+i*50,520,12);x.fillStyle=RED;x.beginPath();x.arc(740,970,50,0,7);x.fill();
+ label('1260s',CX,250,Y,140);
+}
+function sceneStocks(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#7a5636';x.fillRect(CX-30,800,60,300);x.fillRect(CX-300,700,600,110);x.fillStyle='#1d1d1f';x.beginPath();x.arc(CX,755,40,0,7);x.arc(CX-170,755,24,0,7);x.arc(CX+170,755,24,0,7);x.fill();
+ x.fillStyle='#f2c79a';x.beginPath();x.arc(CX,700,70,0,7);x.fill();
+ label('TOO LIGHT?',CX,240,RED,120);label('FINES OR WORSE',CX,1180,'#fff',80);
+}
+function sceneSeller(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#8a5a3a';rr(160,860,760,60,10);x.fill();x.fillStyle='#e63b2e';x.beginPath();x.moveTo(140,560);x.lineTo(940,560);x.lineTo(900,660);x.lineTo(180,660);x.fill();x.fillStyle='#fff';for(let i=0;i<8;i++)x.fillRect(180+i*96,560,48,100);
+ for(let i=0;i<6;i++)loaf(250+i*115,820,.55);
+ if(o.profit){loaf(840,760,.7,'#e0a040');x.strokeStyle=Y;x.lineWidth=6;x.beginPath();x.arc(840,760,80,0,7);x.stroke();label('12 + 1 FOR PROFIT',CX,240,Y,100)}
+ else if(o.unsure){label('MAYBE BOTH',CX,240,Y,120)}
+ else{label('STREET SELLERS',CX,240,'#fff',110)}
+}
+const DRAW={loaves:sceneLoaves,castle:sceneCastle,law:sceneLaw,stocks:sceneStocks,seller:sceneSeller};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>
