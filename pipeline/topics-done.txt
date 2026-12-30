@@ -56,3 +56,7 @@
 57-why-lightning-comes-before-thunder
 58-why-a-bakers-dozen-is-13
 59-why-a-circle-has-360-degrees
+60-why-the-new-year-starts-on-january-1
+61-why-a-ball-drops-on-new-years-eve
+62-what-auld-lang-syne-means
+63-where-firework-colors-come-from

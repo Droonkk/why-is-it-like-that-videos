@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Every New Year's Eve, a giant glowing ball drops in New York's Times Square. But why a ball? The idea actually comes from sailors.","ball",{q:true}],
+ ["Back in the 1800s, ships needed to know the exact time, to work out where they were at sea.","ship",{}],
+ ["A ship's clock that was off by just a few minutes could put it miles away from where the crew thought it was.","ship",{lost:true}],
+ ["So ports built time balls: big balls on top of tall poles, near the harbor.","timeball",{}],
+ ["Every day at a set time, usually one in the afternoon, the ball dropped. And sailors watching could set their clocks perfectly.","timeball",{drop:true}],
+ ["The time ball in Greenwich, England, has been dropping since 1833, and it still drops every day.","timeball",{greenwich:true}],
+ ["Fast forward to New York. In the early 1900s, the New York Times moved into a new tower in Times Square.","tower",{}],
+ ["The newspaper threw New Year's parties there with fireworks. But the city banned the fireworks.","tower",{ban:true}],
+ ["So for the end of 1907, they borrowed the time ball idea. They lowered a glowing ball made of iron and wood, covered in light bulbs.","ball",{y1907:true}],
+ ["It was a hit, and it became a tradition. The ball has dropped almost every year since.","ball",{}],
+ ["The only breaks were during World War Two, when city lights were dimmed, and crowds marked midnight with a moment of silence and chimes instead.","ball",{war:true}],
+ ["Today's ball is covered in thousands of crystal panels and lights, and weighs about as much as a couple of cars.","ball",{today:true}],
+ ["So when you count down to midnight, you're watching an old trick sailors used to tell the time.","ball",{end:true}]
+];
+const KEYS=['ball','sailors','1800s','exact','time','minutes','miles','time','balls','poles','harbor','one','clocks','greenwich','1833','every','new','york','times','fireworks','banned','1907','bulbs','tradition','world','war','silence','crystal','cars','midnight'];
+
+function city(){x.fillStyle='#141824';const B=[[0,380],[110,520],[240,300],[340,640],[480,420],[600,560],[720,340],[840,480],[960,380]];B.forEach(([bx,h])=>x.fillRect(bx,1120-h,120,h));x.fillRect(0,1120,W,800);
+ for(let i=0;i<70;i++){x.fillStyle=['#ffd86b','#6fb6e6','#ff8ad6'][i%3];x.fillRect((i*67)%1040+10,700+(i*41)%400,12,16)}}
+function glowBall(cx,cy,r,T){const g=x.createRadialGradient(cx-r*.3,cy-r*.3,r*.1,cx,cy,r);g.addColorStop(0,'#ffffff');g.addColorStop(.5,'#9ad8ff');g.addColorStop(1,'#3a6ed6');x.fillStyle=g;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+ x.fillStyle='rgba(255,255,255,.6)';for(let i=0;i<30;i++){const a=i*2.399,d=Math.sqrt(i/30)*r*.85;const tw=.5+.5*Math.sin(T*6+i);x.globalAlpha=tw;x.beginPath();x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d,5,0,7);x.fill()}x.globalAlpha=1;
+ x.fillStyle=`rgba(150,210,255,.15)`;x.beginPath();x.arc(cx,cy,r*1.6,0,7);x.fill()}
+function sceneBall(T,p,o,dur,lt){
+ x.fillStyle='#070a18';x.fillRect(0,0,W,1920);city();x.fillStyle='#8a929c';x.fillRect(CX-10,420,20,500);
+ const drop=o.y1907||o.end?Math.min(1,lt/4):0;const by=480+drop*360;
+ if(o.war){x.fillStyle='rgba(0,0,0,.7)';x.fillRect(0,0,W,1920);label('WWII: LIGHTS DIMMED',CX,230,'#fff',100);label('SILENCE + CHIMES',CX,350,Y,96)}
+ else glowBall(CX,by,o.y1907?90:110,T);
+ if(o.q){label('WHY A BALL?',CX,240,Y,130)}
+ if(o.y1907){label('END OF 1907',CX,230,Y,120);label('IRON, WOOD + BULBS',CX,350,'#fff',86)}
+ if(!o.q&&!o.y1907&&!o.war&&!o.today&&!o.end){label('A NEW TRADITION',CX,240,Y,110)}
+ if(o.today){label('THOUSANDS OF CRYSTALS',CX,230,'#fff',90);label('AS HEAVY AS A FEW CARS',CX,350,Y,80)}
+ if(o.end){label('A SAILORS\u2019 TRICK',CX,230,Y,110);label('FOR TELLING TIME',CX,350,'#fff',96)}
+}
+function sea(T){sky(0,0,W,900,T);x.fillStyle='#1f5a86';x.fillRect(0,880,W,1040);x.fillStyle='rgba(255,255,255,.2)';for(let i=0;i<8;i++)x.fillRect((i*160+T*30)%W,900+i*30,120,6)}
+function ship(cx,cy,T){x.save();x.translate(cx,cy+Math.sin(T*1.5)*8);x.fillStyle='#6b3a2a';x.beginPath();x.moveTo(-200,0);x.lineTo(200,0);x.lineTo(150,80);x.lineTo(-150,80);x.fill();x.fillStyle='#5a3a2a';x.fillRect(-8,-320,16,320);x.fillStyle='#f3efe6';x.beginPath();x.moveTo(10,-300);x.lineTo(170,-60);x.lineTo(10,-60);x.fill();x.beginPath();x.moveTo(-10,-260);x.lineTo(-150,-60);x.lineTo(-10,-60);x.fill();x.restore()}
+function sceneShip(T,p,o,dur,lt){
+ sea(T);ship(o.lost?720:CX,880,T);
+ if(o.lost){x.strokeStyle=Y;x.lineWidth=6;x.setLineDash([16,12]);x.beginPath();x.arc(300,860,50,0,7);x.stroke();x.setLineDash([]);label('?',300,860,Y,80);label('A FEW MINUTES OFF',CX,230,'#fff',100);label('= MILES OFF COURSE',CX,350,RED,96)}
+ else{label('SHIPS NEEDED',CX,230,'#fff',110);label('THE EXACT TIME',CX,350,Y,110)}
+}
+function sceneTimeball(T,p,o,dur,lt){
+ sky(0,0,W,1100,T);x.fillStyle='#1f5a86';x.fillRect(0,1000,W,920);x.fillStyle='#bdb3a1';x.fillRect(300,700,480,320);x.fillStyle='#8a929c';x.fillRect(CX-10,480,20,230);
+ const k=o.drop?Math.min(1,Math.max(0,(lt-1.2)/.6)):0;x.fillStyle='#e63b2e';x.beginPath();x.arc(CX,530+k*120,60,0,7);x.fill();
+ if(o.greenwich){label('GREENWICH',CX,230,Y,120);label('SINCE 1833',CX,350,'#fff',100)}
+ else if(o.drop){x.fillStyle='#f3efe6';x.beginPath();x.arc(860,560,70,0,7);x.fill();x.strokeStyle='#1d1d1f';x.lineWidth=8;x.beginPath();x.moveTo(860,560);x.lineTo(860,510);x.moveTo(860,560);x.lineTo(895,560);x.stroke();label('1 PM: DROP!',CX,240,Y,120)}
+ else{label('TIME BALLS',CX,240,Y,130)}
+}
+function sceneTower(T,p,o,dur,lt){
+ x.fillStyle='#0b1430';x.fillRect(0,0,W,1920);x.fillStyle='#bdb3a1';x.beginPath();x.moveTo(400,1120);x.lineTo(420,520);x.lineTo(CX,420);x.lineTo(660,520);x.lineTo(680,1120);x.fill();x.fillStyle='#ffe9a0';for(let i=0;i<10;i++)for(let j=0;j<3;j++)x.fillRect(450+j*60,560+i*54,30,30);
+ x.fillStyle='#141824';x.fillRect(0,1120,W,800);
+ if(o.ban){for(let i=0;i<10;i++){const a=i/10*6.283;x.fillStyle=Y;x.beginPath();x.arc(820+Math.cos(a)*80,420+Math.sin(a)*80,8,0,7);x.fill()}x.strokeStyle=RED;x.lineWidth=16;x.beginPath();x.arc(820,420,120,0,7);x.moveTo(735,335);x.lineTo(905,505);x.stroke();label('FIREWORKS BANNED',CX,240,RED,100)}
+ else{label('TIMES SQUARE',CX,230,Y,120);label('EARLY 1900s',CX,350,'#fff',96)}
+}
+const DRAW={ball:sceneBall,ship:sceneShip,timeball:sceneTimeball,tower:sceneTower};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

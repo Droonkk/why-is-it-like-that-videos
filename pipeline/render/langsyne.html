@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["At midnight on New Year's, millions of people sing Auld Lang Syne. Most of them have no idea what the words mean.","party",{q:true}],
+ ["It's a Scottish song. Auld Lang Syne means something like old long since, or in plain English, for old times' sake.","words",{}],
+ ["The words were written down by the Scottish poet Robert Burns, in 1788.","burns",{}],
+ ["Burns said he heard it from an old man singing, and parts of it are older than him.","burns",{old:true}],
+ ["The song asks a simple question: should old friends be forgotten? And the answer is no. Let's raise a cup together, for old times' sake.","cups",{}],
+ ["In Scotland, the New Year celebration is called Hogmanay, and the song became part of it.","scotland",{}],
+ ["Scottish people moving around the world carried the song with them, to Canada, America, Australia and beyond.","scotland",{spread:true}],
+ ["In America, it got a huge boost from a bandleader named Guy Lombardo.","radio",{}],
+ ["Starting in 1929, his band played Auld Lang Syne at midnight on New Year's Eve, on radio and later on TV, for decades.","radio",{tv:true}],
+ ["For millions of listeners, the song became the sound of midnight.","radio",{midnight:true}],
+ ["Today it's sung in many languages, and it's also used at graduations and goodbyes.","world",{}],
+ ["And yes, almost everyone mumbles through the second verse.","party",{mumble:true}],
+ ["So when you sing it at midnight, you're singing a two-hundred-year-old Scottish song about not forgetting your old friends.","party",{end:true}]
+];
+const KEYS=['midnight','auld','lang','syne','scottish','old','times','sake','robert','burns','1788','forgotten','friends','cup','hogmanay','world','guy','lombardo','1929','radio','decades','languages','graduations','mumbles','two-hundred-year-old'];
+window.PRON={"Auld Lang Syne":"Awld Lang Zyne","Hogmanay":"Hog-ma-nay","Lombardo":"Lom-bar-doh"};
+
+function sceneParty(T,p,o,dur,lt){
+ x.fillStyle='#0b1430';x.fillRect(0,0,W,1920);for(let i=0;i<40;i++){const c=['#ffd21f','#e63b2e','#6fb6e6','#9ae06a'][i%4];x.fillStyle=c;x.save();x.translate((i*137)%W,((i*91)+T*80)%1200);x.rotate(T+i);x.fillRect(-8,-4,16,8);x.restore()}
+ for(let i=0;i<5;i++){const cx=170+i*185;x.fillStyle=['#2d3b55','#5a3a2a','#3d6a4a','#7a4a6a','#3a6ea5'][i];x.beginPath();x.arc(cx,820,60,0,7);x.fill();rr(cx-70,890,140,260,50);x.fill();x.fillStyle='#f2c79a';x.beginPath();x.arc(cx,820,50,0,7);x.fill();
+  x.fillStyle='#1d1d1f';x.beginPath();x.ellipse(cx,840,12,o.mumble?6:12,0,0,7);x.fill()}
+ for(let i=0;i<4;i++){const a=(T*.5+i/4)%1;x.fillStyle=Y;x.font='70px Anton';x.textAlign='center';x.globalAlpha=1-a;x.fillText('♪',200+i*220,720-a*200);x.globalAlpha=1}
+ if(o.q){label('AULD LANG SYNE',CX,230,Y,110);label('WHAT DOES IT MEAN?',CX,350,'#fff',86)}
+ if(o.mumble){label('VERSE TWO?',CX,230,'#fff',110);label('*MUMBLING*',CX,350,Y,110)}
+ if(o.end){label('DON\u2019T FORGET',CX,230,'#fff',110);label('YOUR OLD FRIENDS',CX,350,Y,100)}
+}
+function sceneWords(T,p,o,dur,lt){
+ bgDiagram(T);[['AULD','OLD'],['LANG','LONG'],['SYNE','SINCE']].forEach(([a,b],i)=>{const al=Math.min(1,(lt-i*.6)/.3);if(al<=0)return;x.globalAlpha=al;const y=460+i*190;x.fillStyle='#232c3b';rr(140,y,800,150,20);x.fill();label(a,360,y+75,Y,80);label('= '+b,720,y+75,'#fff',80);x.globalAlpha=1});
+ label("FOR OLD TIMES' SAKE",CX,1080,Y,80);label('SCOTTISH WORDS',CX,250,'#fff',110);
+}
+function sceneBurns(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#ece3c8';rr(240,440,600,640,10);x.fill();x.fillStyle='#5a4a3a';x.font='60px Anton';x.textAlign='center';x.fillText(o.old?'OLDER FOLK SONG':'ROBERT BURNS',CX,530);
+ x.fillStyle='#b8ab8a';for(let i=0;i<8;i++)x.fillRect(300,600+i*50,480,10);x.strokeStyle='#3a2a1a';x.lineWidth=8;x.beginPath();x.moveTo(760,960);x.lineTo(880,760);x.stroke();
+ label(o.old?'EVEN OLDER ROOTS':'1788',CX,250,Y,o.old?110:150);
+}
+function cup(cx,cy,a){x.save();x.translate(cx,cy);x.rotate(a);x.fillStyle='#c9a46a';x.beginPath();x.moveTo(-60,-100);x.lineTo(60,-100);x.lineTo(40,60);x.lineTo(-40,60);x.fill();x.fillRect(-10,60,20,60);x.fillRect(-50,120,100,16);x.restore()}
+function sceneCups(T,p,o,dur,lt){
+ bgDiagram(T);const k=Math.min(1,lt/1.5);cup(CX-120-60*(1-k),760,.2);cup(CX+120+60*(1-k),760,-.2);if(k>=1){x.fillStyle=Y;for(let i=0;i<8;i++){const a=i*.785;x.fillRect(CX+Math.cos(a)*90-4,640+Math.sin(a)*90-4,8,8)}}
+ label('SHOULD OLD FRIENDS',CX,230,'#fff',100);label('BE FORGOTTEN?',CX,350,Y,110);label('NO!',CX,1080,'#fff',100);
+}
+function sceneScotland(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#0065bd';rr(240,460,600,400,16);x.fill();x.strokeStyle='#fff';x.lineWidth=60;x.beginPath();x.moveTo(260,480);x.lineTo(820,840);x.moveTo(820,480);x.lineTo(260,840);x.stroke();
+ if(o.spread){['CANADA','USA','AUSTRALIA'].forEach((t,i)=>{const a=Math.min(1,(lt-i*.5)/.3);if(a<=0)return;x.globalAlpha=a;label('→ '+t,CX,960+i*80,'#fff',60);x.globalAlpha=1});label('CARRIED WORLDWIDE',CX,250,Y,100)}
+ else{label('HOGMANAY',CX,230,Y,130);label('SCOTTISH NEW YEAR',CX,350,'#fff',90)}
+}
+function sceneRadio(T,p,o,dur,lt){
+ bgDiagram(T);if(o.tv){x.fillStyle='#5a3e26';rr(260,500,560,440,30);x.fill();x.fillStyle='#9ab8c0';rr(300,540,380,330,20);x.fill();x.fillStyle='#3a2a1a';x.beginPath();x.arc(740,620,24,0,7);x.arc(740,720,24,0,7);x.fill()}
+ else{x.fillStyle='#7a5636';rr(280,520,520,400,60);x.fill();x.fillStyle='#c9a46a';x.beginPath();x.arc(450,720,120,0,7);x.fill();x.fillStyle='#3a2a1a';for(let i=0;i<5;i++)x.fillRect(360,640+i*36,180,10);x.fillStyle='#f3efe6';x.beginPath();x.arc(680,660,40,0,7);x.arc(680,800,40,0,7);x.fill()}
+ for(let i=0;i<4;i++){const a=(T*.5+i/4)%1;x.fillStyle=Y;x.font='70px Anton';x.textAlign='center';x.globalAlpha=1-a;x.fillText('♪',820+i*30,560-a*200);x.globalAlpha=1}
+ if(o.midnight){label('THE SOUND',CX,230,'#fff',110);label('OF MIDNIGHT',CX,350,Y,110)}
+ else if(o.tv){label('FROM 1929',CX,230,Y,120);label('RADIO, THEN TV',CX,350,'#fff',96)}
+ else{label('GUY LOMBARDO',CX,240,Y,120)}
+}
+function sceneWorld(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#3a8ad6';x.beginPath();x.arc(CX,760,280,0,7);x.fill();x.fillStyle='#5f9e5a';for(let i=0;i<5;i++){const a=i*1.3+T*.2;x.beginPath();x.ellipse(CX+Math.cos(a)*140,760+Math.sin(a*1.7)*110,90,55,a,0,7);x.fill()}
+ label('MANY LANGUAGES',CX,230,Y,110);label('GRADUATIONS + GOODBYES',CX,1130,'#fff',76);
+}
+const DRAW={party:sceneParty,words:sceneWords,burns:sceneBurns,cups:sceneCups,scotland:sceneScotland,radio:sceneRadio,world:sceneWorld};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

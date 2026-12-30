@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Red, green, blue, gold. Fireworks light up the sky in amazing colors. And every one of those colors comes from a different metal.","burst",{q:true}],
+ ["Fireworks were invented in China more than a thousand years ago, using gunpowder.","china",{}],
+ ["But for most of history, they only came in orange and gold, from burning charcoal and iron sparks.","burst",{gold:true}],
+ ["Bright colors only arrived in the 1800s, when chemists figured out what certain metals do in a flame.","lab",{}],
+ ["Inside a firework shell are little pellets called stars. They're packed with fuel, and special metal compounds.","shell",{}],
+ ["When the stars burn, the heat gives the metal atoms a burst of extra energy.","atom",{}],
+ ["Then the atoms release that energy as light. And each metal gives off its own color.","atom",{emit:true}],
+ ["Strontium makes red. Sodium makes yellow. Barium makes green. Copper makes blue.","colors",{}],
+ ["Mix strontium and copper, and you get purple.","colors",{purple:true}],
+ ["Blue is the hardest color to make. If the flame gets too hot, the copper compound breaks down, and the blue washes out.","blue",{}],
+ ["That's why a really bright, deep blue firework is a sign of a skilled fireworks maker.","blue",{good:true}],
+ ["Bright white sparkles usually come from metals like magnesium, aluminum or titanium.","burst",{white:true}],
+ ["So every firework show is really a chemistry lesson, exploding in the sky.","burst",{end:true}]
+];
+const KEYS=['red','green','blue','gold','metal','china','thousand','gunpowder','orange','charcoal','iron','1800s','chemists','stars','fuel','compounds','energy','light','color','strontium','sodium','yellow','barium','copper','purple','hardest','skilled','white','magnesium','aluminum','titanium','chemistry'];
+
+function night(){x.fillStyle='#060814';x.fillRect(0,0,W,1920);x.fillStyle='#fff';for(let i=0;i<60;i++)x.fillRect((i*197)%W,(i*131)%1000,2,2);x.fillStyle='#0f1320';x.fillRect(0,1100,W,820)}
+function burst(cx,cy,ph,cols,r=200,n=24){for(let i=0;i<n;i++){const a=i/n*6.283;const c=cols[i%cols.length];x.fillStyle=c;x.globalAlpha=Math.max(0,1-ph*ph);const d=(.25+.75*ph)*r;x.beginPath();x.arc(cx+Math.cos(a)*d,cy+Math.sin(a)*d+ph*ph*50,10,0,7);x.fill();
+ x.strokeStyle=c;x.lineWidth=5;x.beginPath();x.moveTo(cx+Math.cos(a)*d*.6,cy+Math.sin(a)*d*.6);x.lineTo(cx+Math.cos(a)*d,cy+Math.sin(a)*d+ph*ph*50);x.stroke()}x.globalAlpha=1}
+function sceneBurst(T,p,o,dur,lt){
+ night();let cols=[['#e63b2e','#ffd21f'],['#3d8a4a','#9ae06a'],['#3a6ed6','#9ad8ff'],['#f0a21f','#ffd86b']];
+ if(o.gold)cols=[['#f0a21f','#ffd86b'],['#e08a2a','#f6c060'],['#f0a21f','#ffe9a0'],['#d9822a','#ffd86b']];
+ if(o.white)cols=[['#ffffff','#e9eef2'],['#ffffff','#cfd6e0'],['#ffffff','#f3f3f3'],['#ffffff','#e9eef2']];
+ for(let b=0;b<4;b++){const ph=((T*.45)+b*.25)%1;burst(220+b*210,560+(b%2)*200,ph,cols[b])}
+ if(o.q){label('WHERE DO THE',CX,230,'#fff',100);label('COLORS COME FROM?',CX,350,Y,90)}
+ if(o.gold){label('ORANGE + GOLD ONLY',CX,240,Y,100)}
+ if(o.white){label('WHITE SPARKLES',CX,230,'#fff',110);label('MAGNESIUM, ALUMINUM, TITANIUM',CX,350,Y,56)}
+ if(o.end){label('CHEMISTRY',CX,230,Y,120);label('IN THE SKY',CX,350,'#fff',110)}
+}
+function sceneChina(T,p,o,dur,lt){
+ night();x.fillStyle='#8a3a2a';x.fillRect(320,780,440,320);x.fillStyle='#3a2a1a';x.beginPath();x.moveTo(260,780);x.quadraticCurveTo(CX,640,820,780);x.fill();x.beginPath();x.moveTo(300,660);x.quadraticCurveTo(CX,560,780,660);x.lineTo(720,700);x.lineTo(360,700);x.fill();
+ burst(CX,420,(T*.45)%1,['#f0a21f','#ffd86b']);label('ANCIENT CHINA',CX,230,Y,110);label('1,000+ YEARS AGO',CX,350,'#fff',90);
+}
+function sceneLab(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='rgba(255,255,255,.2)';x.beginPath();x.moveTo(470,440);x.lineTo(610,440);x.lineTo(610,600);x.lineTo(760,960);x.lineTo(320,960);x.lineTo(470,600);x.fill();
+ x.fillStyle='#3d8a4a';x.beginPath();x.moveTo(430,760);x.lineTo(650,760);x.lineTo(740,950);x.lineTo(340,950);x.fill();
+ for(let i=0;i<5;i++){const a=(T*.7+i/5)%1;x.fillStyle='rgba(255,255,255,.6)';x.beginPath();x.arc(520+i*12,740-a*300,10,0,7);x.fill()}
+ label('1800s CHEMISTRY',CX,240,Y,110);
+}
+function sceneShell(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#c9a46a';x.beginPath();x.arc(CX,760,280,0,7);x.fill();x.fillStyle='#3a2a1a';x.beginPath();x.arc(CX,760,250,0,7);x.fill();
+ const C=['#e63b2e','#3d8a4a','#3a6ed6','#ffd21f'];for(let i=0;i<22;i++){const a=i/22*6.283;x.fillStyle=C[i%4];x.beginPath();x.arc(CX+Math.cos(a)*200,760+Math.sin(a)*200,26,0,7);x.fill()}
+ x.fillStyle='#6a6a6a';x.beginPath();x.arc(CX,760,120,0,7);x.fill();label('BURST CHARGE',CX,760,'#fff',40);
+ label('"STARS"',CX,230,Y,130);label('FUEL + METAL',CX,350,'#fff',100);
+}
+function sceneAtom(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e63b2e';x.beginPath();x.arc(CX,760,60,0,7);x.fill();
+ x.strokeStyle='rgba(255,255,255,.4)';x.lineWidth=4;x.beginPath();x.arc(CX,760,160,0,7);x.stroke();x.beginPath();x.arc(CX,760,280,0,7);x.stroke();
+ const jump=o.emit?(Math.sin(T*3)>0?280:160):Math.min(280,160+lt*60);const a=T*2;x.fillStyle='#6fb6e6';x.beginPath();x.arc(CX+Math.cos(a)*jump,760+Math.sin(a)*jump,22,0,7);x.fill();
+ if(o.emit){for(let i=0;i<3;i++){const r=((T*200)+i*80)%300;x.strokeStyle=`rgba(230,59,46,${1-r/300})`;x.lineWidth=8;x.beginPath();x.arc(CX,760,320+r*.3,-.4,.4);x.stroke()}label('ENERGY OUT = LIGHT',CX,240,Y,100)}
+ else{label('HEAT = EXTRA ENERGY',CX,240,'#fff',100)}
+}
+function sceneColors(T,p,o,dur,lt){
+ bgDiagram(T);const L=o.purple?[['STRONTIUM + COPPER','#a05ad6']]:[['STRONTIUM','#e63b2e'],['SODIUM','#ffd21f'],['BARIUM','#3d8a4a'],['COPPER','#3a6ed6']];
+ L.forEach(([n,c],i)=>{const a=Math.min(1,(lt-i*.6)/.3);if(a<=0)return;x.globalAlpha=a;const y=o.purple?640:440+i*170;x.fillStyle='#232c3b';rr(110,y,860,140,20);x.fill();x.fillStyle=c;x.beginPath();x.arc(210,y+70,46,0,7);x.fill();label(n,o.purple?580:560,y+70,'#fff',o.purple?56:70);x.globalAlpha=1});
+ label(o.purple?'= PURPLE':'METAL = COLOR',CX,250,o.purple?'#c08af0':Y,120);
+}
+function sceneBlue(T,p,o,dur,lt){
+ night();const ph=(T*.45)%1;burst(CX,600,ph,o.good?['#2a5ae0','#6fa0ff']:['#8aa0c8','#c0c8d8'],260,30);
+ if(o.good){label('DEEP BLUE',CX,230,'#6fa0ff',120);label('= A SKILLED MAKER',CX,350,'#fff',90)}else{label('BLUE IS HARDEST',CX,230,'#6fa0ff',110);label('TOO HOT = WASHED OUT',CX,350,'#fff',80)}
+}
+const DRAW={burst:sceneBurst,china:sceneChina,lab:sceneLab,shell:sceneShell,atom:sceneAtom,colors:sceneColors,blue:sceneBlue};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

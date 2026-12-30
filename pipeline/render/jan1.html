@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Nothing special happens in space on January first. Earth isn't at any special point in its orbit. So why does the new year start then?","cal",{q:true}],
+ ["Blame the ancient Romans. Their earliest calendar actually started the year in March, when spring arrived.","cal",{march:true}],
+ ["But in 153 BC, Rome began starting the year on January first, because that's when its new leaders, called consuls, took office.","rome",{}],
+ ["January itself is named after Janus, the Roman god of beginnings and doorways.","janus",{}],
+ ["Janus was shown with two faces: one looking back at the past, and one looking forward to the future.","janus",{faces:true}],
+ ["When Julius Caesar fixed the calendar in 46 BC, he kept January first as the start of the year.","caesar",{}],
+ ["But after Rome fell, much of Europe drifted away from it.","map",{}],
+ ["Many places started the year on other days instead, like Christmas, or March twenty-fifth.","map",{dates:true}],
+ ["England didn't officially switch back to January first until 1752.","cal",{y1752:true}],
+ ["And plenty of cultures still celebrate a new year on different dates.","world",{}],
+ ["Lunar New Year falls in late January or February. Nowruz, the Persian new year, starts on the first day of spring.","world",{list:true}],
+ ["Rosh Hashanah, the Jewish new year, usually comes in September or October.","world",{list:true,more:true}],
+ ["So your countdown at midnight on January first is really a Roman tradition, more than two thousand years old.","fire",{}]
+];
+const KEYS=['january','first','special','romans','march','spring','153','consuls','janus','beginnings','doorways','two','faces','past','future','caesar','46','europe','christmas','twenty-fifth','england','1752','lunar','nowruz','rosh','hashanah','roman','thousand'];
+window.PRON={"153 BC":"one fifty-three B.C.","46 BC":"forty-six B.C.","Nowruz":"No-rooz","Rosh Hashanah":"Rosh Ha-shah-nah","Janus":"Jay-nus"};
+
+function calPage(cx,cy,mon,day,hl,s=1){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle='#f3efe6';rr(-200,-230,400,460,24);x.fill();x.fillStyle=RED;rr(-200,-230,400,110,24);x.fill();x.fillRect(-200,-150,400,30);
+ x.fillStyle='#fff';x.font='70px Anton';x.textAlign='center';x.textBaseline='middle';x.fillText(mon,0,-172);x.fillStyle=hl||'#1d1d1f';x.font='210px Anton';x.fillText(day,0,60);x.restore()}
+function sceneCal(T,p,o,dur,lt){
+ bgDiagram(T);
+ if(o.march){calPage(CX,740,'MARCH','1');label('THE OLD START',CX,250,Y,120);label('WHEN SPRING CAME',CX,1080,'#fff',80)}
+ else if(o.y1752){calPage(CX,740,'JANUARY','1',RED);label('ENGLAND: 1752',CX,250,Y,120)}
+ else{calPage(CX,740,'JANUARY','1',RED);label('WHY JANUARY 1?',CX,250,Y,120)}
+}
+function sceneRome(T,p,o,dur,lt){
+ sky(0,0,W,1100,T);x.fillStyle='#c9b48a';x.fillRect(0,1000,W,920);x.fillStyle='#e9dfc6';x.fillRect(180,620,720,60);for(let i=0;i<7;i++)x.fillRect(200+i*110,680,50,320);x.beginPath();x.moveTo(160,620);x.lineTo(CX,470);x.lineTo(920,620);x.fill();
+ label('153 BC',CX,230,Y,130);label('NEW CONSULS TAKE OFFICE',CX,350,'#fff',76);
+}
+function sceneJanus(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#d9cfb6';x.fillRect(CX-200,980,400,60);x.fillStyle='#e9dfc6';x.beginPath();x.arc(CX,700,180,0,7);x.fill();
+ x.fillStyle='#c9bfa6';x.beginPath();x.moveTo(CX,520);x.lineTo(CX,880);x.lineTo(CX+8,880);x.lineTo(CX+8,520);x.fill();
+ x.fillStyle='#3a3a3a';x.beginPath();x.arc(CX-90,660,14,0,7);x.arc(CX+90,660,14,0,7);x.fill();x.strokeStyle='#8a7a5a';x.lineWidth=8;x.beginPath();x.moveTo(CX-180,700);x.lineTo(CX-215,730);x.lineTo(CX-170,745);x.moveTo(CX+180,700);x.lineTo(CX+215,730);x.lineTo(CX+170,745);x.stroke();
+ x.fillStyle='#8a7a5a';x.fillRect(CX-60,880,120,100);
+ if(o.faces){label('← PAST',CX-300,560,'#fff',60);label('FUTURE →',CX+300,560,Y,60);label('TWO FACES',CX,240,Y,120)}else{label('JANUS',CX,230,Y,130);label('GOD OF BEGINNINGS',CX,350,'#fff',86)}
+}
+function sceneCaesar(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e9dfc6';x.beginPath();x.arc(CX,680,200,0,7);x.fill();x.fillStyle='#4a7a3a';for(let i=0;i<9;i++){const a=Math.PI*1.05+i*.13;x.beginPath();x.ellipse(CX+Math.cos(a)*200,680+Math.sin(a)*200,36,18,a+1.57,0,7);x.fill()}x.fillStyle='#8a7a5a';x.fillRect(CX-200,880,400,30);
+ label('46 BC: CAESAR',CX,230,Y,120);label('KEEPS JANUARY 1',CX,350,'#fff',96);
+}
+function sceneMap(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#2b5d86';x.fillRect(80,420,920,700);x.fillStyle='#e9dcb5';x.beginPath();x.moveTo(200,460);x.lineTo(820,440);x.lineTo(960,700);x.lineTo(780,1060);x.lineTo(420,1080);x.lineTo(160,820);x.fill();
+ if(o.dates){[['DEC 25',360,620],['MAR 25',640,560],['MAR 1',500,860],['JAN 1',760,800]].forEach(([t,px,py],i)=>{const a=Math.min(1,(lt-i*.4)/.3);if(a<=0)return;x.globalAlpha=a;x.fillStyle=RED;rr(px-80,py-36,160,72,14);x.fill();label(t,px,py,'#fff',46);x.globalAlpha=1});label('MANY DIFFERENT DATES',CX,240,'#fff',90)}
+ else{label('AFTER ROME FELL',CX,240,Y,110)}
+}
+function sceneWorld(T,p,o,dur,lt){
+ bgDiagram(T);
+ if(o.list){const L=[['LUNAR NEW YEAR','JAN / FEB','#e63b2e'],['NOWRUZ','SPRING EQUINOX','#3d8a4a'],['ROSH HASHANAH','SEPT / OCT','#3a6ea5']];const n=o.more?3:2;
+  L.slice(0,n).forEach(([a,b,c],i)=>{const y=450+i*240;x.fillStyle='#232c3b';rr(110,y,860,200,24);x.fill();x.fillStyle=c;rr(110,y,24,200,10);x.fill();label(a,540,y+70,'#fff',66);label(b,540,y+140,Y,52)});label('OTHER NEW YEARS',CX,250,Y,110)}
+ else{x.fillStyle='#3a8ad6';x.beginPath();x.arc(CX,740,300,0,7);x.fill();x.fillStyle='#5f9e5a';for(let i=0;i<5;i++){const a=i*1.3+T*.2;x.beginPath();x.ellipse(CX+Math.cos(a)*150,740+Math.sin(a*1.7)*120,90,55,a,0,7);x.fill()}label('NOT EVERYONE',CX,230,'#fff',110);label('USES JANUARY 1',CX,350,Y,100)}
+}
+function sceneFire(T,p,o,dur,lt){
+ x.fillStyle='#070a18';x.fillRect(0,0,W,1920);const C=['#ffd21f','#e63b2e','#6fb6e6','#9ae06a','#ff8ad6'];
+ for(let b=0;b<4;b++){const ph=((T*.5)+b*.25)%1;const cx=200+b*230,cy=500+(b%2)*180;for(let i=0;i<18;i++){const a=i/18*6.283;x.fillStyle=C[(b+i)%5];x.globalAlpha=1-ph;x.beginPath();x.arc(cx+Math.cos(a)*ph*180,cy+Math.sin(a)*ph*180+ph*ph*60,6,0,7);x.fill()}}x.globalAlpha=1;
+ x.fillStyle='#141824';x.fillRect(0,1060,W,860);label('A ROMAN TRADITION',CX,230,Y,110);label('2,000+ YEARS OLD',CX,350,'#fff',96);
+}
+const DRAW={cal:sceneCal,rome:sceneRome,janus:sceneJanus,caesar:sceneCaesar,map:sceneMap,world:sceneWorld,fire:sceneFire};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>
