@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Pop! The cork flies, and the bubbles start pouring. But where do all those bubbles in sparkling wine come from?","bottle",{q:true,pop:true}],
+ ["It starts as regular wine. Then it gets a second fermentation, right inside the sealed bottle.","bottle",{}],
+ ["Winemakers add a little sugar and yeast. The yeast eats the sugar, and makes alcohol, and carbon dioxide gas.","yeast",{}],
+ ["Because the bottle is sealed, the gas can't escape. So it dissolves into the wine instead.","bottle",{gas:true}],
+ ["That builds up a huge pressure, about three times the pressure in a car tire.","gauge",{}],
+ ["That's why champagne bottles have thick glass, a deep dent in the bottom, and a wire cage over the cork.","bottle",{cage:true}],
+ ["When you pop the cork, the pressure drops. The cork can fly out at around fifty kilometers per hour or more.","bottle",{pop:true,fly:true}],
+ ["And that little puff of fog at the top? The gas cools so fast as it expands, that water vapor briefly turns into a mist.","bottle",{pop:true,fog:true}],
+ ["In the glass, the gas comes out as bubbles. But they don't form just anywhere.","glass",{}],
+ ["They grow on tiny bits of fiber and scratches on the glass. That's why bubbles rise in neat little streams.","glass",{streams:true}],
+ ["Scientists estimate a single glass can release around a million bubbles.","glass",{million:true}],
+ ["Fun fact: the monk Dom Pérignon didn't invent champagne. In his time, winemakers actually tried to get rid of the bubbles.","monk",{}],
+ ["So every bubble in your glass tonight was made by tiny yeast, trapped in a bottle under pressure.","glass",{end:true,streams:true}]
+];
+const KEYS=['pop','cork','bubbles','second','fermentation','sealed','sugar','yeast','alcohol','carbon','dioxide','dissolves','pressure','three','tire','thick','dent','wire','cage','fifty','fog','cools','mist','fiber','scratches','streams','million','dom','pérignon','invent','rid','tiny'];
+window.PRON={"Pop! The":"Pop! The","Dom Pérignon":"Dom Pair-in-yon"};
+
+function bottle(cx,cy,o,T,lt){x.fillStyle='#1f4a2a';rr(cx-110,cy-60,220,420,60);x.fill();x.beginPath();x.moveTo(cx-110,cy);x.quadraticCurveTo(cx-110,cy-160,cx-36,cy-240);x.lineTo(cx+36,cy-240);x.quadraticCurveTo(cx+110,cy-160,cx+110,cy);x.fill();x.fillRect(cx-36,cy-360,72,140);
+ x.fillStyle='#e9dcb5';rr(cx-90,cy+120,180,160,14);x.fill();x.fillStyle='#d9b84a';x.fillRect(cx-40,cy-370,80,110);
+ if(o.gas){for(let i=0;i<30;i++){x.fillStyle='rgba(255,255,255,.7)';x.beginPath();x.arc(cx-80+(i*37)%160,cy-40+(i*53)%380+Math.sin(T*3+i)*6,6,0,7);x.fill()}}
+ if(o.cage){x.strokeStyle='#cfd6e0';x.lineWidth=5;x.beginPath();x.moveTo(cx-40,cy-380);x.lineTo(cx-36,cy-270);x.moveTo(cx+40,cy-380);x.lineTo(cx+36,cy-270);x.moveTo(cx-40,cy-380);x.lineTo(cx+40,cy-380);x.stroke();
+  x.strokeStyle=Y;x.lineWidth=6;x.beginPath();x.ellipse(cx,cy+360,80,24,0,Math.PI,0);x.stroke()}
+ const popped=o.pop;if(!popped){x.fillStyle='#c9a46a';rr(cx-30,cy-420,60,60,10);x.fill()}
+ else{const k=Math.min(1,lt/.8);x.fillStyle='#c9a46a';x.save();x.translate(cx+k*360,cy-420-k*100);x.rotate(k*6);rr(-30,-30,60,60,10);x.fill();x.restore();
+  if(o.fog||o.q){for(let i=0;i<6;i++){x.fillStyle=`rgba(230,240,255,${.5-i*.06})`;x.beginPath();x.arc(cx+Math.sin(i+T)*20,cy-400-i*10,26+i*7,0,7);x.fill()}}}}
+function scene_bottle(T,p,o,dur,lt){
+ bgDiagram(T);bottle(CX,870,o,T,lt);
+ if(o.q){label('POP!',CX,230,Y,140);label('WHERE DO BUBBLES COME FROM?',CX,350,'#fff',70)}
+ else if(o.fly){label('~50 KM/H',CX,240,Y,130)}
+ else if(o.fog){label('THE FOG = FAST COOLING',CX,240,'#fff',90)}
+ else if(o.cage){label('THICK GLASS + WIRE CAGE',CX,240,Y,90)}
+ else if(o.gas){label('GAS DISSOLVES IN',CX,240,'#fff',110)}
+ else{label('2ND FERMENTATION',CX,230,Y,110);label('INSIDE THE BOTTLE',CX,350,'#fff',96)}
+}
+function scene_yeast(T,p,o,dur,lt){
+ bgDiagram(T);for(let i=0;i<5;i++){const yx=200+i*170,yy=720+Math.sin(T*2+i)*20;x.fillStyle='#e9dcb5';x.beginPath();x.ellipse(yx,yy,60,48,0,0,7);x.fill();x.fillStyle='#c9b48a';x.beginPath();x.arc(yx+40,yy-30,22,0,7);x.fill()}
+ for(let i=0;i<8;i++){const a=(T*.5+i/8)%1;x.fillStyle='rgba(255,255,255,.8)';x.beginPath();x.arc(180+i*100,640-a*200,10,0,7);x.fill()}
+ label('SUGAR + YEAST',CX,230,Y,110);label('→ ALCOHOL + CO₂',CX,350,'#fff',96);
+}
+function scene_gauge(T,p,o,dur,lt){
+ bgDiagram(T);const cx=CX,cy=780;x.fillStyle='#f3efe6';x.beginPath();x.arc(cx,cy,280,0,7);x.fill();x.strokeStyle='#1d1d1f';x.lineWidth=6;
+ for(let i=0;i<=10;i++){const a=Math.PI*.75+i*Math.PI*1.5/10;x.beginPath();x.moveTo(cx+Math.cos(a)*230,cy+Math.sin(a)*230);x.lineTo(cx+Math.cos(a)*260,cy+Math.sin(a)*260);x.stroke()}
+ const k=Math.min(1,lt/2);const a=Math.PI*.75+k*Math.PI*1.35;x.strokeStyle=RED;x.lineWidth=14;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*220,cy+Math.sin(a)*220);x.stroke();
+ label('PRESSURE',cx,cy+150,'#1d1d1f',0);
+ label('~3× A CAR TIRE',CX,240,Y,120);
+}
+function scene_glass(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='rgba(255,255,255,.2)';x.beginPath();x.moveTo(400,420);x.lineTo(680,420);x.lineTo(630,1000);x.lineTo(450,1000);x.fill();x.fillStyle='#f6d26b';x.beginPath();x.moveTo(410,520);x.lineTo(670,520);x.lineTo(628,990);x.lineTo(452,990);x.fill();x.fillStyle='rgba(255,255,255,.6)';x.fillRect(530,1000,20,120);
+ const src=o.streams?[480,540,600]:[];for(let i=0;i<40;i++){let bx,by;if(src.length){const s=src[i%3];const a=((T*.6)+i/40*3)%1;bx=s+Math.sin(a*20)*3;by=980-a*450}else{bx=440+(i*53)%200;by=560+((i*97+T*80)%420)}x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.arc(bx,by,5,0,7);x.fill()}
+ if(o.million){label('~1 MILLION BUBBLES',CX,240,Y,110)}else if(o.end){label('MADE BY YEAST',CX,230,Y,110);label('UNDER PRESSURE',CX,350,'#fff',100)}else if(o.streams){label('TINY SCRATCHES',CX,230,Y,110);label('= BUBBLE STREAMS',CX,350,'#fff',96)}else{label('NOT JUST ANYWHERE',CX,240,'#fff',110)}
+}
+function scene_monk(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#5a3a2a';x.beginPath();x.moveTo(CX-200,1080);x.lineTo(CX-120,700);x.lineTo(CX+120,700);x.lineTo(CX+200,1080);x.fill();x.beginPath();x.arc(CX,640,130,0,7);x.fill();x.fillStyle='#f2c79a';x.beginPath();x.arc(CX,660,90,0,7);x.fill();
+ label('DOM PÉRIGNON',CX,230,Y,110);label("DIDN'T INVENT IT",CX,350,'#fff',100);
+}
+const DRAW={bottle:scene_bottle,yeast:scene_yeast,gauge:scene_gauge,glass:scene_glass,monk:scene_monk};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

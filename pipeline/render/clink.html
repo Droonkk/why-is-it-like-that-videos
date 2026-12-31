@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Cheers! At midnight, people all over the world clink their glasses together. But why do we do that? And why is it called a toast?","clink",{q:true}],
+ ["Let's start with the name. It really does come from a piece of toasted bread.","toast",{}],
+ ["Hundreds of years ago, people sometimes dropped a piece of spiced toast into their wine or ale.","toast",{drop:true}],
+ ["It may have added flavor, or soaked up some of the bitter bits in the drink.","toast",{drop:true,soak:true}],
+ ["Over time, drinking to someone's health became known as drinking a toast.","clink",{health:true}],
+ ["Now, the clinking. You've probably heard that it started as a way to check for poison.","poison",{}],
+ ["The story goes that clinking hard would splash drinks between glasses, so if one was poisoned, both people would be.","poison",{splash:true}],
+ ["It's a fun story, but historians say there's no real evidence for it.","poison",{myth:true}],
+ ["Another idea is that the noise was meant to scare away evil spirits. That one's hard to prove too.","spirits",{}],
+ ["A popular explanation is about the senses. When you drink, you see it, smell it, taste it and touch it.","senses",{}],
+ ["Clinking adds the one sense that was missing: sound.","senses",{sound:true}],
+ ["The truth is, nobody knows for sure. What we do know is that clinking glasses has become a way to share a moment together.","clink",{}],
+ ["So when you clink glasses this New Year's, you're sharing a tradition with a slice of toast in its history.","clink",{end:true}]
+];
+const KEYS=['cheers','clink','toast','bread','hundreds','spiced','wine','ale','flavor','bitter','health','poison','splash','evidence','evil','spirits','senses','see','smell','taste','touch','sound','nobody','share','moment'];
+
+function glass(cx,cy,a,fill='#f6d26b'){x.save();x.translate(cx,cy);x.rotate(a);x.fillStyle='rgba(255,255,255,.25)';x.beginPath();x.moveTo(-50,-180);x.lineTo(50,-180);x.lineTo(40,0);x.lineTo(-40,0);x.fill();
+ x.fillStyle=fill;x.beginPath();x.moveTo(-46,-140);x.lineTo(46,-140);x.lineTo(40,-4);x.lineTo(-40,-4);x.fill();x.fillStyle='rgba(255,255,255,.6)';x.fillRect(-4,0,8,130);x.fillRect(-50,126,100,12);x.restore()}
+function scene_clink(T,p,o,dur,lt){
+ bgDiagram(T);const k=Math.min(1,lt/1.2);glass(CX-110-80*(1-k),820,.22);glass(CX+110+80*(1-k),820,-.22);
+ if(k>=1){x.strokeStyle=Y;x.lineWidth=8;for(let i=0;i<6;i++){const a=-1.57+(i-2.5)*.35;x.beginPath();x.moveTo(CX+Math.cos(a)*70,640+Math.sin(a)*70);x.lineTo(CX+Math.cos(a)*130,640+Math.sin(a)*130);x.stroke()}}
+ if(o.q){label('CHEERS!',CX,230,Y,130);label('BUT WHY CLINK?',CX,350,'#fff',100)}
+ if(o.health){label('TO YOUR HEALTH!',CX,240,Y,120)}
+ if(!o.q&&!o.health&&!o.end){label('SHARING A MOMENT',CX,240,Y,110)}
+ if(o.end){label('CHEERS TO',CX,230,'#fff',110);label('THE NEW YEAR',CX,350,Y,110)}
+}
+function scene_toast(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#8a5a3a';rr(330,600,420,460,30);x.fill();x.fillStyle='#5a2a2a';rr(350,640,380,400,20);x.fill();
+ const ty=o.drop?Math.min(700,420+lt*250):420;x.fillStyle='#d9a050';rr(430,ty,220,180,30);x.fill();x.fillStyle='#b07a30';rr(450,ty+20,180,140,20);x.fill();
+ if(o.soak){label('ADD FLAVOR?',CX,230,Y,110);label('SOAK UP BITS?',CX,350,'#fff',100)}
+ else if(o.drop){label('SPICED TOAST',CX,230,Y,120);label('IN THE WINE',CX,350,'#fff',100)}
+ else{label('"TOAST" =',CX,230,'#fff',110);label('ACTUAL TOAST',CX,350,Y,120)}
+}
+function scene_poison(T,p,o,dur,lt){
+ bgDiagram(T);glass(CX-150,840,.25,'#7a2a3a');glass(CX+150,840,-.25,'#7a2a3a');
+ if(o.splash){x.fillStyle='#7a2a3a';for(let i=0;i<10;i++){const a=(lt*3+i)%2;x.beginPath();x.arc(CX-60+i*12,640-Math.sin(a*1.57)*80,8,0,7);x.fill()}label('SPLASH = SHARED?',CX,240,'#fff',110)}
+ else if(o.myth){x.strokeStyle=RED;x.lineWidth=20;x.beginPath();x.moveTo(260,460);x.lineTo(820,1040);x.stroke();label('NO REAL EVIDENCE',CX,230,RED,110);label('A MYTH',CX,350,'#fff',110)}
+ else{x.fillStyle='#3d8a4a';x.font='120px Anton';x.textAlign='center';x.fillText('☠',CX-150,600);label('THE POISON STORY',CX,240,Y,110)}
+}
+function scene_spirits(T,p,o,dur,lt){
+ bgDiagram(T);for(let i=0;i<3;i++){const gx=260+i*280,gy=700+Math.sin(T*2+i)*30;x.fillStyle='rgba(220,230,255,.8)';x.beginPath();x.arc(gx,gy,80,Math.PI,0);x.lineTo(gx+80,gy+120);for(let j=0;j<4;j++)x.lineTo(gx+60-j*40,gy+(j%2?120:90));x.lineTo(gx-80,gy+120);x.fill();x.fillStyle='#1d1d1f';x.beginPath();x.arc(gx-25,gy-10,10,0,7);x.arc(gx+25,gy-10,10,0,7);x.fill()}
+ label('SCARE OFF SPIRITS?',CX,240,'#fff',110);label('HARD TO PROVE',CX,1080,Y,80);
+}
+function scene_senses(T,p,o,dur,lt){
+ bgDiagram(T);const S=[['SEE','👁'],['SMELL','👃'],['TASTE','👅'],['TOUCH','✋'],['HEAR','👂']];
+ S.forEach(([t,e],i)=>{const on=i<4||o.sound;const y=450+i*130;x.globalAlpha=on?1:.25;x.fillStyle=i===4&&o.sound?Y:'#232c3b';rr(240,y,600,110,20);x.fill();label(t,CX,y+55,'#fff',64);x.globalAlpha=1});
+ label(o.sound?'+ SOUND!':'4 OUT OF 5 SENSES',CX,250,Y,110);
+}
+const DRAW={clink:scene_clink,toast:scene_toast,poison:scene_poison,spirits:scene_spirits,senses:scene_senses};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

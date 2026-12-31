@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Every January, millions of people promise to eat better, exercise more, or finally learn that language. But who started New Year's resolutions?","list",{q:true}],
+ ["The idea is about four thousand years old. It goes back to the ancient Babylonians.","babylon",{}],
+ ["Their new year came in spring, with a huge festival called Akitu, which lasted around twelve days.","babylon",{fest:true}],
+ ["During the festival, people made promises to their gods. Usually to pay back their debts, and return anything they had borrowed.","promise",{}],
+ ["If they kept their promises, the gods would bless them in the coming year. If not, they might fall out of favor.","promise",{bless:true}],
+ ["The ancient Romans did something similar. They made promises to Janus, the two-faced god that January is named after.","janus",{}],
+ ["In 1740, the preacher John Wesley started Covenant Renewal services, where people looked back on the year and promised to do better.","church",{}],
+ ["Over time, the promises stopped being religious, and became personal goals instead.","list",{}],
+ ["Today, the most popular ones are about health, money, and spending less time on our phones.","list",{top:true}],
+ ["But here's the hard part. Lots of people give up within just a few weeks.","graph",{}],
+ ["Researchers say goals work better when they're small and specific. Walk for ten minutes a day beats get fit.","goal",{}],
+ ["And writing your goal down, or telling a friend, makes you more likely to stick with it.","goal",{write:true}],
+ ["So when you make a resolution this year, you're joining a tradition that started in ancient Babylon, four thousand years ago.","list",{end:true}]
+];
+const KEYS=['resolutions','four','thousand','babylonians','spring','akitu','twelve','promises','gods','debts','borrowed','bless','romans','janus','1740','john','wesley','personal','health','money','phones','give','weeks','small','specific','ten','writing','friend','babylon'];
+window.PRON={"Akitu":"Ah-kee-too","Janus":"Jay-nus"};
+
+function scene_list(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';rr(220,440,640,680,20);x.fill();x.fillStyle=RED;x.fillRect(220,440,640,80);label('2027 GOALS',CX,480,'#fff',56);
+ const items=o.top?['HEALTH','MONEY','LESS PHONE TIME']:['EAT BETTER','EXERCISE MORE','LEARN A LANGUAGE'];
+ items.forEach((t,i)=>{const y=600+i*150;x.strokeStyle='#1d1d1f';x.lineWidth=6;x.strokeRect(270,y-35,70,70);x.fillStyle='#1d1d1f';x.font='60px Anton';x.textAlign='left';x.textBaseline='middle';x.fillText(t,370,y);
+  if(o.end||(!o.q&&!o.top&&i===0)){x.strokeStyle='#3d8a4a';x.lineWidth=12;x.beginPath();x.moveTo(280,y);x.lineTo(300,y+22);x.lineTo(340,y-30);x.stroke()}});
+ if(o.q){label('WHO STARTED',CX,230,'#fff',110);label('RESOLUTIONS?',CX,350,Y,110)}
+ if(o.top){label('MOST POPULAR',CX,240,Y,120)}
+ if(!o.q&&!o.top&&!o.end){label('PERSONAL GOALS',CX,240,Y,120)}
+ if(o.end){label('A 4,000-YEAR-OLD',CX,230,'#fff',100);label('TRADITION',CX,350,Y,120)}
+}
+function scene_babylon(T,p,o,dur,lt){
+ sky(0,0,W,1100,T);x.fillStyle='#d9c28a';x.fillRect(0,1050,W,870);x.fillStyle='#c9a46a';for(let i=0;i<5;i++)x.fillRect(240+i*40,1050-(5-i)*110,600-i*80,110);
+ if(o.fest){for(let i=0;i<24;i++){x.fillStyle=['#e63b2e','#ffd21f','#3a6ea5'][i%3];x.beginPath();x.moveTo(i*45,560+Math.sin(i)*10);x.lineTo(i*45+45,560+Math.sin(i+1)*10);x.lineTo(i*45+22,610);x.fill()}label('AKITU FESTIVAL',CX,230,Y,110);label('~12 DAYS IN SPRING',CX,350,'#fff',86)}
+ else{label('ANCIENT BABYLON',CX,230,Y,110);label('~4,000 YEARS AGO',CX,350,'#fff',96)}
+}
+function scene_promise(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#c9a46a';rr(240,460,600,500,20);x.fill();x.fillStyle='#5a3e26';for(let r=0;r<6;r++)for(let i=0;i<10;i++){x.beginPath();x.moveTo(290+i*52,520+r*70);x.lineTo(310+i*52,520+r*70);x.lineTo(300+i*52,560+r*70);x.fill()}
+ if(o.bless){x.fillStyle=Y;for(let i=0;i<10;i++){const a=i*.628+T;x.beginPath();x.arc(CX+Math.cos(a)*380,710+Math.sin(a)*300,12,0,7);x.fill()}label('KEEP IT = BLESSED',CX,240,Y,110)}
+ else{label('PAY DEBTS',CX,230,Y,120);label('RETURN WHAT YOU BORROWED',CX,350,'#fff',76)}
+}
+function scene_janus(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e9dfc6';x.beginPath();x.arc(CX,700,180,0,7);x.fill();x.fillStyle='#c9bfa6';x.fillRect(CX-4,520,8,360);
+ x.fillStyle='#3a3a3a';x.beginPath();x.arc(CX-90,660,14,0,7);x.arc(CX+90,660,14,0,7);x.fill();x.fillStyle='#8a7a5a';x.fillRect(CX-60,880,120,100);x.fillRect(CX-200,980,400,50);
+ label('ROMANS + JANUS',CX,240,Y,110);label('← PAST',CX-300,560,'#fff',56);label('FUTURE →',CX+300,560,Y,56);
+}
+function scene_church(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#bdb3a1';x.fillRect(320,640,440,440);x.beginPath();x.moveTo(290,640);x.lineTo(CX,460);x.lineTo(790,640);x.fill();x.fillRect(CX-40,380,80,120);x.fillStyle='#6b3a2a';x.fillRect(CX-60,900,120,180);
+ x.fillStyle='#ffe9a0';x.beginPath();x.arc(CX,760,60,Math.PI,0);x.fill();x.fillRect(CX-60,760,120,60);
+ label('1740: JOHN WESLEY',CX,230,Y,100);label('COVENANT RENEWAL',CX,350,'#fff',90);
+}
+function scene_graph(T,p,o,dur,lt){
+ bgDiagram(T);x.strokeStyle='#fff';x.lineWidth=6;x.beginPath();x.moveTo(160,480);x.lineTo(160,1060);x.lineTo(960,1060);x.stroke();
+ const k=Math.min(1,lt/2.5);x.strokeStyle=RED;x.lineWidth=12;x.beginPath();for(let i=0;i<=k*100;i++){const xx=160+i*8,yy=520+540*(1-Math.exp(-i/25));i?x.lineTo(xx,yy):x.moveTo(xx,yy)}x.stroke();
+ label('JAN',220,1110,'#fff',50);label('FEB',560,1110,'#fff',50);label('STILL GOING',300,450,'#fff',44);
+ label('MANY QUIT IN WEEKS',CX,250,RED,100);
+}
+function scene_goal(T,p,o,dur,lt){
+ bgDiagram(T);
+ if(o.write){x.fillStyle='#f3efe6';rr(260,460,560,600,16);x.fill();x.fillStyle='#1d1d1f';x.font='56px Anton';x.textAlign='center';x.fillText('MY GOAL:',CX,550);x.fillText('WALK 10 MIN',CX,650);x.fillText('EVERY DAY',CX,730);
+  x.strokeStyle='#3a6ea5';x.lineWidth=10;x.beginPath();x.moveTo(740,1000);x.lineTo(880,780);x.stroke();label('WRITE IT DOWN',CX,240,Y,120)}
+ else{x.fillStyle='#232c3b';rr(110,480,400,300,24);x.fill();rr(570,480,400,300,24);x.fill();label('"GET FIT"',310,600,'#9aa3b2',64);label('VAGUE',310,700,RED,52);label('"WALK',770,580,'#fff',60);label('10 MIN/DAY"',770,660,'#fff',60);label('SPECIFIC',770,740,'#3d8a4a',52);
+  label('SMALL + SPECIFIC',CX,240,Y,110)}
+}
+const DRAW={list:scene_list,babylon:scene_babylon,promise:scene_promise,janus:scene_janus,church:scene_church,graph:scene_graph,goal:scene_goal};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

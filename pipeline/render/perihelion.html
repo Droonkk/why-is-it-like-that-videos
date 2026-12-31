@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Here's a weird one. In early January, Earth is actually at its closest point to the Sun all year. So why is it so cold?","orbit",{q:true,near:true}],
+ ["Earth's orbit isn't a perfect circle. It's a slightly stretched oval.","orbit",{}],
+ ["In early January, we're about a hundred and forty-seven million kilometers from the Sun.","orbit",{near:true}],
+ ["And in early July, we're about a hundred and fifty-two million kilometers away. The farthest point of the year.","orbit",{far:true}],
+ ["That's only about a three percent difference. Not nearly enough to cause the seasons.","orbit",{both:true}],
+ ["The real reason is that Earth is tilted, by about twenty-three and a half degrees.","tilt",{}],
+ ["In December and January, the northern half of Earth is tilted away from the Sun.","tilt",{dec:true}],
+ ["So sunlight hits it at a low angle. The same light gets spread out over a bigger area, so it heats the ground less.","beam",{}],
+ ["The days are shorter too. Less time in the sunlight means less time to warm up.","beam",{short:true}],
+ ["Meanwhile, the southern half is tilted toward the Sun. That's why Australia has summer at Christmas.","tilt",{south:true}],
+ ["Six months later, it flips. The north tilts toward the Sun and gets summer, even though Earth is farther away.","tilt",{july:true}],
+ ["So the seasons aren't about how close we are to the Sun. They're all about the tilt.","tilt",{}],
+ ["Which means this week, you're freezing on the closest approach to the Sun all year.","orbit",{end:true,near:true}]
+];
+const KEYS=['closest','sun','cold','circle','oval','january','hundred','forty-seven','million','july','fifty-two','farthest','three','percent','seasons','tilted','twenty-three','away','low','angle','spread','shorter','southern','toward','australia','summer','christmas','flips','tilt','freezing'];
+
+function sun(cx,cy,r){x.fillStyle='rgba(255,210,31,.2)';x.beginPath();x.arc(cx,cy,r*1.5,0,7);x.fill();x.fillStyle='#ffd21f';x.beginPath();x.arc(cx,cy,r,0,7);x.fill()}
+function earth(cx,cy,r,tilt=0){x.save();x.translate(cx,cy);x.rotate(tilt);x.fillStyle='#3a8ad6';x.beginPath();x.arc(0,0,r,0,7);x.fill();x.fillStyle='#5f9e5a';x.beginPath();x.ellipse(-r*.2,-r*.3,r*.45,r*.3,0,0,7);x.fill();x.beginPath();x.ellipse(r*.25,r*.4,r*.3,r*.25,0,0,7);x.fill();
+ x.strokeStyle='#fff';x.lineWidth=4;x.beginPath();x.moveTo(0,-r*1.4);x.lineTo(0,r*1.4);x.stroke();x.restore()}
+function scene_orbit(T,p,o,dur,lt){
+ x.fillStyle='#070a18';x.fillRect(0,0,W,1920);x.fillStyle='#fff';for(let i=0;i<60;i++)x.fillRect((i*197)%W,(i*131)%1150,2,2);
+ const cx=CX,cy=760,a=420,b=300,fx=cx-80;x.strokeStyle='rgba(255,255,255,.35)';x.lineWidth=4;x.beginPath();x.ellipse(cx,cy,a,b,0,0,7);x.stroke();sun(fx,cy,70);
+ if(o.near||o.both){earth(cx-a,cy,36);label('JANUARY',cx-a+30,cy+90,'#6fb6e6',46)}
+ if(o.far||o.both){earth(cx+a,cy,36);label('JULY',cx+a-30,cy+90,RED,46)}
+ if(!o.near&&!o.far&&!o.both){const t=T*.6;earth(cx+Math.cos(t)*a,cy+Math.sin(t)*b,30)}
+ if(o.q){label('CLOSEST TO THE SUN',CX,230,Y,100);label('...SO WHY SO COLD?',CX,350,'#fff',96)}
+ if(!o.q&&!o.near&&!o.far&&!o.both){label('A STRETCHED OVAL',CX,240,Y,110)}
+ if(o.near&&!o.q&&!o.end){label('~147 MILLION KM',CX,240,'#6fb6e6',110)}
+ if(o.far){label('~152 MILLION KM',CX,240,RED,110)}
+ if(o.both){label('ONLY ~3% DIFFERENT',CX,240,Y,110)}
+ if(o.end){label('CLOSEST TO THE SUN',CX,230,Y,100);label('AND FREEZING',CX,350,'#6fb6e6',110)}
+}
+function scene_tilt(T,p,o,dur,lt){
+ x.fillStyle='#070a18';x.fillRect(0,0,W,1920);sun(o.july?880:200,760,90);const ex=o.july?300:760;const tl=o.july?.41:-.41;
+ x.fillStyle='rgba(255,210,31,.15)';x.beginPath();x.moveTo(o.july?880:200,700);x.lineTo(ex,640);x.lineTo(ex,880);x.lineTo(o.july?880:200,820);x.fill();
+ earth(ex,760,150,o.july?-.41:.41);
+ if(o.dec){label('NORTH',ex+80,520,'#6fb6e6',50);label('NORTH TILTS AWAY',CX,240,'#6fb6e6',100)}
+ else if(o.south){label('SOUTH',ex-60,1000,Y,50);label('SOUTH: SUMMER',CX,230,Y,110);label('AT CHRISTMAS',CX,350,'#fff',96)}
+ else if(o.july){label('JULY: NORTH TILTS IN',CX,230,Y,96);label('= NORTHERN SUMMER',CX,350,'#fff',86)}
+ else{label('THE REAL REASON:',CX,230,'#fff',96);label('A 23.5° TILT',CX,350,Y,120)}
+}
+function scene_beam(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#5f9e5a';x.fillRect(80,1000,920,60);
+ if(o.short){label('WINTER: ~9 HRS',CX,470,'#6fb6e6',60);x.fillStyle='#232c3b';rr(140,520,800,120,24);x.fill();x.fillStyle=Y;rr(140,520,800*.38,120,24);x.fill();
+  label('SUMMER: ~15 HRS',CX,730,Y,60);x.fillStyle='#232c3b';rr(140,780,800,120,24);x.fill();x.fillStyle=Y;rr(140,780,800*.62,120,24);x.fill();
+  label('SHORTER DAYS',CX,240,Y,120)}
+ else{x.fillStyle='rgba(255,210,31,.5)';x.beginPath();x.moveTo(220,500);x.lineTo(340,500);x.lineTo(380,1000);x.lineTo(260,1000);x.fill();
+  x.beginPath();x.moveTo(560,520);x.lineTo(680,520);x.lineTo(1000,1000);x.lineTo(620,1000);x.fill();
+  label('SUMMER',300,1110,Y,56);label('WINTER',790,1110,'#6fb6e6',56);label('LOW ANGLE = SPREAD OUT',CX,240,'#fff',90)}
+}
+const DRAW={orbit:scene_orbit,tilt:scene_tilt,beam:scene_beam};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>
