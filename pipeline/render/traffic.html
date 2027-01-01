@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Red means stop, green means go, and yellow means slow down. But who decided that? The answer goes back to trains.","light",{q:true,on:0}],
+ ["In the 1800s, railways needed a way to tell train drivers when it was safe to go, even from far away.","rail",{}],
+ ["They chose red for stop. Red stands out, it can be seen from a long way off, and people already linked it with danger.","rail",{red:true}],
+ ["At first, many railways used white for go. But that caused a big problem.","rail",{white:true}],
+ ["A white signal could be confused with an ordinary lamp, or even a star. Drivers could mistake it for go.","rail",{white:true,confuse:true}],
+ ["So railways switched to green for go. It's easy to see, and hard to mix up with red.","rail",{green:true}],
+ ["The very first traffic light for roads was put up in London in 1868, outside the Houses of Parliament.","london",{}],
+ ["It used gas lamps, red and green, and a police officer turned it by hand. But it exploded a few weeks later, injuring the officer.","london",{boom:true}],
+ ["Electric traffic lights arrived in the United States in the 1910s, starting with red and green.","light",{on:2}],
+ ["Around 1920, a Detroit police officer named William Potts helped create the three-color signal, adding yellow as a warning.","light",{on:1,potts:true}],
+ ["Red is almost always on top. That way, drivers who are colorblind can tell which light is on by its position.","light",{on:0,top:true}],
+ ["Today, the same three colors are used almost everywhere in the world.","world",{}],
+ ["So every time you stop at a red light, you're following a rule invented for trains.","light",{on:0,end:true}]
+];
+const KEYS=['red','stop','green','go','yellow','trains','1800s','railways','drivers','far','danger','white','problem','lamp','star','mistake','switched','london','1868','parliament','gas','exploded','injuring','electric','1910s','1920','detroit','william','potts','warning','top','colorblind','position','everywhere'];
+window.PRON={};
+
+function lightBox(cx,cy,on,s=1){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle='#1d1d1f';rr(-120,-330,240,660,40);x.fill();x.fillStyle='#4a4a4a';x.fillRect(-20,330,40,300);
+ const C=['#e63b2e','#ffd21f','#3dba5a'];for(let i=0;i<3;i++){const y=-210+i*210;x.fillStyle=on===i?C[i]:'#2e2e30';x.beginPath();x.arc(0,y,80,0,7);x.fill();if(on===i){x.fillStyle=C[i]+'44';x.beginPath();x.arc(0,y,120,0,7);x.fill()}}x.restore()}
+function scene_light(T,p,o,dur,lt){
+ bgDiagram(T);let on=o.on;if(o.q)on=Math.floor(lt/1.2)%3===0?0:Math.floor(lt/1.2)%3===1?2:1;lightBox(CX,820,on,.88);
+ if(o.q){label('WHO PICKED',CX,230,'#fff',110);label('THESE COLORS?',CX,350,Y,110)}
+ if(o.on===2&&!o.q){label('1910s: ELECTRIC',CX,240,'#3dba5a',110)}
+ if(o.potts){label('~1920: WILLIAM POTTS',CX,230,Y,96);label('ADDS YELLOW',CX,350,'#fff',100)}
+ if(o.top){label('RED ON TOP',CX,230,RED,120);label('HELPS COLORBLIND DRIVERS',CX,350,'#fff',76)}
+ if(o.end){label('A RULE',CX,230,'#fff',110);label('MADE FOR TRAINS',CX,350,Y,110)}
+}
+function scene_rail(T,p,o,dur,lt){
+ sky(0,0,W,1000,T);x.fillStyle='#6a8a4a';x.fillRect(0,980,W,940);x.fillStyle='#5a4a3a';for(let i=0;i<10;i++)x.fillRect(80+i*100,1040,60,20);x.fillStyle='#8a929c';x.fillRect(0,1030,W,8);x.fillRect(0,1065,W,8);
+ x.fillStyle='#4a4a4a';x.fillRect(760,520,24,520);x.fillStyle='#1d1d1f';rr(700,440,144,180,20);x.fill();
+ let c=null;if(o.red)c='#e63b2e';if(o.white)c='#ffffff';if(o.green)c='#3dba5a';if(c){x.fillStyle=c;x.beginPath();x.arc(772,530,50,0,7);x.fill()}
+ x.fillStyle='#2a2a2a';rr(120,860,380,160,20);x.fill();x.fillRect(420,780,80,100);x.fillStyle='#e63b2e';x.fillRect(120,900,380,20);x.fillStyle='#1d1d1f';x.beginPath();x.arc(200,1030,34,0,7);x.arc(420,1030,34,0,7);x.fill();
+ if(o.confuse){x.fillStyle='#ffe9a0';x.beginPath();x.arc(560,500,30,0,7);x.fill();label('?',560,420,Y,80);label('LAMP? STAR? SIGNAL?',CX,240,RED,96)}
+ else if(o.white){label('WHITE = GO?',CX,240,'#fff',120)}
+ else if(o.green){label('GREEN = GO',CX,240,'#3dba5a',130)}
+ else if(o.red){label('RED = STOP',CX,230,RED,130);label('SEEN FROM FAR AWAY',CX,350,'#fff',86)}
+ else{label('IT STARTED',CX,230,'#fff',110);label('WITH TRAINS',CX,350,Y,120)}
+}
+function scene_london(T,p,o,dur,lt){
+ sky(0,0,W,1100,T);x.fillStyle='#8a7a5a';x.fillRect(0,1050,W,870);x.fillStyle='#c9b48a';x.fillRect(560,420,120,640);x.beginPath();x.moveTo(550,420);x.lineTo(620,320);x.lineTo(690,420);x.fill();x.fillStyle='#f3efe6';x.beginPath();x.arc(620,500,40,0,7);x.fill();x.fillRect(700,700,380,360);
+ x.fillStyle='#3a3a3a';x.fillRect(300,620,20,440);x.fillStyle=Math.floor(T)%2?'#e63b2e':'#3dba5a';x.beginPath();x.arc(310,600,36,0,7);x.fill();
+ if(o.boom){const r=((T*200)%200)+40;x.fillStyle='rgba(255,160,40,.7)';x.beginPath();x.arc(310,600,r,0,7);x.fill();label('IT EXPLODED',CX,230,RED,120);label('WEEKS LATER',CX,350,'#fff',100)}
+ else{label('LONDON, 1868',CX,230,Y,120);label('THE FIRST ROAD SIGNAL',CX,350,'#fff',86)}
+}
+function scene_world(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#3a8ad6';x.beginPath();x.arc(CX,760,280,0,7);x.fill();x.fillStyle='#5f9e5a';for(let i=0;i<5;i++){const a=i*1.3+T*.2;x.beginPath();x.ellipse(CX+Math.cos(a)*140,760+Math.sin(a*1.7)*110,90,55,a,0,7);x.fill()}
+ [['#e63b2e',-100],['#ffd21f',0],['#3dba5a',100]].forEach(([c,d])=>{x.fillStyle=c;x.beginPath();x.arc(CX+d*2,1130,40,0,7);x.fill()});label('USED ALMOST EVERYWHERE',CX,240,Y,90);
+}
+const DRAW={light:scene_light,rail:scene_rail,london:scene_london,world:scene_world};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

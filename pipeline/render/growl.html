@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["It always happens in the quietest room. Your stomach lets out a loud growl. But what's actually making that noise?","room",{q:true}],
+ ["Your digestive system is basically a long muscular tube, and it's moving all the time.","gut",{}],
+ ["Its walls squeeze in waves to push food along. This is called peristalsis.","gut",{wave:true}],
+ ["Those squeezes also push around gas and liquid. And when gas gets squished through a tube, it makes noise.","gut",{wave:true,gas:true}],
+ ["So why is it loudest when you're hungry? Because an empty stomach keeps cleaning house.","stomach",{empty:true}],
+ ["Every hour and a half to two hours, a strong wave sweeps through your empty gut, clearing out leftover food.","stomach",{empty:true,sweep:true}],
+ ["With no food inside to muffle the sound, the gurgles echo much louder.","stomach",{empty:true,loud:true}],
+ ["A hunger hormone called ghrelin also rises when it's been a while since you ate.","ghrelin",{}],
+ ["Fun fact: much of the noise doesn't come from your stomach at all. It comes from your small intestine.","intestine",{}],
+ ["Your gut actually gurgles after you eat too. You just don't notice, because food dampens the sound.","stomach",{full:true}],
+ ["The scientific name for these rumbles is borborygmi. Even the word sounds like a growling tummy.","word",{}],
+ ["A growling stomach is completely normal. It means your digestive system is working.","stomach",{ok:true}],
+ ["So the next time your stomach growls in a quiet room, just say: that's peristalsis.","room",{end:true}]
+];
+const KEYS=['growl','noise','tube','muscular','squeeze','waves','peristalsis','gas','liquid','hungry','empty','hour','two','sweeps','muffle','louder','ghrelin','hormone','small','intestine','eat','borborygmi','normal','working'];
+window.PRON={"borborygmi":"bor-bor-IG-my","ghrelin":"GREL-in","peristalsis":"perry-STAL-sis"};
+
+function scene_room(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#5a3e26';rr(140,860,800,40,8);x.fill();for(let i=0;i<4;i++){const cx=230+i*210;x.fillStyle=['#2d3b55','#5a3a2a','#3d6a4a','#7a4a6a'][i];x.beginPath();x.arc(cx,620,60,0,7);x.fill();rr(cx-70,690,140,170,40);x.fill();x.fillStyle='#f2c79a';x.beginPath();x.arc(cx,620,50,0,7);x.fill()}
+ const sh=Math.sin(T*30)*4;x.fillStyle='#f2c79a';for(let i=0;i<3;i++){x.fillStyle=Y;x.font='60px Anton';x.textAlign='center';x.globalAlpha=.5+.5*Math.sin(T*4+i);x.fillText('~',440+sh+i*40,780-i*30);x.globalAlpha=1}
+ if(o.q){label('*GRRRRR*',CX,230,Y,130);label('WHAT IS THAT?',CX,350,'#fff',100)}
+ if(o.end){label('"THAT\u2019S',CX,230,'#fff',110);label('PERISTALSIS"',CX,350,Y,110)}
+}
+function tube(T,wave){x.strokeStyle='#e88a9a';x.lineWidth=90;x.lineCap='round';x.beginPath();x.moveTo(140,560);x.bezierCurveTo(900,560,140,820,900,820);x.bezierCurveTo(1000,820,1000,1020,140,1020);x.stroke();x.lineCap='butt';
+ if(wave){const k=(T*.3)%1;x.strokeStyle='#c05a6a';x.lineWidth=30;x.beginPath();x.arc(140+k*760,560+k*460,40,0,7);x.stroke()}}
+function scene_gut(T,p,o,dur,lt){
+ bgDiagram(T);tube(T,o.wave);
+ if(o.gas){for(let i=0;i<8;i++){const k=((T*.3)+i/8)%1;x.fillStyle='rgba(255,255,255,.8)';x.beginPath();x.arc(140+k*760,560+k*460+Math.sin(i)*10,14,0,7);x.fill()}label('GAS + LIQUID = NOISE',CX,240,Y,100)}
+ else if(o.wave){label('PERISTALSIS',CX,230,Y,120);label('SQUEEZING WAVES',CX,350,'#fff',96)}
+ else{label('A LONG MUSCLE TUBE',CX,240,'#fff',100)}
+}
+function scene_stomach(T,p,o,dur,lt){
+ bgDiagram(T);const sq=o.sweep?.1*Math.sin(T*4):0;x.fillStyle='#e88a9a';x.save();x.translate(CX,760);x.scale(1+sq,1-sq);x.beginPath();x.moveTo(-60,-300);x.quadraticCurveTo(-260,-200,-240,40);x.quadraticCurveTo(-200,300,60,280);x.quadraticCurveTo(260,240,200,100);x.quadraticCurveTo(80,60,40,-100);x.lineTo(40,-300);x.fill();x.restore();
+ if(o.full){x.fillStyle='#c98a3a';for(let i=0;i<14;i++){x.beginPath();x.arc(CX-140+(i%5)*60,760+Math.floor(i/5)*60,26,0,7);x.fill()}label('FULL = MUFFLED',CX,240,'#fff',110)}
+ else if(o.loud){for(let i=0;i<4;i++){const r=((T*160)+i*70)%280+60;x.strokeStyle=`rgba(255,210,31,${1-r/340})`;x.lineWidth=8;x.beginPath();x.arc(CX,760,r+200,-.5,.5);x.stroke()}label('EMPTY = LOUDER',CX,240,Y,120)}
+ else if(o.sweep){label('EVERY 90-120 MIN',CX,230,Y,110);label('A CLEANING WAVE',CX,350,'#fff',96)}
+ else if(o.ok){label('TOTALLY NORMAL',CX,240,'#3d8a4a',120)}
+ else{label('HUNGRY = EMPTY',CX,240,Y,120)}
+}
+function scene_ghrelin(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e8a0b0';x.beginPath();x.ellipse(CX,560,200,150,0,0,7);x.fill();x.fillStyle='#e88a9a';x.beginPath();x.ellipse(CX,960,160,130,0,0,7);x.fill();
+ for(let i=0;i<6;i++){const k=((T*.5)+i/6)%1;x.fillStyle=Y;x.beginPath();x.arc(CX+Math.sin(i*2)*30,880-k*260,14,0,7);x.fill()}
+ label('GHRELIN',CX,230,Y,130);label('THE HUNGER HORMONE',CX,350,'#fff',86);
+}
+function scene_intestine(T,p,o,dur,lt){
+ bgDiagram(T);x.strokeStyle='#e88a9a';x.lineWidth=40;x.lineCap='round';x.beginPath();for(let i=0;i<6;i++){const y=520+i*100;x.moveTo(260,y);x.lineTo(820,y);if(i<5){x.arc(i%2?260:820,y+50,50,-1.57,1.57,i%2===1)}}x.stroke();x.lineCap='butt';
+ label('SMALL INTESTINE',CX,230,Y,110);label('MAKES MUCH OF THE NOISE',CX,350,'#fff',80);
+}
+function scene_word(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#232c3b';rr(100,600,880,260,30);x.fill();label('BORBORYGMI',CX,730,Y,120);label('"bor-bor-IG-my"',CX,960,'#fff',70);label('THE SCIENCE NAME',CX,240,'#fff',110);
+}
+const DRAW={room:scene_room,gut:scene_gut,stomach:scene_stomach,ghrelin:scene_ghrelin,intestine:scene_intestine,word:scene_word};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

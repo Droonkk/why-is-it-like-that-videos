@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["There are more stars in the universe than grains of sand on all of Earth's beaches. So why is the night sky dark?","sky",{q:true}],
+ ["This sounds like a silly question, but it puzzled astronomers for centuries.","sky",{}],
+ ["Here's the problem. If space went on forever, filled with stars, then every direction you looked would end on a star.","lines",{}],
+ ["The whole sky would glow as bright as the surface of the Sun, day and night.","lines",{bright:true}],
+ ["This puzzle is called Olbers' paradox, after a German astronomer who wrote about it in 1823.","olbers",{}],
+ ["The answer is that the universe isn't infinitely old. It began about thirteen point eight billion years ago.","bang",{}],
+ ["Light travels fast, but not instantly. So we can only see light that has had time to reach us.","bang",{bubble:true}],
+ ["Light from stars that are too far away simply hasn't arrived yet.","bang",{bubble:true,far:true}],
+ ["The universe is also expanding. That stretches the light from very distant galaxies into colors our eyes can't see.","stretch",{}],
+ ["In fact, the whole sky really does glow, with leftover light from the early universe.","cmb",{}],
+ ["But that glow has been stretched into microwaves. Invisible to us, but scientists detect it with radio telescopes.","cmb",{dish:true}],
+ ["Strangely, one of the first people to guess the answer was the writer Edgar Allan Poe, in 1848.","poe",{}],
+ ["So a dark night sky is actually a clue that the universe had a beginning.","sky",{end:true}]
+];
+const KEYS=['stars','sand','dark','centuries','forever','every','star','bright','sun','olbers','paradox','1823','infinitely','thirteen','billion','light','instantly','arrived','expanding','stretches','glow','leftover','microwaves','invisible','radio','edgar','allan','poe','1848','beginning'];
+window.PRON={"Olbers'":"Ol-bers"};
+
+function stars(n,seed=1){for(let i=0;i<n;i++){const xx=(i*197*seed)%W,yy=(i*131*seed)%1180;const s=(i%4===0)?5:3;x.fillStyle='#fff';x.fillRect(xx,yy,s,s)}}
+function scene_sky(T,p,o,dur,lt){
+ x.fillStyle='#04060f';x.fillRect(0,0,W,1920);stars(220);x.fillStyle='#0c1220';x.beginPath();x.moveTo(0,1100);for(let i=0;i<=10;i++)x.lineTo(i*108,1040+Math.sin(i*1.7)*50);x.lineTo(W,1920);x.lineTo(0,1920);x.fill();x.fillStyle='#000';x.beginPath();x.arc(CX,930,34,0,7);x.fill();rr(CX-40,960,80,130,30);x.fill();x.fillStyle='#e9eef2';x.beginPath();x.arc(840,500,60,0,7);x.fill();
+ if(o.q){label('SO MANY STARS...',CX,230,'#fff',110);label('WHY IS IT DARK?',CX,350,Y,110)}
+ else if(o.end){label('DARKNESS =',CX,230,'#fff',110);label('A BEGINNING',CX,350,Y,120)}
+ else{label('A CENTURIES-OLD PUZZLE',CX,240,Y,90)}
+}
+function scene_lines(T,p,o,dur,lt){
+ x.fillStyle=o.bright?'#fff3c0':'#04060f';x.fillRect(0,0,W,1920);if(!o.bright){stars(300,3);x.strokeStyle='rgba(255,210,31,.6)';x.lineWidth=3;for(let i=0;i<14;i++){const a=i/14*6.283;x.beginPath();x.moveTo(CX,760);x.lineTo(CX+Math.cos(a)*600,760+Math.sin(a)*600);x.stroke()}x.fillStyle='#3a8ad6';x.beginPath();x.arc(CX,760,30,0,7);x.fill();
+  label('EVERY DIRECTION',CX,230,'#fff',110);label('HITS A STAR',CX,350,Y,110)}
+ else{label('THE SKY WOULD',CX,230,'#fff',110);label('BLAZE LIKE THE SUN',CX,350,Y,100)}
+}
+function scene_olbers(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#ece3c8';rr(240,440,600,640,10);x.fill();x.fillStyle='#5a4a3a';x.font='58px Anton';x.textAlign='center';x.fillText("OLBERS' PARADOX",CX,530);x.fillStyle='#b8ab8a';for(let i=0;i<7;i++)x.fillRect(300,600+i*54,480,12);
+ label('1823',CX,250,Y,140);
+}
+function scene_bang(T,p,o,dur,lt){
+ x.fillStyle='#04060f';x.fillRect(0,0,W,1920);stars(260,7);
+ if(o.bubble){x.fillStyle='rgba(255,210,31,.12)';x.beginPath();x.arc(CX,760,320,0,7);x.fill();x.strokeStyle=Y;x.lineWidth=6;x.setLineDash([16,12]);x.beginPath();x.arc(CX,760,320,0,7);x.stroke();x.setLineDash([]);x.fillStyle='#3a8ad6';x.beginPath();x.arc(CX,760,24,0,7);x.fill();
+  if(o.far){label("LIGHT HASN'T",CX,230,'#fff',110);label('ARRIVED YET',CX,350,Y,110);label('TOO FAR',CX,1140,'#9aa3b2',56)}else{label('WE ONLY SEE LIGHT',CX,230,'#fff',96);label('THAT HAD TIME',CX,350,Y,110)}}
+ else{const r=Math.min(1,lt/2)*340;const g=x.createRadialGradient(CX,760,0,CX,760,r+1);g.addColorStop(0,'#fff');g.addColorStop(.3,'#ffd21f');g.addColorStop(1,'rgba(230,59,46,0)');x.fillStyle=g;x.beginPath();x.arc(CX,760,r+1,0,7);x.fill();
+  label('13.8 BILLION',CX,230,Y,120);label('YEARS OLD',CX,350,'#fff',110)}
+}
+function scene_stretch(T,p,o,dur,lt){
+ bgDiagram(T);const k=Math.min(1,lt/3);x.strokeStyle='#6fb6e6';x.lineWidth=10;x.beginPath();for(let xx=100;xx<=980;xx+=5){const f=4-k*3;const yy=700+Math.sin((xx-100)/880*f*6.283*2)*80;xx===100?x.moveTo(xx,yy):x.lineTo(xx,yy)}x.stroke();
+ const c=k<.5?'#6fb6e6':k<.8?RED:'#6a3a3a';x.strokeStyle=c;x.stroke();
+ label('EXPANSION',CX,230,'#fff',110);label('STRETCHES LIGHT',CX,350,Y,100);label(k<.8?'VISIBLE':'INVISIBLE',CX,960,k<.8?'#fff':'#9aa3b2',70);
+}
+function scene_cmb(T,p,o,dur,lt){
+ x.fillStyle='#04060f';x.fillRect(0,0,W,1920);for(let i=0;i<500;i++){const xx=(i*73)%W,yy=420+(i*151)%760;x.fillStyle=`hsla(${(i*37)%60+180},70%,${40+(i*13)%30}%,.5)`;x.fillRect(xx,yy,44,44)}
+ if(o.dish){x.fillStyle='#d9d9d9';x.beginPath();x.ellipse(CX,980,220,80,0,Math.PI,0);x.fill();x.fillRect(CX-14,980,28,160);label('MICROWAVES',CX,230,'#6fb6e6',120);label('INVISIBLE TO US',CX,350,'#fff',96)}
+ else{label('THE WHOLE SKY',CX,230,'#fff',110);label('DOES GLOW',CX,350,Y,120)}
+}
+function scene_poe(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#1d1d1f';x.beginPath();x.arc(CX,680,150,Math.PI,0);x.fill();x.fillStyle='#f2c79a';x.beginPath();x.arc(CX,720,120,0,7);x.fill();x.fillStyle='#1d1d1f';x.beginPath();x.ellipse(CX,790,60,16,0,0,3.14);x.fill();x.fillRect(CX-180,840,360,240);x.fillStyle='#fff';x.beginPath();x.moveTo(CX-40,840);x.lineTo(CX,920);x.lineTo(CX+40,840);x.fill();
+ label('EDGAR ALLAN POE',CX,230,Y,110);label('GUESSED IT IN 1848',CX,350,'#fff',90);
+}
+const DRAW={sky:scene_sky,lines:scene_lines,olbers:scene_olbers,bang:scene_bang,stretch:scene_stretch,cmb:scene_cmb,poe:scene_poe};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>
