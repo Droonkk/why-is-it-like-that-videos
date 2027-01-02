@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Humans lost most of their body hair over millions of years. But we kept two little strips right above our eyes. Why?","face",{q:true,brow:1}],
+ ["Job number one: they're like tiny rain gutters for your face.","face",{rain:true,brow:1}],
+ ["When sweat or rain runs down your forehead, the arch shape of your eyebrows steers it off to the sides.","face",{rain:true,brow:1,arrows:true}],
+ ["That keeps salty sweat out of your eyes, so you can still see clearly while you're running or working hard.","face",{brow:1,clear:true}],
+ ["But scientists think job number two might be even more important: talking without words.","face",{brow:2}],
+ ["Eyebrows are super expressive. Raise them for surprise, pull them down for anger, tilt them for sadness.","moods",{}],
+ ["People all over the world do a quick eyebrow flash when they greet someone they know.","face",{flash:true}],
+ ["Eyebrows also help us recognize faces. In one experiment, people struggled to identify famous faces with the eyebrows removed.","famous",{}],
+ ["In fact, they struggled more without the eyebrows than without the eyes.","famous",{eyes:true}],
+ ["Our ancient relatives had big, heavy brow ridges. As those shrank, our eyebrows could move much more freely.","skull",{}],
+ ["Some researchers think that helped early humans show friendly feelings, and get along in bigger groups.","skull",{friends:true}],
+ ["So your eyebrows aren't just leftover hair. They're a shield and a communication tool.","face",{brow:1}],
+ ["Now try telling someone how you feel without moving your eyebrows. It's harder than you think.","moods",{end:true}]
+];
+const KEYS=['hair','millions','two','strips','eyes','gutters','sweat','rain','arch','sides','salty','clearly','talking','words','expressive','surprise','anger','sadness','flash','greet','recognize','faces','removed','brow','ridges','shrank','freely','friendly','groups','shield','communication','feel'];
+
+function face(cx,cy,r,mood,T,opts={}){x.fillStyle='#f2c79a';x.beginPath();x.ellipse(cx,cy,r,r*1.15,0,0,7);x.fill();x.fillStyle='#3a2a1a';x.beginPath();x.ellipse(cx,cy-r*.85,r*1.02,r*.45,0,Math.PI,0);x.fill();
+ if(!opts.noeyes){x.fillStyle='#fff';x.beginPath();x.ellipse(cx-r*.38,cy-r*.05,r*.18,r*.12,0,0,7);x.ellipse(cx+r*.38,cy-r*.05,r*.18,r*.12,0,0,7);x.fill();x.fillStyle='#3a2a1a';x.beginPath();x.arc(cx-r*.38,cy-r*.05,r*.08,0,7);x.arc(cx+r*.38,cy-r*.05,r*.08,0,7);x.fill()}
+ if(!opts.nobrows){x.strokeStyle='#3a2a1a';x.lineWidth=r*.09;x.lineCap='round';const lift=opts.lift||0;
+  for(const d of[-1,1]){x.beginPath();let a=0,b=0;if(mood==='angry'){a=d*.0;b=r*.1}if(mood==='sad'){b=-r*.1}const y0=cy-r*.32-lift;
+   if(mood==='angry'){x.moveTo(cx+d*r*.6,y0-r*.08);x.lineTo(cx+d*r*.18,y0+r*.08)}else if(mood==='sad'){x.moveTo(cx+d*r*.6,y0+r*.06);x.lineTo(cx+d*r*.18,y0-r*.08)}else if(mood==='surprise'){x.moveTo(cx+d*r*.6,y0-r*.05);x.quadraticCurveTo(cx+d*r*.4,y0-r*.25,cx+d*r*.18,y0-r*.12)}else{x.moveTo(cx+d*r*.62,y0+r*.04);x.quadraticCurveTo(cx+d*r*.4,y0-r*.12,cx+d*r*.16,y0)}x.stroke()}x.lineCap='butt'}
+ x.strokeStyle='#8a4a3a';x.lineWidth=r*.06;x.beginPath();if(mood==='sad')x.arc(cx,cy+r*.6,r*.25,3.6,5.8);else if(mood==='surprise'){x.fillStyle='#5a1a1a';x.beginPath();x.ellipse(cx,cy+r*.5,r*.12,r*.16,0,0,7);x.fill()}else if(mood==='angry'){x.moveTo(cx-r*.25,cy+r*.5);x.lineTo(cx+r*.25,cy+r*.5)}else x.arc(cx,cy+r*.3,r*.3,.3,2.8);x.stroke()}
+function scene_face(T,p,o,dur,lt){
+ bgDiagram(T);const lift=o.flash?Math.max(0,Math.sin(lt*4))*30:0;face(CX,780,260,'',T,{lift});
+ if(o.rain){x.fillStyle='#6fb6e6';for(let i=0;i<8;i++){const k=((T*.7)+i/8)%1;const sx=CX-180+i*50;let yy=480+k*300;let xx=sx;if(yy>650){const side=sx<CX?-1:1;xx=sx+side*(yy-650)*1.2}x.beginPath();x.ellipse(xx,yy,10,16,0,0,7);x.fill()}}
+ if(o.arrows){x.strokeStyle=Y;x.lineWidth=10;for(const d of[-1,1]){x.beginPath();x.moveTo(CX+d*60,640);x.quadraticCurveTo(CX+d*160,600,CX+d*250,680);x.stroke()}}
+ if(o.q){label('WHY DID WE KEEP',CX,230,'#fff',100);label('EYEBROWS?',CX,350,Y,130)}
+ if(o.rain&&!o.arrows){label('RAIN GUTTERS',CX,240,Y,120)}
+ if(o.arrows){label('SWEAT GOES SIDEWAYS',CX,240,'#fff',96)}
+ if(o.clear){label('EYES STAY CLEAR',CX,240,Y,120)}
+ if(o.brow===2){label('JOB #2:',CX,230,'#fff',110);label('TALKING WITHOUT WORDS',CX,350,Y,86)}
+ if(o.flash){label('THE EYEBROW FLASH',CX,240,Y,110)}
+ if(o.brow===1&&!o.q&&!o.rain&&!o.clear){label('A SHIELD',CX,230,'#fff',110);label('+ A MESSAGE',CX,350,Y,110)}
+}
+function scene_moods(T,p,o,dur,lt){
+ bgDiagram(T);[['surprise','SURPRISE'],['angry','ANGER'],['sad','SADNESS']].forEach(([m,t],i)=>{face(200+i*340,760,130,m,T);label(t,200+i*340,980,'#fff',52)});
+ if(o.end){label('TRY IT WITHOUT',CX,230,'#fff',110);label('YOUR EYEBROWS',CX,350,Y,110)}else{label('SUPER EXPRESSIVE',CX,240,Y,110)}
+}
+function scene_famous(T,p,o,dur,lt){
+ bgDiagram(T);face(320,760,180,'',T,{nobrows:true});face(760,760,180,'',T,{noeyes:true});x.fillStyle='rgba(0,0,0,.25)';x.fillRect(640,700,240,60);
+ label('NO BROWS',320,1020,'#fff',56);label('NO EYES',760,1020,'#fff',56);
+ if(o.eyes){label('NO BROWS = HARDER',CX,240,Y,110);x.strokeStyle=Y;x.lineWidth=8;x.strokeRect(120,540,400,440)}else{label('WHO IS IT?',CX,240,'#fff',120)}
+}
+function scene_skull(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e9dfc6';x.beginPath();x.ellipse(CX,720,250,280,0,0,7);x.fill();x.fillStyle='#d9cfb6';rr(CX-270,600,540,80,40);x.fill();x.fillStyle='#3a3a3a';x.beginPath();x.ellipse(CX-100,720,60,50,0,0,7);x.ellipse(CX+100,720,60,50,0,0,7);x.fill();x.beginPath();x.moveTo(CX,780);x.lineTo(CX-24,840);x.lineTo(CX+24,840);x.fill();
+ if(o.friends){label('FRIENDLIER FACES',CX,230,Y,110);label('BIGGER GROUPS',CX,350,'#fff',100)}else{label('HEAVY BROW RIDGES',CX,230,Y,100);label('SHRANK OVER TIME',CX,350,'#fff',96)}
+}
+const DRAW={face:scene_face,moods:scene_moods,famous:scene_famous,skull:scene_skull};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

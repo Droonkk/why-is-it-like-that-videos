@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Look up on a clear day, and you might see long white lines stretching across the sky behind planes. What are they, exactly?","sky",{q:true}],
+ ["They're called contrails, short for condensation trails. And they're basically clouds made by airplanes.","sky",{}],
+ ["When jet engines burn fuel, one of the main things they produce is water vapor. The same stuff as steam.","engine",{}],
+ ["Engines also release tiny specks of soot.","engine",{soot:true}],
+ ["Planes usually cruise around ten to twelve kilometers up, where the air can be colder than minus forty degrees.","alt",{}],
+ ["In that freezing air, the hot water vapor cools down almost instantly and freezes onto the soot, forming tiny ice crystals.","ice",{}],
+ ["Billions of those crystals together make the white line you see. It's a lot like seeing your breath on a cold day.","ice",{breath:true}],
+ ["But why do some trails vanish in seconds, while others stretch across the whole sky?","sky",{two:true}],
+ ["It depends on how humid the air is up there. In dry air, the ice crystals quickly turn back into vapor and disappear.","sky",{dry:true}],
+ ["In humid air, they stick around and spread out, sometimes for hours, turning into wispy cirrus-like clouds.","sky",{wet:true}],
+ ["Long-lasting contrails can even be a hint that the weather might change soon.","sky",{wet:true,weather:true}],
+ ["Scientists also study them because spreading contrails can trap heat, which affects the climate.","sky",{wet:true,heat:true}],
+ ["So those white lines aren't smoke. They're man-made clouds, frozen in the sky.","sky",{end:true}]
+];
+const KEYS=['white','lines','planes','contrails','condensation','trails','clouds','fuel','water','vapor','steam','soot','ten','twelve','kilometers','minus','forty','freezes','ice','crystals','billions','breath','vanish','humid','dry','disappear','spread','hours','cirrus','weather','heat','climate','smoke','frozen'];
+
+function plane(cx,cy,s){x.save();x.translate(cx,cy);x.scale(s,s);x.fillStyle='#f3f3f3';rr(-140,-18,280,36,18);x.fill();x.beginPath();x.moveTo(-20,0);x.lineTo(-80,-110);x.lineTo(-40,-110);x.lineTo(40,0);x.fill();x.beginPath();x.moveTo(-20,0);x.lineTo(-80,110);x.lineTo(-40,110);x.lineTo(40,0);x.fill();x.beginPath();x.moveTo(-140,0);x.lineTo(-170,-50);x.lineTo(-140,-50);x.lineTo(-110,0);x.fill();x.restore()}
+function trail(x0,y0,len,spread,alpha){const g=x.createLinearGradient(x0,0,x0-len,0);g.addColorStop(0,`rgba(255,255,255,${alpha})`);g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.moveTo(x0-150,y0-6);x.lineTo(x0-len,y0-spread);x.lineTo(x0-len,y0+spread);x.lineTo(x0-150,y0+6);x.fill()}
+function scene_sky(T,p,o,dur,lt){
+ const g=x.createLinearGradient(0,0,0,1200);g.addColorStop(0,'#2f73c0');g.addColorStop(1,'#9fd0f2');x.fillStyle=g;x.fillRect(0,0,W,1920);x.fillStyle='#5f9e5a';x.fillRect(0,1120,W,800);
+ const px=(o.two||o.dry||o.wet)?0:((T*120)%1600)-200;
+ if(o.two){plane(900,560,.6);trail(900,560,300,10,.9);plane(700,900,.6);trail(700,900,700,40,.9);label('SHORT OR LONG?',CX,240,'#fff',120)}
+ else if(o.dry){plane(880,700,.7);trail(880,700,320,10,.9);label('DRY AIR',CX,230,Y,130);label('= GONE FAST',CX,350,'#fff',110)}
+ else if(o.wet){plane(920,620,.7);trail(920,620,900,80+Math.sin(T)*10,.8);for(let i=0;i<5;i++){x.fillStyle='rgba(255,255,255,.35)';x.beginPath();x.ellipse(120+i*170,780+(i%2)*60,120,30,0,0,7);x.fill()}
+  if(o.weather){label('WEATHER CHANGING?',CX,240,Y,110)}else if(o.heat){label('CAN TRAP HEAT',CX,240,RED,120)}else{label('HUMID AIR',CX,230,Y,120);label('= LINGERING TRAILS',CX,350,'#fff',96)}}
+ else{const xx=200+((T*100)%900);plane(xx,640,.8);trail(xx,640,Math.min(xx,900),20,.9);
+  if(o.q){label('WHAT ARE THOSE',CX,230,'#fff',110);label('WHITE LINES?',CX,350,Y,110)}else if(o.end){label('NOT SMOKE',CX,230,'#fff',120);label('MAN-MADE CLOUDS',CX,350,Y,100)}else{label('CONTRAILS',CX,230,Y,130);label('= CONDENSATION TRAILS',CX,350,'#fff',80)}}
+}
+function scene_engine(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#cfd6e0';rr(160,600,460,220,110);x.fill();x.fillStyle='#4a5568';x.beginPath();x.ellipse(620,710,40,110,0,0,7);x.fill();x.fillStyle='#2d3748';x.beginPath();x.ellipse(170,710,40,100,0,0,7);x.fill();
+ for(let i=0;i<14;i++){const k=((T*.8)+i/14)%1;x.fillStyle=o.soot&&i%3===0?'#1d1d1f':'rgba(220,235,255,.8)';x.beginPath();x.arc(640+k*360,710+Math.sin(i*2)*80*k,o.soot&&i%3===0?8:16,0,7);x.fill()}
+ if(o.soot){label('+ TINY SOOT SPECKS',CX,240,'#fff',100)}else{label('BURNING FUEL',CX,230,'#fff',110);label('MAKES WATER VAPOR',CX,350,'#6fb6e6',96)}
+}
+function scene_alt(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#232c3b';rr(160,440,180,700,20);x.fill();const g=x.createLinearGradient(0,460,0,1120);g.addColorStop(0,'#6fb6e6');g.addColorStop(1,'#e63b2e');x.fillStyle=g;rr(190,460,120,660,14);x.fill();
+ label('-40°C',250,420,'#6fb6e6',0);plane(700,560,.6);label('~10-12 KM UP',700,680,'#fff',60);label('-40° OR COLDER',700,760,'#6fb6e6',60);
+ label('FREEZING ALTITUDE',CX,240,Y,110);
+}
+function scene_ice(T,p,o,dur,lt){
+ bgDiagram(T);
+ if(o.breath){x.fillStyle='#f2c79a';x.beginPath();x.arc(360,760,150,0,7);x.fill();x.fillStyle='#3a2a1a';x.beginPath();x.arc(410,720,12,0,7);x.fill();for(let i=0;i<8;i++){const k=((T*.6)+i/8)%1;x.fillStyle=`rgba(255,255,255,${.7*(1-k)})`;x.beginPath();x.arc(520+k*360,780-k*40,20+k*50,0,7);x.fill()}label('LIKE SEEING',CX,230,'#fff',110);label('YOUR BREATH',CX,350,Y,110)}
+ else{for(let i=0;i<9;i++){const cx=240+(i%3)*300,cy=560+Math.floor(i/3)*220;x.fillStyle='#1d1d1f';x.beginPath();x.arc(cx,cy,12,0,7);x.fill();x.strokeStyle='#cfe8ff';x.lineWidth=6;for(let j=0;j<6;j++){const a=j*1.047+T*.3;x.beginPath();x.moveTo(cx,cy);x.lineTo(cx+Math.cos(a)*60,cy+Math.sin(a)*60);x.stroke()}}label('VAPOR FREEZES',CX,230,'#6fb6e6',110);label('ONTO SOOT = ICE',CX,350,'#fff',100)}
+}
+const DRAW={sky:scene_sky,engine:scene_engine,alt:scene_alt,ice:scene_ice};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

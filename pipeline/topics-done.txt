@@ -68,3 +68,7 @@
 69-why-the-night-sky-is-dark
 70-why-your-stomach-growls
 71-why-traffic-lights-are-red-yellow-green
+72-why-cats-purr
+73-why-we-have-eyebrows
+74-why-planes-leave-white-trails
+75-how-salt-melts-ice

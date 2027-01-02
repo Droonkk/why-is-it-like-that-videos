@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["Every winter, trucks pour tons of salt onto icy roads. But how does salt actually melt ice, when it isn't even warm?","road",{q:true}],
+ ["Salt doesn't melt ice by heating it. It works by changing the temperature at which water freezes.","therm",{}],
+ ["Pure water freezes at zero degrees Celsius, or thirty-two Fahrenheit.","therm",{zero:true}],
+ ["Even solid ice almost always has a super thin layer of liquid water on its surface.","surface",{}],
+ ["When salt lands on it, it dissolves into that thin film, and makes salty water, called brine.","surface",{salt:true}],
+ ["Now the salt particles get in the way. It's harder for water molecules to lock together into ice.","molecules",{}],
+ ["So brine needs to get much colder before it can freeze. Meanwhile, more ice melts into it, and the brine spreads.","surface",{spread:true}],
+ ["Scientists call this freezing point depression.","therm",{brine:true}],
+ ["But salt has a limit. On roads it works best down to around minus nine Celsius, or fifteen Fahrenheit.","therm",{limit:true}],
+ ["When it's colder than that, road crews often switch to other chemicals, or spread sand for grip instead.","road",{sand:true}],
+ ["The same trick is used in old-fashioned ice cream makers. Salty ice gets colder than plain ice, freezing the cream faster.","icecream",{}],
+ ["Road salt isn't perfect, though. It can rust cars and harm plants and rivers near the road.","road",{rust:true}],
+ ["So salt doesn't beat the ice with heat. It just makes it really hard for water to stay frozen.","road",{end:true}]
+];
+const KEYS=['salt','melt','ice','warm','heating','temperature','freezes','zero','thirty-two','layer','liquid','surface','dissolves','brine','particles','molecules','lock','colder','spreads','freezing','point','depression','limit','minus','nine','fifteen','chemicals','sand','grip','cream','faster','rust','plants','rivers','frozen'];
+
+function scene_road(T,p,o,dur,lt){
+ sky(0,0,W,900,T);x.fillStyle='#e9eef2';x.fillRect(0,880,W,1040);x.fillStyle='#4a5060';x.beginPath();x.moveTo(380,880);x.lineTo(700,880);x.lineTo(1080,1200);x.lineTo(0,1200);x.fill();
+ x.fillStyle='rgba(200,230,255,.6)';x.beginPath();x.moveTo(440,920);x.lineTo(640,920);x.lineTo(900,1160);x.lineTo(180,1160);x.fill();
+ x.fillStyle='#f0a21f';rr(560,700,320,180,20);x.fill();x.fillStyle='#d9822a';rr(780,620,120,140,14);x.fill();x.fillStyle='#1d1d1f';x.beginPath();x.arc(620,890,34,0,7);x.arc(820,890,34,0,7);x.fill();
+ const dots=o.sand?'#c9a46a':'#ffffff';for(let i=0;i<40;i++){const k=((T*.6)+i/40)%1;x.fillStyle=dots;x.beginPath();x.arc(540-k*200+(i*37)%60,880+k*260,6,0,7);x.fill()}
+ if(o.q){label('HOW DOES SALT',CX,230,'#fff',110);label('MELT ICE?',CX,350,Y,120)}
+ else if(o.sand){label('TOO COLD?',CX,230,'#6fb6e6',120);label('SAND FOR GRIP',CX,350,'#fff',100)}
+ else if(o.rust){label('DOWNSIDES:',CX,230,'#fff',110);label('RUST + HARM PLANTS',CX,350,RED,96)}
+ else if(o.end){label('NOT HEAT',CX,230,'#fff',120);label('HARDER TO FREEZE',CX,350,Y,100)}
+}
+function scene_therm(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';rr(440,420,200,720,100);x.fill();x.beginPath();x.arc(540,1080,110,0,7);x.fill();
+ let lvl=.5;if(o.brine)lvl=.5-Math.min(.25,lt*.08);if(o.limit)lvl=.32;
+ x.fillStyle=RED;x.beginPath();x.arc(540,1080,80,0,7);x.fill();x.fillRect(500,460+(1-lvl)*560,80,560*lvl+80);
+ x.strokeStyle='#1d1d1f';x.lineWidth=4;for(let i=0;i<8;i++){x.beginPath();x.moveTo(440,480+i*70);x.lineTo(480,480+i*70);x.stroke()}
+ if(o.zero){label('0°C / 32°F',820,740,'#6fb6e6',70);label('WATER FREEZES AT',CX,240,'#fff',110)}
+ else if(o.brine){label('FREEZING POINT',CX,230,Y,110);label('DEPRESSION',CX,350,'#fff',120)}
+ else if(o.limit){label('-9°C / 15°F',820,860,'#6fb6e6',66);label('SALT HAS A LIMIT',CX,240,Y,110)}
+ else{label('NOT HEAT...',CX,230,'#fff',110);label('A NEW FREEZING POINT',CX,350,Y,90)}
+}
+function scene_surface(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#cfe8ff';x.fillRect(120,700,840,340);const film=o.spread?60+Math.min(140,lt*40):24;x.fillStyle='rgba(111,182,230,.8)';x.fillRect(120,700-film,840,film);
+ if(o.salt||o.spread){for(let i=0;i<18;i++){x.fillStyle='#fff';x.fillRect(160+(i*47)%800,700-film+((i*29)%Math.max(10,film-10)),14,14)}}
+ if(o.spread){label('MORE ICE MELTS',CX,230,Y,110);label('BRINE SPREADS',CX,350,'#fff',100)}
+ else if(o.salt){label('SALT + WATER',CX,230,'#fff',110);label('= BRINE',CX,350,Y,120)}
+ else{label('A THIN FILM',CX,230,'#fff',110);label('OF LIQUID WATER',CX,350,'#6fb6e6',100)}
+ label('ICE',CX,880,'#1d1d1f',0);
+}
+function scene_molecules(T,p,o,dur,lt){
+ bgDiagram(T);for(let i=0;i<30;i++){const cx=180+(i%6)*145,cy=500+Math.floor(i/6)*130;const salt=(i*7)%5===0;x.fillStyle=salt?'#ffffff':'#3a8ad6';x.beginPath();x.arc(cx+Math.sin(T*3+i)*8,cy+Math.cos(T*3+i)*8,salt?22:30,0,7);x.fill();if(salt){x.strokeStyle=Y;x.lineWidth=5;x.stroke()}}
+ label('SALT GETS IN THE WAY',CX,240,Y,100);label('WATER',250,1180,'#6fb6e6',50);label('SALT',800,1180,'#fff',50);
+}
+function scene_icecream(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#8a5a3a';rr(300,560,480,540,30);x.fill();x.fillStyle='#cfe8ff';rr(330,600,420,480,20);x.fill();x.fillStyle='#d9d9d9';rr(440,500,200,560,30);x.fill();x.fillStyle='#fff3e0';rr(460,540,160,500,20);x.fill();
+ for(let i=0;i<20;i++){x.fillStyle='#fff';x.fillRect(345+(i*37)%80,620+(i*53)%440,10,10);x.fillRect(660+(i*41)%80,620+(i*59)%440,10,10)}
+ label('SALT + ICE',CX,230,'#fff',110);label('= COLDER ICE CREAM',CX,350,Y,96);
+}
+const DRAW={road:scene_road,therm:scene_therm,surface:scene_surface,molecules:scene_molecules,icecream:scene_icecream};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>

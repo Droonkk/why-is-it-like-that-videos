@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+<style>html,body{margin:0;background:#000}canvas{display:block}</style>
+</head><body>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="engine.js"></script>
+<script>
+{
+const LINES=[
+ ["That soft rumbling motor sound cats make is one of the coziest noises on Earth. But how do cats purr, and why?","cat",{q:true}],
+ ["For a long time, nobody was totally sure how cats made the sound.","cat",{}],
+ ["It comes from the muscles in the cat's voice box. They twitch super fast, opening and closing the vocal folds.","throat",{}],
+ ["That happens about twenty-five to a hundred and fifty times every second.","throat",{hz:true}],
+ ["And cats can keep it going while breathing both in and out. That's why a purr sounds nonstop.","throat",{breath:true}],
+ ["Cats often purr when they're happy and relaxed. But not only then.","cat",{happy:true}],
+ ["They also purr when they're stressed, injured, or even giving birth. So purring might also be a way to calm themselves down.","cat",{hurt:true}],
+ ["Kittens start purring when they're just a few days old. It may tell their mother that everything's okay.","kitten",{}],
+ ["Some scientists think the vibrations might even help bones and muscles heal. That idea still needs more research.","bone",{}],
+ ["Here's a sneaky one. Some cats use a special purr when they want food, with a hidden high-pitched cry mixed in.","cat",{food:true}],
+ ["One study found that cry sits in a similar range to a human baby's cry. Which makes it very hard to ignore.","cat",{food:true,baby:true}],
+ ["Not all cats can purr. Lions and tigers can roar, but they can't purr the way house cats do.","big",{}],
+ ["So when your cat purrs, it might be saying I'm happy. Or it might be saying: feed me.","cat",{end:true}]
+];
+const KEYS=['purr','purring','cats','sure','muscles','voice','box','twitch','vocal','folds','twenty-five','hundred','fifty','second','in','out','nonstop','happy','relaxed','stressed','injured','birth','calm','kittens','days','mother','vibrations','heal','research','food','cry','baby','lions','tigers','roar','feed'];
+
+function cat(cx,cy,s,T,purr){x.save();x.translate(cx+(purr?Math.sin(T*60)*1.5:0),cy);x.scale(s,s);x.fillStyle='#e0903a';x.beginPath();x.ellipse(0,120,220,150,0,0,7);x.fill();x.beginPath();x.arc(0,-60,140,0,7);x.fill();
+ x.beginPath();x.moveTo(-130,-110);x.lineTo(-110,-230);x.lineTo(-40,-170);x.fill();x.beginPath();x.moveTo(130,-110);x.lineTo(110,-230);x.lineTo(40,-170);x.fill();
+ x.strokeStyle='#b8682a';x.lineWidth=10;for(let i=0;i<3;i++){x.beginPath();x.moveTo(-40+i*40,-190);x.lineTo(-40+i*40,-150);x.stroke()}
+ x.strokeStyle='#3a2a1a';x.lineWidth=8;x.beginPath();x.arc(-55,-70,22,.2,2.9);x.stroke();x.beginPath();x.arc(55,-70,22,.2,2.9);x.stroke();
+ x.fillStyle='#e87a8a';x.beginPath();x.moveTo(-14,-20);x.lineTo(14,-20);x.lineTo(0,-4);x.fill();x.strokeStyle='#fff';x.lineWidth=4;for(const d of[-1,1])for(let i=0;i<3;i++){x.beginPath();x.moveTo(d*40,-6+i*12);x.lineTo(d*140,-20+i*20);x.stroke()}
+ x.fillStyle='#e0903a';x.beginPath();x.ellipse(200,230,140,30,-.3,0,7);x.fill();x.restore()}
+function waves(cx,cy,T){for(let i=0;i<3;i++){const r=((T*120)+i*50)%150+40;x.strokeStyle=`rgba(255,210,31,${1-r/190})`;x.lineWidth=7;x.beginPath();x.arc(cx,cy,r,-.6,.6);x.stroke();x.beginPath();x.arc(cx,cy,r,Math.PI-.6,Math.PI+.6);x.stroke()}}
+function scene_cat(T,p,o,dur,lt){
+ bgDiagram(T);cat(CX,760,1,T,true);waves(CX,700,T);
+ if(o.q){label('HOW DO CATS',CX,230,'#fff',110);label('PURR?',CX,350,Y,130)}
+ else if(o.happy){label('HAPPY + RELAXED',CX,240,Y,110)}
+ else if(o.hurt){label('ALSO WHEN HURT',CX,230,'#fff',110);label('OR STRESSED',CX,350,Y,110)}
+ else if(o.baby){label("LIKE A BABY'S CRY",CX,240,RED,110)}
+ else if(o.food){label('THE "FEED ME" PURR',CX,240,Y,110)}
+ else if(o.end){label('"I\u2019M HAPPY"',CX,230,'#fff',110);label('OR "FEED ME"',CX,350,Y,110)}
+ else{label('A LONG MYSTERY',CX,240,'#fff',110)}
+}
+function scene_throat(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#e8a0a0';rr(CX-160,440,320,660,140);x.fill();x.fillStyle='#c06070';rr(CX-60,460,120,620,60);x.fill();
+ const op=Math.abs(Math.sin(T*25));x.fillStyle='#f3c0c0';x.beginPath();x.ellipse(CX-40+op*-20,760,40,110,0,0,7);x.ellipse(CX+40+op*20,760,40,110,0,0,7);x.fill();
+ if(o.breath){x.fillStyle='#6fb6e6';for(let i=0;i<6;i++){const k=((T*.8)+i/6)%1;const up=Math.floor(T)%2;x.beginPath();x.arc(CX,up?1060-k*560:500+k*560,12,0,7);x.fill()}label('BREATHING IN + OUT',CX,240,'#6fb6e6',100)}
+ else if(o.hz){label('25-150 TIMES',CX,230,Y,120);label('EVERY SECOND',CX,350,'#fff',110)}
+ else{label('VOICE BOX MUSCLES',CX,230,Y,110);label('TWITCHING FAST',CX,350,'#fff',100)}
+}
+function scene_kitten(T,p,o,dur,lt){
+ bgDiagram(T);cat(CX-140,760,.9,T,false);cat(CX+260,900,.45,T,true);waves(CX+260,870,T);
+ label('A FEW DAYS OLD',CX,230,Y,110);label('"ALL OK, MOM"',CX,350,'#fff',100);
+}
+function scene_bone(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#f3efe6';x.save();x.translate(CX,760);x.rotate(-.5);rr(-260,-40,520,80,40);x.fill();for(const d of[-1,1]){x.beginPath();x.arc(d*270,-40,60,0,7);x.arc(d*270,40,60,0,7);x.fill()}x.restore();
+ for(let i=0;i<3;i++){const r=((T*100)+i*60)%200+80;x.strokeStyle=`rgba(255,210,31,${1-r/280})`;x.lineWidth=6;x.beginPath();x.arc(CX,760,r,0,7);x.stroke()}
+ label('HEALING VIBES?',CX,230,Y,120);label('NEEDS MORE RESEARCH',CX,350,'#fff',86);
+}
+function scene_big(T,p,o,dur,lt){
+ bgDiagram(T);x.fillStyle='#c98a3a';x.beginPath();x.arc(CX,760,240,0,7);x.fill();x.fillStyle='#e0a050';x.beginPath();x.arc(CX,780,170,0,7);x.fill();x.fillStyle='#3a2a1a';x.beginPath();x.arc(CX-60,740,16,0,7);x.arc(CX+60,740,16,0,7);x.fill();x.fillStyle='#5a1a1a';x.beginPath();x.ellipse(CX,850,50,40+10*Math.sin(T*3),0,0,7);x.fill();
+ label('LIONS ROAR',CX,230,Y,120);label("BUT CAN'T PURR",CX,350,'#fff',110);
+}
+const DRAW={cat:scene_cat,throat:scene_throat,kitten:scene_kitten,bone:scene_bone,big:scene_big};
+boot(LINES,KEYS,DRAW);
+}
+</script>
+</body></html>
